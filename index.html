@@ -429,9 +429,10 @@ const IMPACT={
   'early-childhood':'affects early childhood educators and our youngest learners',
   'federal-ed-dept':'affects federal programs, like Title I and special education, that our schools and students rely on',
   'unemployment':'affects unemployment benefits for school and public employees, including PSRPs and adjunct faculty between school terms and workers on strike or locked out',
-  'ai-tech':"affects technology and AI in classrooms and the privacy of students' data",
+  'ai':"affects how artificial intelligence is used in schools and workplaces, including educators' jobs, teaching and students' learning",
+  'ai-tech':"affects technology in classrooms, like cell phones and social media, and the privacy of students' data",
   'curriculum':'affects what and how students are taught and tested'};
-const TOPIC_ORDER=['labor','pensions','health-insurance','unemployment','pay','support-staff','funding','privatization','special-ed','nutrition','medicaid','federal-ed-dept','workforce','early-childhood','higher-ed','ai-tech','curriculum','students'];
+const TOPIC_ORDER=['labor','pensions','health-insurance','unemployment','pay','support-staff','funding','privatization','special-ed','nutrition','medicaid','federal-ed-dept','workforce','early-childhood','higher-ed','ai','ai-tech','curriculum','students'];
 function synopsis(b){
   let t=(b.summary||'').replace(/\s*IFT filed slips[^.]*\.?/i,'').trim();
   if(!t||t===b.title)return '';

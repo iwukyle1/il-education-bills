@@ -66,7 +66,8 @@ TOPICS = {
     "early-childhood": r"early childhood|preschool|pre-k|prekindergarten|head start|child care|childcare|early intervention",
     "federal-ed-dept": r"department of education|interagency agreement|less bureaucracy",
     "unemployment": r"unemployment|jobless|reasonable assurance|between (academic )?terms|layoff|laid off|reduction in force|labor dispute|striking|\bstrikers?\b|on strike|\bstrike benefits|lockout|locked out|work stoppage",
-    "ai-tech": r"artificial intelligence|\bAI\b|cell ?phone|social media|technology in schools|screen time|data privacy|student data",
+    "ai": r"artificial intelligence|\bA\.?I\.?\b|machine learning|generative|chatbot|large language model|algorithmic|automated decision|deepfake|digital replica",
+    "ai-tech": r"cell ?phone|smartphone|social media|technology in schools|screen time|data privacy|student data|online personal protection|cybersecurity|internet safety|digital",
     "curriculum": r"curricul|literacy|reading|instruction|assessment|testing|graduation requirement|civics|history",
 }
 TOPIC_LABELS = {
@@ -78,12 +79,13 @@ TOPIC_LABELS = {
     "higher-ed": "Higher education", "privatization": "Vouchers & privatization",
     "early-childhood": "Early childhood & child care", "federal-ed-dept": "U.S. Dept. of Education",
     "unemployment": "Unemployment benefits",
-    "ai-tech": "AI, tech & student privacy", "curriculum": "Curriculum, literacy & testing",
+    "ai": "Artificial intelligence",
+    "ai-tech": "Tech & student privacy", "curriculum": "Curriculum, literacy & testing",
 }
 GROUPS = {
-    "teachers": {"pensions", "labor", "pay", "workforce", "health-insurance", "funding", "curriculum", "ai-tech", "special-ed"},
+    "teachers": {"pensions", "labor", "pay", "workforce", "health-insurance", "funding", "curriculum", "ai", "ai-tech", "special-ed"},
     "psrps": {"support-staff", "pensions", "labor", "pay", "health-insurance", "unemployment"},
-    "students": {"students", "special-ed", "nutrition", "medicaid", "funding", "privatization", "early-childhood", "curriculum", "ai-tech", "federal-ed-dept"},
+    "students": {"students", "special-ed", "nutrition", "medicaid", "funding", "privatization", "early-childhood", "curriculum", "ai", "ai-tech", "federal-ed-dept"},
     "higher-ed": {"higher-ed", "unemployment"},
     "retirees": {"pensions", "health-insurance"},
 }
@@ -120,6 +122,7 @@ US_TITLE = re.compile(
     r"labor, health and human services|department of education|less bureaucracy|"
     r"health insurance|health coverage|health benefits|prescription drug|pharmacy benefit|medicare|"
     r"employer-sponsored|group health plan|health savings|retiree health|out-of-pocket|"
+    r"artificial intelligence|\bA\.I\.|machine learning|"
     r"unemployment (insurance|compensation|benefits)|striking workers|\bstrikers?\b|labor dispute|lockout|work stoppage", re.I)
 US_TYPES = {"HR", "S", "HJRES", "SJRES"}
 
