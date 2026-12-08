@@ -1,0 +1,852 @@
+#!/usr/bin/env python3
+"""
+Nightly updater for the Illinois Education Bill Tracker.
+
+Pulls bills that affect public education workers and students from:
+  * Open States API v3  (Illinois General Assembly)   -> needs OPENSTATES_API_KEY
+  * Congress.gov API v3 (U.S. House and Senate)        -> needs CONGRESS_API_KEY
+  * House Clerk / Senate roll-call XML (member-by-member federal votes)
+
+Then merges in data/curated.json (hand-maintained union positions, summaries,
+extra bills) and writes:
+  data/bills.json           index used by the site (no member lists, small)
+  data/detail/<id>.json     full actions, sponsors, cosponsors, votes per bill
+  data/changes.json         recent status changes (became law, passed, vetoed...)
+  feed.xml                  Atom feed of those changes
+  new_laws.json             bills that became law in THIS run (used by the workflow)
+
+Standard library only. Either key may be missing; that source is skipped.
+"""
+import datetime as dt
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+DETAIL = os.path.join(DATA, "detail")
+OS_KEY = os.environ.get("OPENSTATES_API_KEY", "").strip()
+CG_KEY = os.environ.get("CONGRESS_API_KEY", "").strip()
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+
+# Limits so a single run stays inside API quotas. Anything not reached is
+# picked up on the next night (bills are processed most-recently-updated first).
+OS_MAX_PAGES_PER_QUERY = int(os.environ.get("OS_MAX_PAGES", "30"))
+OS_SLEEP = float(os.environ.get("OS_SLEEP", "6.5"))       # free tier ~10 req/min
+CG_SLEEP = float(os.environ.get("CG_SLEEP", "0.8"))       # 5,000 req/hour
+CG_MAX_DETAIL = int(os.environ.get("CG_MAX_DETAIL", "700"))  # bills fully refreshed per run
+
+NOW = dt.datetime.now(dt.timezone.utc)
+TODAY = NOW.date().isoformat()
+
+# --------------------------------------------------------------------------
+# Relevance + topic tagging
+# --------------------------------------------------------------------------
+TOPICS = {
+    "pensions": r"pension|retirement|annuit|tier 2|tier ii|teachers'? retirement|\bTRS\b|\bSURS\b|\bIMRF\b|\bCTPF\b|municipal retirement|state universities retirement|social security|windfall elimination|government pension offset",
+    "labor": r"collective bargaining|labor relations|\bunion|right to organize|freedom to negotiate|\bstrike|dues|bargain|prevailing wage|unemployment insurance|workers'? compensation",
+    "pay": r"minimum (salary|wage|hourly)|salary|compensation|\bwages?\b|pay paraprofessional|teacher pay|living wage",
+    "funding": r"evidence-based funding|school funding|school finance|\btitle i\b|appropriat|state board of education|property tax|school district.*(levy|tax|bond)|\bEBF\b|education funding|labor, health and human services, and education",
+    "workforce": r"teacher|educator|licens|endorsement|evaluation|substitute|tenure|dismissal|reduction in force|principal|faculty|professional development|teacher shortage",
+    "support-staff": r"paraprofessional|education support|support staff|\bPSRP|custodi|bus driver|school bus|transportation employee|food service|cafeteria|school nurse|social worker|counselor|psycholog|secretar|classroom assistant",
+    "health-insurance": r"health insurance|health benefit|affordable care act|premium tax credit|\bTRIP\b|\bTHIS fund|retiree health|group health",
+    "medicaid": r"medicaid|medical assistance|all kids|children'?s health insurance|\bCHIP\b|family ?care",
+    "nutrition": r"supplemental nutrition|\bSNAP\b|school meal|school lunch|school breakfast|child nutrition|free lunch|\bWIC\b|food insecurity|food assistance|hunger",
+    "students": r"student|pupil|child(ren)?|youth|minor|school safety|bullying|discipline|mental health|chronic absen|homeless|immigra|english learner|attendance",
+    "special-ed": r"special education|individuals with disabilities|\bIDEA\b|disabilit|504|individualized education|IEP\b|dyslexia",
+    "higher-ed": r"higher education|community college|universit|college|student loan|\bpell\b|financial aid|monetary award|\bMAP grant|loan forgiveness|adjunct|non-tenure",
+    "privatization": r"voucher|tax credit scholarship|scholarship tax credit|invest in kids|school choice|educational choice|charter school|education savings account|education freedom",
+    "early-childhood": r"early childhood|preschool|pre-k|prekindergarten|head start|child care|childcare|early intervention",
+    "federal-ed-dept": r"department of education|interagency agreement|less bureaucracy",
+    "ai-tech": r"artificial intelligence|\bAI\b|cell ?phone|social media|technology in schools|screen time|data privacy|student data",
+    "curriculum": r"curricul|literacy|reading|instruction|assessment|testing|graduation requirement|civics|history",
+}
+TOPIC_LABELS = {
+    "pensions": "Pensions & retirement", "labor": "Union & bargaining rights", "pay": "Pay & wages",
+    "funding": "School funding & budget", "workforce": "Educator workforce & licensure",
+    "support-staff": "PSRPs & support staff", "health-insurance": "Health insurance & benefits",
+    "medicaid": "Medicaid & children's health", "nutrition": "SNAP & school meals",
+    "students": "Students & school safety", "special-ed": "Special education & disability",
+    "higher-ed": "Higher education", "privatization": "Vouchers & privatization",
+    "early-childhood": "Early childhood & child care", "federal-ed-dept": "U.S. Dept. of Education",
+    "ai-tech": "AI, tech & student privacy", "curriculum": "Curriculum, literacy & testing",
+}
+GROUPS = {
+    "teachers": {"pensions", "labor", "pay", "workforce", "health-insurance", "funding", "curriculum", "ai-tech", "special-ed"},
+    "psrps": {"support-staff", "pensions", "labor", "pay", "health-insurance"},
+    "students": {"students", "special-ed", "nutrition", "medicaid", "funding", "privatization", "early-childhood", "curriculum", "ai-tech", "federal-ed-dept"},
+    "higher-ed": {"higher-ed"},
+    "retirees": {"pensions", "health-insurance"},
+}
+
+# Illinois: Open States full-text queries (title + synopsis). Kept specific to
+# keep noise down; tagging below decides topics.
+IL_QUERIES = [
+    "School Code", "Illinois Pension Code", "Teachers' Retirement", "Tier 2",
+    "Illinois Municipal Retirement", "State Universities Retirement",
+    "Educational Labor Relations", "State Board of Education", "Evidence-Based Funding",
+    "school district", "paraprofessional", "educator license", "teacher", "student",
+    "community college", "Board of Higher Education", "public university",
+    "Monetary Award Program", "Medicaid", "Supplemental Nutrition Assistance",
+    "school meal", "All Kids", "child care", "early childhood", "collective bargaining",
+    "special education", "school bus", "scholarship tax credit", "artificial intelligence",
+    "State Employees Group Insurance", "Teachers' Retirement Insurance",
+]
+# Pension bills only count if they touch an education system.
+IL_PENSION_ED = re.compile(r"article (7|15|16|17)\b|teachers'? retirement|state universities|municipal retirement|\bIMRF\b|tier 2|all (5|five) state|five state-funded|each retirement system|chicago teachers|\bTRS\b|\bSURS\b|\bCTPF\b", re.I)
+
+# Federal: title patterns that make a bill relevant.
+US_TITLE = re.compile(
+    r"\bschool|teacher|educator|\bstudent|paraprofessional|education|\bpupil|"
+    r"head start|child care|childcare|early childhood|pre-?k\b|"
+    r"child nutrition|school (meal|lunch|breakfast)|supplemental nutrition|\bSNAP\b|food security|"
+    r"medicaid|children'?s health insurance|\bCHIP\b|premium tax credit|affordable care act|"
+    r"collective bargaining|right to organize|freedom to negotiate|\bunion|labor relations|"
+    r"social security fairness|windfall elimination|government pension offset|public pension|"
+    r"\bpell\b|student loan|loan forgiveness|higher education|college|universit|"
+    r"individuals with disabilities|\bIDEA\b|voucher|school choice|educational choice|"
+    r"labor, health and human services|department of education|less bureaucracy", re.I)
+US_TYPES = {"HR", "S", "HJRES", "SJRES"}
+
+# --------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def get_json(url, headers=None, sleep=0.0, tries=4):
+    for attempt in range(tries):
+        req = urllib.request.Request(url, headers={"User-Agent": "il-ed-bill-tracker", **(headers or {})})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            if sleep:
+                time.sleep(sleep)
+            return data
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < tries - 1:
+                wait = 65 if e.code == 429 else 10 * (attempt + 1)
+                log(f"  HTTP {e.code}; waiting {wait}s")
+                time.sleep(wait)
+                continue
+            log(f"  HTTP {e.code} for {url.split('api_key')[0]}")
+            return None
+        except Exception as e:  # network hiccup
+            if attempt < tries - 1:
+                time.sleep(10)
+                continue
+            log(f"  error {e} for {url.split('api_key')[0]}")
+            return None
+
+
+def get_text(url, sleep=0.3):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "il-ed-bill-tracker"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            t = r.read().decode("utf-8", "replace")
+        time.sleep(sleep)
+        return t
+    except Exception as e:
+        log(f"  could not fetch {url}: {e}")
+        return None
+
+
+def strip_html(s):
+    s = re.sub(r"<[^>]+>", " ", s or "")
+    return re.sub(r"\s+", " ", html.unescape(s)).strip()
+
+
+def short_summary(text, limit=360):
+    """First useful sentences of a synopsis/CRS summary, skipping boilerplate."""
+    text = strip_html(text)
+    if not text:
+        return ""
+    sents = re.split(r"(?<=[.;])\s+(?=[A-Z(])", text)
+    boiler = re.compile(r"^(Amends the|Effective (immediately|January|July)|Makes conforming|Makes technical|Contains a severability|This bill may be cited|Introduced in|Reported to|Passed )", re.I)
+    keep = [s for s in sents if not boiler.match(s)] or sents
+    out = ""
+    for s in keep:
+        if len(out) + len(s) > limit and out:
+            break
+        out = (out + " " + s).strip()
+    if len(out) > limit + 80:
+        out = out[:limit].rsplit(" ", 1)[0] + "…"
+    return out
+
+
+def tag_topics(text):
+    return [k for k, pat in TOPICS.items() if re.search(pat, text or "", re.I)]
+
+
+SECTORS = {
+    "prek12": r"school code|sch cd|\bsch[- ]|\bsch ed\b|\beduc?[- ]|\bed-|kindergarten|student teach|school district|\bschools?\b|elementary|secondary|\bK-12\b|pre-?k|prekindergarten|preschool|early childhood|head start|state board of education|\bISBE\b|evidence-based funding|\btitle i\b|school (meal|lunch|breakfast)|paraprofessional|teacher|pupil|special education|individuals with disabilities|charter|voucher|scholarship tax credit|educational choice|invest in kids|chicago public schools|board of education|teachers'? retirement|\bTRS\b|\bCTPF\b|article 1[67]\b|chicago teachers|school bus|educator licens",
+    "cc": r"community college|career and technical|perkins|adult education|cmnty col|comm coll|\bICCB\b|junior college|public community college act|state universities retirement|\bSURS\b|article 15\b|college insurance program",
+    "higher-ed": r"higher education|higher ed|universit|\buni[- ]|\bst uni\b|\bwiu\b|\bsiu\b|student aid|direct admission|\bUNIV\b|board of higher education|state universities retirement|\bSURS\b|article 15\b|monetary award|\bMAP grant|student loan|\bpell\b|financial aid|loan forgiveness|postsecondary|\bcollege",
+    "public-employees": r"pension code|pen cd|work comp|unemployment ins|wage payment|workplace|employment|employee|occupational safety|personnel cd|civil service|leave act|minimum wage|public employee|state employee|public service|public sector|labor relations|collective bargaining|freedom to negotiate|municipal retirement|\bIMRF\b|group insurance|tier 2|tier ii|retirement system|government pension offset|windfall elimination|social security fairness|\bpensions?\b",
+}
+SECTOR_LABELS = {"prek12": "Pre-K–12", "cc": "Community colleges", "higher-ed": "Universities & higher ed",
+                 "public-employees": "Illinois public employees"}
+
+
+def sectors_for(text, level):
+    out = [k for k, pat in SECTORS.items() if re.search(pat, text or "", re.I)]
+    if re.search(r"tier 2|tier ii|all (5|five) (state[- ]funded )?(retirement )?systems|each retirement system", text or "", re.I):
+        out = list(dict.fromkeys(out + ["prek12", "cc", "higher-ed", "public-employees"]))
+    if level == "US" and "public-employees" in out and not re.search(r"public|state|government|pension|social security", text or "", re.I):
+        out.remove("public-employees")
+    return [k for k in SECTORS if k in out]
+
+
+def groups_for(topics):
+    t = set(topics)
+    return [g for g, s in GROUPS.items() if t & s]
+
+
+STATUS_RANK = {"introduced": 1, "committee": 2, "passed-one": 3, "passed-both": 4,
+               "to-executive": 5, "vetoed": 5, "law": 6}
+STATUS_LABEL = {"introduced": "Introduced", "committee": "In committee", "passed-one": "Passed one chamber",
+                "passed-both": "Passed both chambers", "to-executive": "Sent to governor/president",
+                "vetoed": "Vetoed", "law": "Became law", "dead": "Died / session ended"}
+
+
+def tally(text):
+    """'Do Pass Education; 014-000-000' -> (14, 0, 0)"""
+    m = re.search(r"(\d{1,3})-(\d{1,3})-(\d{1,3})\s*$", text.strip())
+    if m:
+        return tuple(int(x) for x in m.groups())
+    m = re.search(r"Yeas and Nays:\s*(\d+)\s*-\s*(\d+)", text)
+    if m:
+        return (int(m.group(1)), int(m.group(2)), 0)
+    m = re.search(r"(\d+)\s*-\s*(\d+)\s*\(Roll", text)
+    if m:
+        return (int(m.group(1)), int(m.group(2)), 0)
+    return None
+
+
+# --------------------------------------------------------------------------
+# Illinois (Open States)
+# --------------------------------------------------------------------------
+def os_get(path, params):
+    q = urllib.parse.urlencode(params, doseq=True)
+    return get_json(f"https://v3.openstates.org{path}?{q}", headers={"X-API-KEY": OS_KEY}, sleep=OS_SLEEP)
+
+
+def il_current_session():
+    d = os_get("/jurisdictions/ocd-jurisdiction/country:us/state:il/government",
+               {"include": "legislative_sessions"})
+    sessions = [s for s in (d or {}).get("legislative_sessions", []) if s.get("classification") == "primary"]
+    if not sessions:
+        return "104th"
+    sessions.sort(key=lambda s: s.get("start_date") or "")
+    cur = sessions[-1]
+    # A new General Assembly is created in Open States shortly before it convenes.
+    if cur.get("start_date") and cur["start_date"] > TODAY and len(sessions) > 1:
+        cur = sessions[-2]
+    return cur["identifier"]
+
+
+def il_bill_url(session_num, identifier):
+    typ, num = identifier.replace(" ", "")[:2], re.sub(r"\D", "", identifier)
+    return f"https://ilga.gov/ftp/legislation/{session_num}/BillStatus/HTML/{session_num}00{typ}{int(num):04d}.html"
+
+
+def il_status(actions):
+    status, law, law_date, vetoed = "introduced", None, None, False
+    passed = set()
+    for a in actions:
+        d = a.get("description", "")
+        cls = a.get("classification") or []
+        chamber = (a.get("organization") or {}).get("classification")
+        if re.search(r"Assigned to|Referred to .*Committee|Do Pass|Committee Amendment", d, re.I) and status == "introduced":
+            status = "committee"
+        if "passage" in cls or re.search(r"Third Reading - (Short Debate - )?Passed", d, re.I):
+            if chamber in ("upper", "lower"):
+                passed.add(chamber)
+        if re.search(r"Passed Both Houses", d, re.I):
+            passed |= {"upper", "lower"}
+        if re.search(r"Sent to the Governor", d, re.I):
+            status = "to-executive"
+        if re.search(r"Total Veto|Amendatory Veto|Item/Reduction Veto", d, re.I) or "executive-veto" in cls:
+            vetoed = True
+        if re.search(r"Override.*Passed|Bill Becomes Law|Total Veto Stands", d, re.I) and "Override" in d:
+            vetoed = False
+        m = re.search(r"Public Act[ .]*(\d{2,3}-\d{3,4})", d)
+        if m:
+            law, law_date = "P.A. " + m.group(1), a.get("date", "")[:10]
+    if law:
+        return "law", law, law_date
+    if vetoed:
+        return "vetoed", None, None
+    if status == "to-executive":
+        return status, None, None
+    if len(passed) == 2:
+        return "passed-both", None, None
+    if passed:
+        return "passed-one", None, None
+    return status, None, None
+
+
+def il_passed(actions):
+    out = set()
+    for a in actions:
+        d, org = a.get("description", ""), (a.get("organization") or {}).get("classification")
+        if "passage" in (a.get("classification") or []) or re.search(r"Third Reading - (Short Debate - )?Passed", d, re.I):
+            out.add({"upper": "Senate", "lower": "House"}.get(org, ""))
+        if re.search(r"Passed Both Houses", d, re.I):
+            out |= {"House", "Senate"}
+    out.discard("")
+    return sorted(out)
+
+
+def il_normalize(b, session):
+    ident = b["identifier"].replace(" ", "")
+    session_num = re.sub(r"\D", "", session)
+    bid = f"IL-{session_num}-{ident}"
+    abstracts = " ".join(a.get("abstract", "") for a in b.get("abstracts", []))
+    title = b.get("title", "")
+    actions = sorted(b.get("actions", []), key=lambda a: (a.get("date") or "", a.get("order", 0)))
+    status, law, law_date = il_status(actions)
+    passed = il_passed(actions)
+    sponsors = [{"name": s.get("name"), "primary": bool(s.get("primary")),
+                 "role": s.get("classification", "")} for s in b.get("sponsorships", [])]
+    chamber = "IL Senate" if ident.startswith("S") else "IL House"
+    votes = []
+    for v in b.get("votes", []) or []:
+        org = v.get("organization") or {}
+        members = {}
+        for mv in v.get("votes", []):
+            members.setdefault(mv.get("option", "other"), []).append(mv.get("voter_name"))
+        counts = {c["option"]: c["value"] for c in v.get("counts", [])}
+        votes.append({
+            "date": (v.get("start_date") or "")[:10], "body": org.get("name") or chamber,
+            "committee": org.get("classification") == "committee",
+            "motion": v.get("motion_text", ""), "result": v.get("result", ""),
+            "yes": counts.get("yes", len(members.get("yes", []))),
+            "no": counts.get("no", len(members.get("no", []))),
+            "other": sum(val for k, val in counts.items() if k not in ("yes", "no")),
+            "members": members, "source": "Open States / ILGA",
+        })
+    # Committee & floor tallies that appear only as text in ILGA actions
+    seen = {(x["date"], x["yes"], x["no"]) for x in votes}
+    for a in actions:
+        t = tally(a.get("description", ""))
+        if not t:
+            continue
+        d = a.get("date", "")[:10]
+        if (d, t[0], t[1]) in seen:
+            continue
+        desc = a["description"]
+        org = (a.get("organization") or {}).get("classification")
+        is_cmte = bool(re.search(r"Do Pass|Committee|Recommend", desc, re.I))
+        votes.append({
+            "date": d, "body": f"IL {'Senate' if org == 'upper' else 'House'} {'committee' if is_cmte else 'floor'}",
+            "committee": is_cmte, "motion": re.sub(r"[;\s]*\d{1,3}-\d{1,3}-\d{1,3}\s*$", "", desc), "result": "pass" if re.search(r"Do Pass|Passed|Adopted|Concur", desc, re.I) else "",
+            "yes": t[0], "no": t[1], "other": t[2], "members": {},
+            "chamber": "IL Senate" if org == "upper" else "IL House" if org == "lower" else "",
+            "source": "ILGA action history (tally only)",
+        })
+    votes.sort(key=lambda x: x["date"])
+    text = f"{title} {abstracts}"
+    index = {
+        "id": bid, "level": "IL", "chamber": chamber, "session": session, "number": b["identifier"],
+        "title": title.title() if title.isupper() else title,
+        "summary": short_summary(abstracts) or title,
+        "url": il_bill_url(session_num, b["identifier"]),
+        "introduced": (b.get("first_action_date") or (actions[0]["date"] if actions else ""))[:10],
+        "last_action": (b.get("latest_action_description") or ""), "last_action_date": (b.get("latest_action_date") or "")[:10],
+        "status": status, "law": law, "law_date": law_date, "passed": passed,
+        "sponsor": next((s["name"] for s in sponsors if s["primary"]), sponsors[0]["name"] if sponsors else ""),
+        "sponsor_count": len(sponsors),
+        "vote_count": len(votes), "committee_votes": sum(1 for v in votes if v["committee"]),
+        "topics": tag_topics(text),
+    }
+    detail = {"id": bid, "actions": [{"date": a.get("date", "")[:10], "text": a.get("description", ""),
+                                      "chamber": {"upper": "Senate", "lower": "House"}.get((a.get("organization") or {}).get("classification"), "")}
+                                     for a in actions],
+              "sponsors": sponsors, "votes": votes}
+    return index, detail, text
+
+
+def il_relevant(text, title):
+    if re.search(r"-TECH$|TECHNICAL", title or "") and not re.search(r"Amendment No|Passed", text):
+        return False
+    if re.search(r"Pension Code", text, re.I) and not re.search(r"School Code|Higher Education", text, re.I):
+        return bool(IL_PENSION_ED.search(text))
+    return True
+
+
+def fetch_illinois(prev_meta):
+    if not OS_KEY:
+        log("OPENSTATES_API_KEY not set - skipping Illinois")
+        return {}, {}, None
+    session = il_current_session()
+    log(f"Illinois session: {session}")
+    since = (prev_meta.get("il_last_run") or {}).get(session)
+    out_i, out_d = {}, {}
+    for q in IL_QUERIES:
+        page = 1
+        while page <= OS_MAX_PAGES_PER_QUERY:
+            params = {"jurisdiction": "il", "session": session, "q": q, "classification": "bill",
+                      "page": page, "per_page": 20, "sort": "latest_action_desc",
+                      "include": ["abstracts", "actions", "sponsorships", "votes"]}
+            if since:
+                params["updated_since"] = since
+            d = os_get("/bills", params)
+            if not d:
+                break
+            for b in d.get("results", []):
+                idx, det, text = il_normalize(b, session)
+                if il_relevant(text, b.get("title", "")):
+                    out_i[idx["id"]], out_d[idx["id"]] = idx, det
+            maxp = (d.get("pagination") or {}).get("max_page", 1)
+            log(f"  IL '{q}' page {page}/{maxp} ({len(out_i)} kept)")
+            if page >= maxp:
+                break
+            page += 1
+    return out_i, out_d, session
+
+
+# --------------------------------------------------------------------------
+# Federal (Congress.gov + roll-call XML)
+# --------------------------------------------------------------------------
+def cg(path, **params):
+    params.update({"format": "json", "api_key": CG_KEY})
+    return get_json(f"https://api.congress.gov/v3{path}?{urllib.parse.urlencode(params)}", sleep=CG_SLEEP)
+
+
+CG_TYPE_PATH = {"HR": "house-bill", "S": "senate-bill", "HJRES": "house-joint-resolution",
+                "SJRES": "senate-joint-resolution", "HRES": "house-resolution", "SRES": "senate-resolution",
+                "HCONRES": "house-concurrent-resolution", "SCONRES": "senate-concurrent-resolution"}
+NUM_PREFIX = {"HR": "H.R.", "S": "S.", "HJRES": "H.J.Res.", "SJRES": "S.J.Res.", "HRES": "H.Res.",
+              "SRES": "S.Res.", "HCONRES": "H.Con.Res.", "SCONRES": "S.Con.Res."}
+
+
+def us_status(actions, laws):
+    if laws:
+        return "law"
+    st, passed = "introduced", set()
+    for a in actions:
+        t = a.get("text", "")
+        if re.search(r"Became Public Law|Signed by President", t):
+            return "law"
+        if re.search(r"Vetoed by President|Pocket Vetoed", t):
+            st = "vetoed"
+        if re.search(r"Presented to President", t) and st != "vetoed":
+            st = "to-executive"
+        if re.search(r"Referred to|Committee|Subcommittee", t) and st == "introduced":
+            st = "committee"
+        if re.search(r"Passed House|On passage Passed|On motion to suspend the rules and pass the bill.*Agreed", t, re.I):
+            passed.add("House")
+        if re.search(r"Passed Senate|Passed/agreed to in Senate", t, re.I):
+            passed.add("Senate")
+    if st in ("vetoed", "to-executive"):
+        return st
+    if len(passed) == 2:
+        return "passed-both"
+    if passed:
+        return "passed-one"
+    return st
+
+
+def parse_house_roll(xml_text):
+    root = ET.fromstring(xml_text)
+    meta = root.find("vote-metadata")
+    members = {}
+    for rv in root.iter("recorded-vote"):
+        leg = rv.find("legislator")
+        vote = (rv.findtext("vote") or "").strip()
+        key = {"Yea": "yes", "Aye": "yes", "Nay": "no", "No": "no"}.get(vote, "other")
+        members.setdefault(key, []).append(f"{leg.text} ({leg.get('party')}-{leg.get('state')})")
+    return {
+        "motion": meta.findtext("vote-question", ""), "result": meta.findtext("vote-result", ""),
+        "yes": len(members.get("yes", [])), "no": len(members.get("no", [])),
+        "other": len(members.get("other", [])), "members": members,
+    }
+
+
+def parse_senate_roll(xml_text):
+    root = ET.fromstring(xml_text)
+    members = {}
+    for m in root.iter("member"):
+        vote = (m.findtext("vote_cast") or "").strip()
+        key = {"Yea": "yes", "Nay": "no", "Guilty": "yes", "Not Guilty": "no"}.get(vote, "other")
+        members.setdefault(key, []).append(f"{m.findtext('first_name')} {m.findtext('last_name')} ({m.findtext('party')}-{m.findtext('state')})")
+    return {
+        "motion": root.findtext("vote_question_text", "") or root.findtext("question", ""),
+        "result": root.findtext("vote_result_text", "") or root.findtext("vote_result", ""),
+        "yes": len(members.get("yes", [])), "no": len(members.get("no", [])),
+        "other": len(members.get("other", [])), "members": members,
+    }
+
+
+def fed_detail(congress, typ, num, list_item):
+    p = f"/bill/{congress}/{typ.lower()}/{num}"
+    d = (cg(p) or {}).get("bill") or {}
+    acts = (cg(p + "/actions", limit=250) or {}).get("actions", [])
+    acts = sorted(acts, key=lambda a: (a.get("actionDate", ""), a.get("actionTime", "")))
+    sums = (cg(p + "/summaries") or {}).get("summaries", [])
+    cos = (cg(p + "/cosponsors", limit=250) or {}).get("cosponsors", []) if d.get("cosponsors", {}).get("count") else []
+    sponsors = [{"name": f"{s.get('fullName')}", "primary": True, "role": "sponsor"} for s in d.get("sponsors", [])]
+    sponsors += [{"name": f"{c.get('fullName')}", "primary": False, "role": "cosponsor",
+                  "date": c.get("sponsorshipDate", ""), "original": c.get("isOriginalCosponsor", False)} for c in cos]
+    votes, seen_rolls = [], set()
+    for a in acts:
+        for rv in a.get("recordedVotes", []) or []:
+            url = rv.get("url")
+            if not url or url in seen_rolls:
+                continue
+            seen_rolls.add(url)
+            x = get_text(url)
+            try:
+                parsed = (parse_house_roll if rv.get("chamber") == "House" else parse_senate_roll)(x) if x else None
+            except ET.ParseError:
+                parsed = None
+            v = {"date": (rv.get("date") or a.get("actionDate", ""))[:10], "body": f"U.S. {rv.get('chamber')}",
+                 "committee": False, "roll": rv.get("rollNumber"), "url": url, "source": "House Clerk / Senate roll call"}
+            v.update(parsed or {"motion": a.get("text", ""), "result": "", "yes": 0, "no": 0, "other": 0, "members": {}})
+            votes.append(v)
+        t = a.get("text", "")
+        if not a.get("recordedVotes") and (re.search(r"Ordered to be Reported|reported", t, re.I) and tally(t)):
+            y, n, o = tally(t)
+            votes.append({"date": a.get("actionDate", ""), "body": (a.get("committees") or [{}])[0].get("name", "Committee"),
+                          "committee": True, "motion": t, "result": "reported", "yes": y, "no": n, "other": o,
+                          "members": {}, "source": "Congress.gov action (tally only)"})
+    summary = ""
+    if sums:
+        sums.sort(key=lambda s: s.get("updateDate", ""))
+        summary = short_summary(sums[-1].get("text", ""), 380)
+    title = d.get("title") or list_item.get("title", "")
+    laws = d.get("laws") or []
+    status = us_status([{"text": a.get("text", "")} for a in acts], laws)
+    passed = sorted({"House" for a in acts if re.search(r"Passed House|On passage Passed|suspend the rules and pass the bill.*Agreed", a.get("text", ""), re.I)} |
+                    {"Senate" for a in acts if re.search(r"Passed Senate|Passed/agreed to in Senate", a.get("text", ""), re.I)})
+    law = law_date = None
+    if laws:
+        law = f"Public Law {laws[0].get('number')}"
+        law_date = next((a.get("actionDate") for a in acts if re.search(r"Became Public Law|Signed by President", a.get("text", ""))), None)
+    bid = f"US-{congress}-{typ.upper()}{num}"
+    chamber = "U.S. House" if typ.upper().startswith("H") else "U.S. Senate"
+    la = d.get("latestAction") or list_item.get("latestAction") or {}
+    text = f"{title} {summary} {(d.get('policyArea') or {}).get('name', '')}"
+    index = {
+        "id": bid, "level": "US", "chamber": chamber, "session": f"{congress}th Congress",
+        "number": f"{NUM_PREFIX.get(typ.upper(), typ)} {num}", "title": title,
+        "summary": summary or "Congressional Research Service summary not yet available.",
+        "url": f"https://www.congress.gov/bill/{congress}th-congress/{CG_TYPE_PATH.get(typ.upper(), 'house-bill')}/{num}",
+        "introduced": d.get("introducedDate", ""), "last_action": la.get("text", ""), "last_action_date": la.get("actionDate", ""),
+        "status": status, "law": law, "law_date": law_date, "passed": passed,
+        "sponsor": sponsors[0]["name"] if sponsors else "", "sponsor_count": len(sponsors),
+        "vote_count": len(votes), "committee_votes": sum(1 for v in votes if v["committee"]),
+        "topics": tag_topics(text), "update_date": list_item.get("updateDate", ""),
+        "policy_area": (d.get("policyArea") or {}).get("name", ""),
+    }
+    detail = {"id": bid, "actions": [{"date": a.get("actionDate", ""), "text": a.get("text", ""),
+                                      "chamber": "House" if "House" in (a.get("sourceSystem") or {}).get("name", "") else
+                                      "Senate" if "Senate" in (a.get("sourceSystem") or {}).get("name", "") else ""} for a in acts],
+              "sponsors": sponsors, "votes": votes}
+    return index, detail
+
+
+def fetch_federal(prev_bills, prev_meta, extra_ids):
+    if not CG_KEY:
+        log("CONGRESS_API_KEY not set - skipping Congress")
+        return {}, {}, None
+    cur = (cg("/congress/current") or {}).get("congress", {})
+    congress = cur.get("number") or 119
+    log(f"Congress: {congress}")
+    since = (prev_meta.get("us_last_run") or {}).get(str(congress))
+    candidates, offset = [], 0
+    while True:
+        params = {"limit": 250, "offset": offset, "sort": "updateDate+desc"}
+        if since:
+            params["fromDateTime"] = since
+        d = cg(f"/bill/{congress}", **params)
+        if not d:
+            break
+        bills = d.get("bills", [])
+        for b in bills:
+            bid = f"US-{congress}-{b['type']}{b['number']}"
+            if bid in extra_ids or (b.get("type") in US_TYPES and US_TITLE.search(b.get("title", ""))):
+                old = prev_bills.get(bid)
+                if old and old.get("update_date") == b.get("updateDate"):
+                    continue
+                candidates.append(b)
+        log(f"  Congress list offset {offset}: {len(candidates)} candidates")
+        if not (d.get("pagination") or {}).get("next") or not bills:
+            break
+        offset += 250
+    # make sure curated federal bills are always refreshed
+    have = {f"US-{congress}-{b['type']}{b['number']}" for b in candidates}
+    for bid in extra_ids:
+        m = re.match(rf"US-{congress}-([A-Z]+)(\d+)$", bid)
+        if m and bid not in have:
+            candidates.append({"type": m.group(1), "number": m.group(2)})
+    out_i, out_d = {}, {}
+    for n, b in enumerate(candidates[:CG_MAX_DETAIL]):
+        try:
+            idx, det = fed_detail(congress, b["type"], b["number"], b)
+        except Exception as e:  # keep going on one bad bill
+            log(f"  failed {b.get('type')}{b.get('number')}: {e}")
+            continue
+        out_i[idx["id"]], out_d[idx["id"]] = idx, det
+        if n % 50 == 0:
+            log(f"  federal detail {n}/{min(len(candidates), CG_MAX_DETAIL)}")
+    complete = len(candidates) <= CG_MAX_DETAIL
+    return out_i, out_d, (congress, complete)
+
+
+# --------------------------------------------------------------------------
+# Kyle's legislator map (iwukyle1/il-school-legislators): IFT witness slips,
+# roll calls and watched bills. Used so every bill IFT took a position on is
+# tracked here even before Open States returns it.
+# --------------------------------------------------------------------------
+LEG_URL = os.environ.get("LEG_URL", "https://iwukyle1.github.io/il-school-legislators/").rstrip("/") + "/"
+LEG_DIR = os.environ.get("LEG_DIR", "")
+
+
+def leg_load(name):
+    if LEG_DIR:
+        return load(os.path.join(LEG_DIR, "data", name), None)
+    return get_json(LEG_URL + "data/" + name)
+
+
+def legmap_bills(current_ga):
+    """Minimal entries for current-GA bills that have IFT slips or are on the watch list."""
+    slips = (leg_load("slips.json") or {}).get("b", {})
+    votes = leg_load("votes.json") or {}
+    watch = (leg_load("watch_status.json") or {}).get("b", [])
+    gaid = current_ga - 86
+    titles, events = {}, {}
+    for i, b in enumerate(votes.get("b", [])):
+        m = re.search(r"GA=(\d+)", b[2])
+        if m and int(m.group(1)) == current_ga:
+            titles[b[0].replace(" ", "")] = (b[1], i)
+    for e in votes.get("e", []):
+        events.setdefault(e[0], []).append(e)
+    out = {}
+    wanted = {k.split("-", 1)[1].replace("-", "") for k, v in slips.items() if k.startswith(f"{gaid}-") and any(x[0] == "I" for x in v)}
+    wanted |= {w["bill"].replace(" ", "") for w in watch if w.get("ga") == current_ga}
+    wmap = {w["bill"].replace(" ", ""): w for w in watch if w.get("ga") == current_ga}
+    for num in sorted(wanted):
+        typ = re.match(r"[A-Z]+", num).group(0)
+        if typ not in ("HB", "SB"):
+            continue  # resolutions
+        n = num[len(typ):]
+        bid = f"IL-{current_ga}-{num}"
+        t, bi = titles.get(num, (None, None))
+        w = wmap.get(num)
+        title = (w or {}).get("title") or t or ""
+        status, last, lastd = "committee", "", ""
+        passed = set()
+        for e in events.get(bi, []) if bi is not None else []:
+            if not e[4] and "Third Reading" in e[2] and e[5]:
+                passed.add(e[3])
+            lastd, last = e[1], f"{'Senate' if e[3] == 'S' else 'House'} {('committee (' + e[4] + ')') if e[4] else 'floor'}: {e[2]} {e[6]}-{e[7]}-{e[8]}"
+        if len(passed) == 2:
+            status = "passed-both"
+        elif passed:
+            status = "passed-one"
+        law = None
+        if w:
+            if w.get("last"):
+                lastd, last = w["last"][0], f"{w['last'][1]}: {w['last'][2]}"
+            st = (w.get("stage") or "").lower()
+            if "public act" in st or w.get("pa"):
+                status, law = "law", w.get("pa") and f"P.A. {w['pa']}"
+            elif "governor" in st and "sent" in st and "not yet" not in st:
+                status = "to-executive"
+            elif "passed both" in st:
+                status = "passed-both"
+            elif "veto" in st:
+                status = "vetoed"
+        out[bid] = {
+            "id": bid, "level": "IL", "chamber": "IL Senate" if typ == "SB" else "IL House",
+            "session": f"{current_ga}th", "number": f"{typ} {n}",
+            "title": title.title() if title.isupper() else title,
+            "summary": (w or {}).get("note") or "", "url": il_bill_url(str(current_ga), f"{typ}{n}"),
+            "status": status, "law": law, "last_action": last, "last_action_date": lastd,
+            "passed": sorted({"S": "Senate", "H": "House"}[c] for c in passed),
+            "sponsor": (w or {}).get("house") or (w or {}).get("senate") or "",
+            "topics": tag_topics(title), "from_legmap": True,
+        }
+    return out
+
+
+# --------------------------------------------------------------------------
+# merge, change log, feed
+# --------------------------------------------------------------------------
+def load(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def save(path, obj, compact=False):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        if compact:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+        else:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+
+
+def apply_curated(bill, cur, live=False):
+    """Curated fields win for positions/summary/topics; live API data wins for status."""
+    for k in ("ift", "aft", "note", "featured"):
+        if cur.get(k):
+            bill[k] = cur[k]
+    if cur.get("summary"):
+        bill["summary"] = cur["summary"]
+    if cur.get("title"):
+        bill["title"] = cur["title"]
+    if cur.get("topics"):
+        bill["topics"] = sorted(set(bill.get("topics", [])) | set(cur["topics"]))
+    for k in ("chamber", "level", "session", "number", "url", "introduced", "sponsor", "status",
+              "last_action", "last_action_date", "law", "law_date"):
+        if cur.get(k) and (not bill.get(k) or (not live and k in ("status", "law", "law_date", "last_action", "last_action_date", "sponsor"))):
+            bill[k] = cur[k]
+    return bill
+
+
+def main():
+    prev = load(os.path.join(DATA, "bills.json"), {"meta": {}, "bills": []})
+    prev_meta = prev.get("meta", {})
+    prev_bills = {b["id"]: b for b in prev.get("bills", [])}
+    curated = {c["id"]: c for c in load(os.path.join(DATA, "curated.json"), [])}
+
+    # keep everything we've seen before (older sessions too), except placeholder
+    # entries from the legislator map, which are rebuilt below each run
+    bills = {k: v for k, v in prev_bills.items() if not v.get("from_legmap")}
+
+    il_i, il_d, il_session = fetch_illinois(prev_meta)
+    us_i, us_d, us_info = fetch_federal(prev_bills, prev_meta, {k for k in curated if k.startswith("US-")})
+
+    ga = int(re.sub(r"\D", "", il_session or prev_meta.get("il_session") or "104"))
+    try:
+        for bid, b in legmap_bills(ga).items():
+            if bid not in il_i and (bid not in bills or bills[bid].get("from_legmap")):
+                bills[bid] = b
+    except Exception as e:
+        log(f"legislator-map data not available: {e}")
+
+    for src_i, src_d in ((il_i, il_d), (us_i, us_d)):
+        for bid, idx in src_i.items():
+            bills[bid] = idx
+            save(os.path.join(DETAIL, f"{bid}.json"), src_d[bid], compact=True)
+
+    for bid, cur in curated.items():
+        bills[bid] = apply_curated(dict(bills.get(bid, {"id": bid})), cur, live=bid in il_i or bid in us_i)
+        dpath = os.path.join(DETAIL, f"{bid}.json")
+        if (cur.get("votes") or cur.get("actions")) and bid not in il_i and bid not in us_i \
+                and (not os.path.exists(dpath) or load(dpath, {}).get("curated")):
+            # seed detail from hand-entered data until the APIs provide the real record
+            save(dpath, {"id": bid, "curated": True, "actions": cur.get("actions", []),
+                         "sponsors": cur.get("sponsors", []), "votes": cur.get("votes", [])}, compact=True)
+            bills[bid]["vote_count"] = len(cur.get("votes", []))
+            bills[bid]["committee_votes"] = sum(1 for v in cur.get("votes", []) if v.get("committee"))
+
+    # derived fields
+    il_ended = []
+    for b in bills.values():
+        b["topics"] = b.get("topics") or tag_topics(f"{b.get('title', '')} {b.get('summary', '')}")
+        b["groups"] = groups_for(b["topics"])
+        b["sectors"] = curated.get(b["id"], {}).get("sectors") or sectors_for(
+            f"{b.get('title', '')} {b.get('summary', '')} {b.get('last_action', '')}", b.get("level"))
+        b["status_label"] = STATUS_LABEL.get(b.get("status", "introduced"), b.get("status", ""))
+        origin = "Senate" if re.search(r"^(S|SB|SJR|S\.)", (b.get("number") or "").replace(" ", "")) else "House"
+        if b.get("status") in ("passed-both", "to-executive", "law", "vetoed"):
+            b["passed"] = ["House", "Senate"]
+        elif b.get("status") == "passed-one" and not b.get("passed"):
+            b["passed"] = [origin]
+        b["origin"] = origin
+        b["has_detail"] = os.path.exists(os.path.join(DETAIL, f"{b['id']}.json"))
+        # Bills from a finished session that never became law are dead.
+        if b.get("level") == "IL" and il_session and b.get("session") and b["session"] != il_session \
+                and b.get("status") not in ("law", "vetoed"):
+            b["status"], b["status_label"] = "dead", STATUS_LABEL["dead"]
+        if b.get("level") == "US" and us_info and b.get("session") and not b["session"].startswith(str(us_info[0])) \
+                and b.get("status") != "law":
+            b["status"], b["status_label"] = "dead", STATUS_LABEL["dead"]
+        b["level"] = b.get("level") or ("IL" if b["id"].startswith("IL") else "US")
+
+    # change detection
+    changes = load(os.path.join(DATA, "changes.json"), [])
+    new_laws = []
+    for bid, b in bills.items():
+        old = prev_bills.get(bid)
+        if old is None:
+            continue  # brand-new bills are not "changes" (avoids a flood on first run)
+        if old.get("status") != b.get("status") and b.get("status") in ("law", "vetoed", "passed-one", "passed-both", "to-executive"):
+            ch = {"date": TODAY, "id": bid, "number": b.get("number"), "title": b.get("title"),
+                  "level": b.get("level"), "status": b["status"], "status_label": b["status_label"],
+                  "law": b.get("law"), "url": b.get("url")}
+            changes.insert(0, ch)
+            if b["status"] == "law":
+                new_laws.append(ch)
+        for org in ("ift", "aft"):
+            if (old.get(org) or {}).get("position") != (b.get(org) or {}).get("position") and (b.get(org) or {}).get("position"):
+                changes.insert(0, {"date": TODAY, "id": bid, "number": b.get("number"), "title": b.get("title"),
+                                   "level": b.get("level"), "status": "position",
+                                   "status_label": f"{org.upper()} position: {b[org]['position']}", "url": b.get("url")})
+    changes = changes[:300]
+
+    meta = dict(prev_meta)
+    meta["updated"] = NOW.isoformat(timespec="minutes")
+    meta["sources"] = {"illinois": bool(OS_KEY), "federal": bool(CG_KEY)}
+    if il_session:
+        meta["il_session"] = il_session
+        meta.setdefault("il_last_run", {})[il_session] = TODAY
+    if us_info:
+        meta["congress"] = us_info[0]
+        if us_info[1]:  # only advance the cursor if every candidate was processed
+            meta.setdefault("us_last_run", {})[str(us_info[0])] = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+    meta["topic_labels"] = TOPIC_LABELS
+    meta["sector_labels"] = SECTOR_LABELS
+    meta["status_labels"] = STATUS_LABEL
+
+    ordered = sorted(bills.values(), key=lambda b: (b.get("last_action_date") or "", b["id"]), reverse=True)
+    save(os.path.join(DATA, "bills.json"), {"meta": meta, "bills": ordered}, compact=True)
+    save(os.path.join(DATA, "changes.json"), changes)
+    save(os.path.join(ROOT, "new_laws.json"), new_laws)
+    write_feed(changes)
+    log(f"Done: {len(ordered)} bills, {len(new_laws)} new laws, {len(changes)} logged changes")
+
+
+def write_feed(changes):
+    base = SITE_URL or "."
+    esc = html.escape
+    items = []
+    for c in changes[:60]:
+        title = f"{c.get('number')}: {c.get('status_label')}" + (f" ({c['law']})" if c.get("law") else "")
+        items.append(f"""  <entry>
+    <title>{esc(title)}</title>
+    <id>{esc(c['id'])}-{esc(c['status'])}-{esc(c['date'])}</id>
+    <updated>{esc(c['date'])}T12:00:00Z</updated>
+    <link href="{esc(base)}/#bill={esc(c['id'])}"/>
+    <summary>{esc((c.get('title') or '')[:300])}</summary>
+  </entry>""")
+    feed = f"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Illinois Education Bill Tracker - status changes</title>
+  <id>{esc(base)}/feed.xml</id>
+  <updated>{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}</updated>
+  <link href="{esc(base)}/"/>
+{chr(10).join(items)}
+</feed>
+"""
+    with open(os.path.join(ROOT, "feed.xml"), "w", encoding="utf-8") as f:
+        f.write(feed)
+
+
+if __name__ == "__main__":
+    main()

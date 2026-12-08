@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Illinois Education Bill Tracker</title>
+<meta name="description" content="State and federal bills that affect Illinois educators, PSRPs, school staff, retirees and students: summaries, status, votes, and IFT and AFT positions.">
+<link rel="alternate" type="application/atom+xml" title="Bill status changes" href="feed.xml">
+<style>
+:root{--ink:#16202c;--ink2:#46525f;--mute:#6b7682;--line:#dde2e8;--bg:#f7f6f2;--card:#fff;--navy:#1d3557;--red:#b3261e;--green:#1e6b3a;--amber:#8a5a00;--blue:#1f5fa8;--chip:#eef1f5;--radius:10px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+header{background:var(--navy);color:#fff;padding:28px 20px 0}
+header .wrap{max-width:1100px;margin:0 auto}
+header h1{font-size:clamp(26px,4vw,38px);font-weight:700}
+header p{margin:8px 0 0;color:#d6dde8;max-width:760px}
+.upd{font-size:13px;color:#b9c4d4;margin-top:10px}
+nav.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav.tabs button{background:transparent;border:0;color:#d6dde8;font:600 15px/1 inherit;padding:14px 16px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.panel[hidden]{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.stat b{display:block;font:700 24px/1.1 Georgia,serif}
+.stat span{font-size:13px;color:var(--mute)}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:12px}
+.filters .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;font-size:12px;font-weight:600;color:var(--ink2);gap:4px;text-transform:uppercase;letter-spacing:.03em}
+input,select,button{font:inherit}
+input[type=search],input[type=text],select{width:100%;padding:10px 11px;border:1px solid #c5ccd5;border-radius:8px;background:#fff;color:var(--ink);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #c9d1db;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px;color:var(--mute);font-size:14px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;min-height:44px;font-weight:600}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.btn:disabled{opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px}
+.card.law{border-left:5px solid var(--green)}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.sec{background:#efe9f8;color:#4b2a7b}.t-il{background:#e8eef7;color:var(--navy)} .t-us{background:#f6e9e8;color:var(--red)}
+.st{background:var(--chip);color:var(--ink2)} .st-law{background:#e3f2e8;color:var(--green)} .st-vetoed,.st-dead{background:#f6e3e1;color:var(--red)} .st-passed-both,.st-to-executive{background:#fdf1dc;color:var(--amber)} .st-passed-one{background:#fbf5e6;color:var(--amber)}
+.card h3{font-size:19px;margin:2px 0 6px}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.sum{margin:0 0 8px;color:var(--ink2)}
+.meta{font-size:13px;color:var(--mute);margin:2px 0}
+.topics{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.topics span{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink2)}
+.pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}
+.pbox{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;background:#fbfbfa}
+.pbox .h{display:flex;gap:6px;align-items:center;font-weight:700}
+.pbox p{margin:4px 0 0;color:var(--ink2)}
+.ps{color:var(--green)} .po{color:var(--red)} .pn{color:var(--mute)} .pm{color:var(--amber)}
+.basis{font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+details.more{margin-top:10px}
+details.more>summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:32px;padding-top:4px}
+.sec-h{font:700 15px Georgia,serif;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+.tbl{overflow-x:auto}
+.vy{color:var(--green);font-weight:700}.vn{color:var(--red);font-weight:700}.vo{color:var(--mute)}
+.mine{background:#fff7d6}
+.names{font-size:13px;color:var(--ink2);columns:2 220px;margin:6px 0}
+.names div{break-inside:avoid}
+.steps{display:flex;flex-wrap:wrap;gap:0;margin:10px 0 8px;padding:0;list-style:none;font-size:13px}
+.steps li{display:flex;align-items:center;gap:6px;color:var(--mute);padding:4px 0}
+.steps li+li::before{content:"";display:inline-block;width:22px;height:2px;background:#cfd6de;margin:0 6px}
+.steps li.done+li::before{background:var(--green)}
+.steps .dot{width:22px;height:22px;border-radius:50%;border:2px solid #c3cbd5;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#fff;flex:none}
+.steps li.done{color:var(--green);font-weight:600}
+.steps li.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.steps li.now{color:var(--ink);font-weight:700}
+.steps li.now .dot{border-color:var(--navy);box-shadow:0 0 0 3px #dbe4f0}
+.steps li.bad{color:var(--red);font-weight:700}
+.steps li.bad .dot{background:var(--red);border-color:var(--red);color:#fff}
+.lawflag{display:flex;align-items:center;gap:10px;background:#e3f2e8;border:1px solid #b9dcc5;color:var(--green);border-radius:8px;padding:8px 12px;font-weight:700;margin:8px 0}
+.lawflag .big{font-size:20px}
+.slip{margin-top:10px;border:1px solid #c9d6e8;background:#f4f8fd;border-radius:8px;padding:0 12px}
+.slip>summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:44px;display:flex;align-items:center}
+.slip ol{padding-left:20px;margin:6px 0}.slip li{margin:4px 0}
+.slipbox{background:#fff;border:1px dashed #9fb3cc;border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0;white-space:pre-line}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.lookup .row{display:flex;gap:8px;flex-wrap:wrap}
+.lookup .row input{flex:1 1 280px}
+.or{color:var(--mute);font-size:13px;margin:10px 0}
+.reps{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+.rep{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.rep .who{display:flex;gap:12px;align-items:center}
+.rep img{width:56px;height:68px;object-fit:cover;border-radius:6px;background:var(--chip)}
+.rep h3{font-size:18px}
+.contact{margin-top:10px;font-size:14px}
+.contact .off{margin:6px 0;padding-left:10px;border-left:3px solid var(--line)}
+.cbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cbtns a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--navy);border-radius:8px;text-decoration:none;color:var(--navy);font-weight:600;font-size:14px}
+.score{font-size:14px;margin:8px 0;padding:8px 10px;background:#f2f5f9;border-radius:8px}
+.note{font-size:13px;color:var(--mute)}
+.banner{background:#e3f2e8;border:1px solid #b9dcc5;border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
+.banner h2{font-size:17px;margin-bottom:4px}
+.banner ul{margin:4px 0 0;padding-left:18px}
+footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;color:var(--mute)}
+.spin{color:var(--mute);font-size:14px;padding:10px 0}
+@media (max-width:560px){.steps{flex-direction:column;gap:2px}.steps li+li::before{display:none}main{padding:14px}.card{padding:14px}.filters{grid-template-columns:1fr 1fr}.filters label.f:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Illinois Education Bill Tracker</h1>
+  <p>State and federal bills that affect Illinois teachers, PSRPs and school support staff, higher-ed faculty and staff, retirees, and the students and families we serve. Each bill has a short summary, where it stands, how legislators voted, and whether the IFT or AFT supports or opposes it.</p>
+  <div class="upd" id="upd"></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="bills">Bills</button>
+    <button role="tab" aria-selected="false" data-tab="mine">My legislators</button>
+    <button role="tab" aria-selected="false" data-tab="laws">New laws &amp; updates</button>
+  </nav>
+</div></header>
+
+<main>
+<section class="panel" id="p-bills">
+  <div class="stats" id="stats"></div>
+  <div id="mybanner"></div>
+  <div class="filters">
+    <label class="f full">Search<input type="search" id="q" placeholder="Bill number, keyword or sponsor — e.g. Tier 2, SNAP, HB 4688, paraprofessional"></label>
+    <label class="f">Level<select id="level"><option value="">Illinois &amp; federal</option><option value="IL">Illinois General Assembly</option><option value="US">U.S. Congress</option></select></label>
+    <label class="f">Chamber<select id="chamber"><option value="">Any chamber</option><option>IL House</option><option>IL Senate</option><option>U.S. House</option><option>U.S. Senate</option></select></label>
+    <label class="f">Covers<select id="sector"><option value="">All sectors</option><option value="prek12">Pre-K–12</option><option value="cc">Community colleges</option><option value="higher-ed">Universities &amp; higher ed</option><option value="public-employees">Illinois public employees</option></select></label>
+    <label class="f">Who it affects<select id="group"><option value="">Everyone</option><option value="teachers">Teachers</option><option value="psrps">PSRPs &amp; support staff</option><option value="students">Students &amp; families</option><option value="higher-ed">Higher-ed faculty &amp; staff</option><option value="retirees">Retirees</option></select></label>
+    <label class="f">Union position<select id="pos"><option value="">Any</option><option value="any">IFT or AFT took a position</option><option value="S">IFT or AFT supports</option><option value="O">IFT or AFT opposes</option><option value="IS">IFT supports</option><option value="IO">IFT opposes</option><option value="AS">AFT supports</option><option value="AO">AFT opposes</option></select></label>
+    <label class="f">Status<select id="status"><option value="">Any status</option><option value="active">Still moving (not law, not dead)</option><option value="slip">Can file a witness slip (active Illinois bills)</option><option value="committee">Introduced / in committee</option><option value="passed-any">Passed at least one chamber</option><option value="passed-one">Passed one chamber only</option><option value="passed-both">Passed both chambers</option><option value="to-executive">Sent to governor/president</option><option value="law">Became law</option><option value="vetoed">Vetoed</option><option value="dead">Died / session ended</option></select></label>
+    <label class="f">Sort<select id="sort"><option value="recent">Latest action first</option><option value="position">Union position first</option><option value="introduced">Newest introduced</option><option value="number">Bill number</option></select></label>
+    <div class="full"><div class="chips" id="topics" aria-label="Topics"></div></div>
+  </div>
+  <div class="bar"><span id="count"></span><span><button class="btn sec" id="reset" type="button">Clear filters</button></span></div>
+  <div id="list"></div>
+  <div style="text-align:center"><button class="btn sec" id="morebtn" type="button" hidden>Show more bills</button></div>
+</section>
+
+<section class="panel" id="p-mine" hidden>
+  <div class="lookup">
+    <h2 style="font-size:20px">Find your legislators</h2>
+    <p class="note">Enter your home address to find the state representative, state senator and member of Congress who represent you — or enter your school district to see everyone who represents it. Then see how each of them voted on the bills in this tracker, and how to reach them.</p>
+    <div class="row"><input type="text" id="addr" placeholder="Home address, e.g. 7329 W 63rd St, Summit, IL" autocomplete="street-address"><button class="btn" id="addrbtn" type="button">Find by address</button><button class="btn sec" id="geobtn" type="button">Use my location</button></div>
+    <div class="or">— or —</div>
+    <div class="row"><input type="text" id="sd" list="sdlist" placeholder="School district, e.g. Argo Community High School District 217"><datalist id="sdlist"></datalist><button class="btn" id="sdbtn" type="button">Find by school district</button></div>
+    <p class="note" style="margin-top:10px">Your address is sent only to the U.S. Census Bureau's geocoder to find its location; it is not stored. Only your district numbers are remembered on this device so bill pages can highlight your legislators. <a href="#" id="forget">Forget my districts</a></p>
+  </div>
+  <div id="mineout"></div>
+</section>
+
+<section class="panel" id="p-laws" hidden>
+  <div id="lawsout"></div>
+</section>
+</main>
+
+<footer>
+  <p><b>About this tracker.</b> An independent project, not an official publication of the Illinois Federation of Teachers or the American Federation of Teachers. Union positions come from public sources, and each one links to its source: IFT witness slips filed with the Illinois General Assembly, IFT and AFT statements and letters, and coalition letters the AFT signed. Positions marked <span class="basis">policy</span> follow a stated union priority but have no bill-specific statement; <span class="basis">affiliate</span> means a local or affiliate took the position. Bill data comes from Open States, ilga.gov, Congress.gov and House and Senate roll calls, and is refreshed every night. Legislator rosters, district maps, witness slips and roll calls are shared with the <a href="https://iwukyle1.github.io/il-school-legislators/">Illinois school district legislator map</a>.</p>
+  <p>Get updates when a bill becomes law: <a href="feed.xml">RSS/Atom feed</a>. Created and maintained by Kyle Stern.</p>
+</footer>
+
+<script>
+(()=>{
+'use strict';
+const qs=new URLSearchParams(location.search);
+const LEG=(qs.get('leg')||'https://iwukyle1.github.io/il-school-legislators/').replace(/\/?$/,'/');
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=d=>{if(!d)return'';const t=new Date(d.slice(0,10)+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+const hour=Math.floor(Date.now()/36e5);
+const get=(u,opt)=>fetch(u+(u.includes('?')?'&':'?')+'v='+hour).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{if(opt)return null;throw e;});
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+
+let META={},BILLS=[],BYID={},SLIPS={},REASONS={},AFTP={},HR=[],SR=[],CR=[],LMETA={};
+let VOTES=null,CVOTES=null,GEO=null,SCHOOLS=null,SDC=null;
+let MY=store.get('myDistricts');
+const TL={};
+const GLAB={teachers:'Teachers',psrps:'PSRPs & support staff',students:'Students & families','higher-ed':'Higher ed',retirees:'Retirees'};
+const VLAB={Y:'Yes',N:'No',P:'Present',V:'Not voting',E:'Excused',A:'Absent'};
+const RANK={introduced:1,committee:2,'passed-one':3,'passed-both':4,'to-executive':5,vetoed:5,law:6,dead:0};
+
+// ---------- union positions ----------
+const PW={S:'Supports',O:'Opposes'};
+function ilKey(b){const m=b.id.match(/^IL-(\d+)-([A-Z]+)(\d+)$/);return m?`${+m[1]-86}-${m[2]}-${m[3]}`:null;}
+function usKey(b){const m=b.id.match(/^US-(\d+)-([A-Z]+)(\d+)$/);return m?`${m[1]}-${m[2].toLowerCase()}-${m[3]}`:null;}
+function slipPos(b){
+  const k=ilKey(b);if(!k)return null;const sl=(SLIPS[k]||[]).filter(s=>s[0]==='I');if(!sl.length)return null;
+  const billNo=b.number.replace(/\s/g,'');
+  const onBill=sl.filter(s=>s[3].replace(/\s/g,'')===billNo&&s[1]!=='N');
+  const use=onBill.length?onBill:sl.filter(s=>s[1]!=='N');if(!use.length)return null;
+  const set=new Set(use.map(s=>s[1]));
+  const last=use[use.length-1];
+  const position=set.size>1?'Mixed':PW[last[1]];
+  const r=(REASONS[k]||{}).I;
+  const list=sl.map(s=>`${s[1]==='S'?'Proponent':s[1]==='O'?'Opponent':'No position'} on ${s[3]} (${s[4]||'committee'}, ${fmtD(s[2])})`);
+  return {position:position+(onBill.length?'':' (amendment)'),basis:'slip',why:r?r[0]:'',source:r?r[1]:b.url,source_label:r?'IFT explanation':'Witness slips on ilga.gov',slips:list,date:last[2]};
+}
+function aftFile(b){const k=usKey(b);const a=k&&AFTP[k];if(!a)return null;return {position:PW[a[0]]||a[0],basis:'official',why:a[4]||'',source:a[1],source_label:a[3]||'AFT',date:a[2]};}
+function pos(b,org){
+  if(b['_'+org]!==undefined)return b['_'+org];
+  let p=b[org]||null;
+  if(org==='ift'&&b.level==='IL'){const s=slipPos(b);if(s){p=p&&p.basis==='official'?{...p,slips:s.slips}:(p?{...s,why:p.why||s.why,source:p.source||s.source,source_label:p.source_label||s.source_label}:s);}}
+  if(org==='aft'&&b.level==='US'&&!p){p=aftFile(b);}
+  return b['_'+org]=p;
+}
+const pcode=p=>!p?'':/^Supports/.test(p.position)?'S':/^Opposes/.test(p.position)?'O':'M';
+
+// ---------- load ----------
+Promise.all([
+  get('data/bills.json'),
+  get(LEG+'data/slips.json',1),get(LEG+'data/state_reasons.json',1),get(LEG+'data/aft_positions.json',1),
+  get(LEG+'data/house_reps.json',1),get(LEG+'data/senate_reps.json',1),get(LEG+'data/congress_reps.json',1),get(LEG+'data/meta.json',1)
+]).then(([B,S,R,A,hr,sr,cr,lm])=>{
+  META=B.meta||{};BILLS=B.bills||[];Object.assign(TL,META.topic_labels||{});
+  SLIPS=(S&&S.b)||{};REASONS=(R&&R.bills)||{};AFTP=(A&&A.bills)||{};HR=hr||[];SR=sr||[];CR=cr||[];LMETA=lm||{};
+  BILLS.forEach(b=>{BYID[b.id]=b;b._s=[b.number,b.title,b.summary,b.sponsor,b.last_action,(b.topics||[]).map(t=>TL[t]).join(' ')].join(' ').toLowerCase();});
+  $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
+  initFilters();readHash();render();renderStats();renderLaws();if(MY)renderMyBanner();
+  if(location.hash.startsWith('#bill='))openBill(decodeURIComponent(location.hash.slice(6)));
+}).catch(e=>{$('#list').innerHTML=`<div class="empty">Could not load the bill list (${esc(e.message)}). If you opened this file directly from your computer, view it on the published GitHub Pages site instead.</div>`;});
+
+// ---------- tabs ----------
+$$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+
+// ---------- filters ----------
+const F={q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
+function initFilters(){
+  const used=new Set();BILLS.forEach(b=>(b.topics||[]).forEach(t=>used.add(t)));
+  $('#topics').innerHTML=Object.keys(TL).filter(t=>used.has(t)).map(t=>`<button type="button" class="chip" data-t="${t}" aria-pressed="false">${esc(TL[t])}</button>`).join('');
+  $('#topics').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=c.dataset.t;F.topics.has(t)?F.topics.delete(t):F.topics.add(t);c.setAttribute('aria-pressed',F.topics.has(t));page=1;render();writeHash();});
+  ['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).addEventListener('change',e=>{F[k]=e.target.value;page=1;render();writeHash();}));
+  let tmo;$('#q').addEventListener('input',e=>{clearTimeout(tmo);tmo=setTimeout(()=>{F.q=e.target.value.trim();page=1;render();writeHash();},150);});
+  $('#reset').addEventListener('click',()=>{Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();syncInputs();page=1;render();writeHash();});
+  $('#morebtn').addEventListener('click',()=>{page++;render(true);});
+}
+function syncInputs(){$('#q').value=F.q;['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).value=F[k]);$$('#topics .chip').forEach(c=>c.setAttribute('aria-pressed',F.topics.has(c.dataset.t)));}
+function writeHash(){const p=new URLSearchParams();['q','level','chamber','sector','group','pos','status'].forEach(k=>F[k]&&p.set(k,F[k]));if(F.sort!=='recent')p.set('sort',F.sort);if(F.topics.size)p.set('topics',[...F.topics].join(','));const h=p.toString();history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}
+function readHash(){if(!location.hash||location.hash.startsWith('#bill='))return;const p=new URLSearchParams(location.hash.slice(1));['q','level','chamber','sector','group','pos','status','sort'].forEach(k=>{if(p.get(k))F[k]=p.get(k);});(p.get('topics')||'').split(',').filter(Boolean).forEach(t=>F.topics.add(t));syncInputs();}
+
+function matches(b){
+  if(F.level&&b.level!==F.level)return false;
+  if(F.chamber&&b.chamber!==F.chamber)return false;
+  if(F.sector&&!(b.sectors||[]).includes(F.sector))return false;
+  if(F.group&&!(b.groups||[]).includes(F.group))return false;
+  if(F.topics.size&&!(b.topics||[]).some(t=>F.topics.has(t)))return false;
+  if(F.status){if(F.status==='slip'){if(b.level!=='IL'||['law','vetoed','dead','to-executive'].includes(b.status))return false;}else if(F.status==='active'){if(['law','vetoed','dead'].includes(b.status))return false;}else if(F.status==='passed-any'){if(!(b.passed||[]).length&&!['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))return false;}else if(F.status==='committee'){if(!['introduced','committee'].includes(b.status))return false;}else if(b.status!==F.status)return false;}
+  if(F.pos){const i=pcode(pos(b,'ift')),a=pcode(pos(b,'aft'));
+    if(F.pos==='any'&&!i&&!a)return false;if(F.pos==='S'&&i!=='S'&&a!=='S')return false;if(F.pos==='O'&&i!=='O'&&a!=='O')return false;
+    if(F.pos==='IS'&&i!=='S')return false;if(F.pos==='IO'&&i!=='O')return false;if(F.pos==='AS'&&a!=='S')return false;if(F.pos==='AO'&&a!=='O')return false;}
+  if(F.q){const words=F.q.toLowerCase().replace(/\b(hb|sb|hr|s)\s+(\d)/g,'$1 $2').split(/\s+/);const s=b._s+' '+b.number.replace(/\s|\./g,'').toLowerCase();if(!words.every(w=>s.includes(w)))return false;}
+  return true;
+}
+function sorter(a,b){
+  if(F.sort==='number')return a.number.localeCompare(b.number,undefined,{numeric:true});
+  if(F.sort==='introduced')return (b.introduced||'').localeCompare(a.introduced||'');
+  if(F.sort==='position'){const pa=(pos(a,'ift')?1:0)+(pos(a,'aft')?1:0)+(a.featured?2:0),pb=(pos(b,'ift')?1:0)+(pos(b,'aft')?1:0)+(b.featured?2:0);if(pa!==pb)return pb-pa;}
+  return (b.last_action_date||'').localeCompare(a.last_action_date||'');
+}
+let page=1;const PER=30,openSet=new Set();
+function render(append){
+  const list=BILLS.filter(matches).sort(sorter);
+  $('#count').textContent=`${list.length.toLocaleString()} bill${list.length===1?'':'s'}`;
+  const slice=list.slice(append?(page-1)*PER:0,page*PER);
+  const html=slice.map(card).join('')||'<div class="empty">No bills match these filters.</div>';
+  if(append)$('#list').insertAdjacentHTML('beforeend',html);else $('#list').innerHTML=html;
+  $('#morebtn').hidden=page*PER>=list.length;
+}
+function renderStats(){
+  const n=f=>BILLS.filter(f).length;
+  $('#stats').innerHTML=[[n(b=>b.level==='IL'),'Illinois bills'],[n(b=>b.level==='US'),'Federal bills'],[n(b=>pos(b,'ift')||pos(b,'aft')),'with an IFT or AFT position'],[n(b=>b.status==='law'),'became law']].map(([v,l])=>`<div class="stat"><b>${v.toLocaleString()}</b><span>${l}</span></div>`).join('');
+}
+function pbox(org,p){
+  if(!p)return `<div class="pbox"><div class="h pn">${org}: no public position found</div></div>`;
+  const c=pcode(p),cls=c==='S'?'ps':c==='O'?'po':'pm';
+  const basis={official:'',slip:'witness slip',aligned:'policy',affiliate:'affiliate'}[p.basis]||'';
+  return `<div class="pbox"><div class="h ${cls}">${org}: ${esc(p.position)} ${basis?`<span class="basis">${basis}</span>`:''}</div>${p.why?`<p>${esc(p.why)}</p>`:p.basis==='slip'?'<p>IFT filed a witness slip; it has not published a reason.</p>':''}${p.source?`<p><a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.source_label||'Source')}</a>${p.date?' · '+esc(fmtD(p.date)):''}</p>`:''}</div>`;
+}
+function steps(b){
+  const o=b.origin||((/^S/.test((b.number||'').replace(/\s/g,'')))?'Senate':'House'),x=o==='House'?'Senate':'House';
+  const p=new Set(b.passed||[]),st=b.status,exec=b.level==='IL'?'governor':'president';
+  const sent=['to-executive','law','vetoed'].includes(st);
+  const items=[
+    ['Introduced',true],
+    ['Passed '+(b.level==='IL'?'IL ':'U.S. ')+o,p.has(o)||sent],
+    ['Passed '+(b.level==='IL'?'IL ':'U.S. ')+x,p.has(x)||sent],
+    ['Sent to '+exec,sent],
+    [st==='vetoed'?'Vetoed':'Signed into law',st==='law']];
+  const num=(b.number||'').replace(/[\s.]/g,'').toUpperCase();
+  if(/^(HRES|SRES|HR|SR)\d/.test(num)&&!/^HR\d/.test(num)||(b.level==='IL'&&/^(HR|SR)\d/.test(num)))items.splice(1,4,['Adopted',['passed-one','passed-both','law'].includes(st)]);
+  else if(/^(HJRES|SJRES|HCONRES|SCONRES|HJR|SJR)\d/.test(num))items.splice(3,2);
+  let nowSet=false;
+  const li=items.map(([t,d],i)=>{let c=d?'done':'';if(i===4&&st==='vetoed')c='bad';if(!d&&!nowSet&&c!=='bad'&&!['dead'].includes(st)){c='now';nowSet=true;}
+    return `<li class="${c}"><span class="dot">${c==='done'?'✓':c==='bad'?'✕':i+1}</span>${esc(t)}</li>`;}).join('');
+  const dead=st==='dead'?`<li class="bad"><span class="dot">✕</span>Died when the session ended</li>`:'';
+  return `<ol class="steps" aria-label="Progress">${li}${dead}</ol>`;
+}
+function ilgaStatus(b){const m=b.id.match(/^IL-(\d+)-([A-Z]+)(\d+)$/);return m?`https://www.ilga.gov/Legislation/BillStatus?DocNum=${m[3]}&GAID=${+m[1]-86}&DocTypeID=${m[2]}`:b.url;}
+function slipHelp(b){
+  if(b.level!=='IL'||['law','vetoed','dead','to-executive'].includes(b.status)||!/^(HB|SB)/.test(b.number))return '';
+  const p=pos(b,'ift'),c=pcode(p),role=c==='S'?'Proponent':c==='O'?'Opponent':'';
+  const txt=`Firm/Business or Agency: Self\nTitle: (your job title, e.g. Teacher, Paraprofessional, Custodian)\nRepresentation: Self\nPosition: ${role||'Proponent or Opponent — your choice'}\nTestimony: Record of Appearance Only`;
+  return `<details class="slip"><summary>📝 File a witness slip on ${esc(b.number)}${role?` — IFT is a ${role.toLowerCase()}`:''}</summary>
+  <p class="note" style="margin-top:0">A witness slip puts your name on the record for or against a bill when a House or Senate committee hears it. Committee members see how many people filed on each side. It takes about five minutes, and anyone can file.</p>
+  ${role?`<p><b>IFT position:</b> ${esc(p.position)}. To stand with IFT, choose <b>${role}</b>.</p>`:''}
+  <ol>
+    <li><b>Open the bill on ilga.gov:</b> <a href="${esc(ilgaStatus(b))}" target="_blank" rel="noopener">${esc(b.number)} bill status page</a>.</li>
+    <li><b>Find the hearing.</b> Scroll down to <i>Bills Assigned to Hearing</i>. If a committee hearing is listed, click the witness slip icon in the last column. <span class="note">No hearing listed? Slips can only be filed once the bill is posted for a hearing. Check back, or watch the <a href="https://my.ilga.gov/" target="_blank" rel="noopener">ILGA Dashboard</a> hearing calendars.</span></li>
+    <li><b>Fill in your identification:</b> your name, home address, email and phone. File as yourself: for <i>Firm/Business or Agency</i> and <i>Representation</i>, enter <b>Self</b>. Don't list IFT or your local unless your union has asked you to file on its behalf.</li>
+    <li><b>Choose your position:</b> Proponent (for), Opponent (against) or No Position.</li>
+    <li><b>Choose your testimony:</b> <i>Record of Appearance Only</i> is the usual choice. You can also submit written testimony, or ask to testify in person or remotely.</li>
+    <li><b>Agree to the terms and click Create (Submit) Witness Slip.</b> ILGA emails you a copy.</li>
+  </ol>
+  <div class="slipbox" id="sb-${esc(b.id)}">${esc(txt)}</div>
+  <button type="button" class="btn sec" data-copy="sb-${esc(b.id)}">Copy these answers</button>
+  <p class="note">Deadline: slips are accepted until the end of the hearing day. Witness slips are public records, so your name and position will be visible. Tip: create a free account on the <a href="https://my.ilga.gov/" target="_blank" rel="noopener">ILGA Dashboard</a> to save your info and see the slips you've filed. <a href="https://my.ilga.gov/Documents/ILGA%20Dashboard%20User%20Guide.pdf" target="_blank" rel="noopener">ILGA's official witness slip guide (PDF)</a>.</p>
+  </details>`;
+}
+document.addEventListener('click',e=>{const bt=e.target.closest('[data-copy]');if(!bt)return;const t=document.getElementById(bt.dataset.copy).innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{bt.textContent='Copied ✓';setTimeout(()=>bt.textContent='Copy these answers',2000);}).catch(()=>{});});
+function card(b){
+  const lvl=b.level==='IL'?'<span class="tag t-il">ILLINOIS</span>':'<span class="tag t-us">FEDERAL</span>';
+  const st=`<span class="tag st st-${esc(b.status)}">${esc(b.status_label||b.status)}${b.law?' · '+esc(b.law):''}</span>`;
+  const intro=b.introduced?`Introduced ${fmtD(b.introduced)}`:'';
+  const ift=pos(b,'ift'),aft=pos(b,'aft');
+  return `<article class="card ${b.status==='law'?'law':''}" id="c-${esc(b.id)}">
+  <div class="top">${lvl}<span>${esc(b.chamber||'')} · ${esc(b.session||'')}</span>${st}${(b.sectors||[]).map(x=>`<span class="tag sec">${esc((META.sector_labels||{})[x]||x)}</span>`).join('')}</div>
+  <h3><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.number)}</a> — ${esc(b.title)}</h3>
+  ${b.status==='law'?`<div class="lawflag"><span class="big">✓</span><span>SIGNED INTO LAW${b.law?' — '+esc(b.law):''}${b.law_date?' · '+fmtD(b.law_date):''}</span></div>`:''}
+  ${b.number==='Discussion draft'?'':steps(b)}
+  ${b.summary&&b.summary!==b.title?`<p class="sum">${esc(b.summary)}</p>`:''}
+  ${b.sponsor?`<p class="meta">Sponsor: ${esc(b.sponsor)}${b.sponsor_count>1?` + ${b.sponsor_count-1} more`:''}</p>`:''}
+  <p class="meta">${[intro,b.last_action?`Latest: ${esc(b.last_action)}${b.last_action_date?' ('+fmtD(b.last_action_date)+')':''}`:'',b.law_date?`Law since ${fmtD(b.law_date)}`:''].filter(Boolean).join(' · ')}</p>
+  ${(b.topics||[]).length?`<div class="topics">${b.topics.map(t=>`<span>${esc(TL[t]||t)}</span>`).join('')}</div>`:''}
+  <div class="pos">${b.level==='IL'||ift?pbox('IFT',ift):''}${pbox('AFT',aft)}</div>
+  ${slipHelp(b)}
+  <details class="more" data-id="${esc(b.id)}" ${openSet.has(b.id)?'open':''}><summary>Votes, sponsors &amp; full history</summary><div class="dbody"><div class="spin">Loading…</div></div></details>
+  </article>`;
+}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.more'))return;const id=d.dataset.id;if(d.open){openSet.add(id);fillDetail(d,BYID[id]);}else openSet.delete(id);},true);
+function openBill(id){const b=BYID[id];if(!b)return;F.q=b.number;syncInputs();render();const d=document.querySelector(`details[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'});}}
+
+// ---------- votes (shared with the legislator map) ----------
+let VIDX=null,VEV=null,CIDX=null,CEV=null;
+function loadVotes(){return VOTES?Promise.resolve():get(LEG+'data/votes.json',1).then(v=>{VOTES=v||{b:[],e:[],m:{}};VIDX={};VOTES.b.forEach((x,i)=>{const m=x[2].match(/GA=(\d+)/);if(m)VIDX[`IL-${m[1]}-${x[0].replace(/\s/g,'')}`]=i;});VEV={};VOTES.e.forEach((e,i)=>(VEV[e[0]]=VEV[e[0]]||[]).push(i));VOTES.byEvent=invert(VOTES.m);});}
+const USTYPE={'house-bill':'HR','senate-bill':'S','house-resolution':'HRES','senate-resolution':'SRES','house-joint-resolution':'HJRES','senate-joint-resolution':'SJRES','house-concurrent-resolution':'HCONRES','senate-concurrent-resolution':'SCONRES'};
+function loadCVotes(){return CVOTES?Promise.resolve():get(LEG+'data/congress_votes.json',1).then(v=>{CVOTES=v||{b:[],e:[],m:{}};CIDX={};CVOTES.b.forEach((x,i)=>{const m=(x[2]||'').match(/\/(\d+)th-congress\/([a-z-]+)\/(\d+)/);if(m)CIDX[`US-${m[1]}-${USTYPE[m[2]]||m[2]}${m[3]}`]=i;});CEV={};CVOTES.e.forEach((e,i)=>(CEV[e[0]]=CEV[e[0]]||[]).push(i));CVOTES.byEvent=invert(CVOTES.m);});}
+function dec(s){const out=[];let e=0;(s||'').replace(/([0-9a-z]+)([A-Z])/g,(_,d,c)=>{e+=parseInt(d,36);out.push([e,c]);return'';});return out;}
+function invert(m){const by={};for(const k in m)for(const [e,c] of dec(m[k]))(by[e]=by[e]||[]).push([k,c]);return by;}
+function ilMember(k){const ch=k[0],d=+k.slice(1);const r=(ch==='H'?HR:SR).find(x=>x[0]===d);return r?{name:r[1],party:r[2],label:`${ch==='H'?'Rep.':'Sen.'} ${r[1]} (${r[2]}-${d})`,key:k}:{name:k,label:k,key:k};}
+function usMember(bg){const r=CR.find(x=>x.bg===bg);return r?{name:r.name,party:r.p,label:`${r.c==='U'?'Sen.':'Rep.'} ${r.name} (${r.p}${r.c==='C'?'-IL'+r.n:'-IL'})`,key:r.k}:{name:bg,label:bg,key:bg};}
+function myKeys(){if(!MY)return new Set();const s=new Set();(MY.house||[]).forEach(d=>s.add('H'+d));(MY.senate||[]).forEach(d=>s.add('S'+d));(MY.congress||[]).forEach(d=>s.add('C'+d));CR.filter(r=>r.c==='U').forEach(r=>s.add(r.k));return s;}
+
+function fillDetail(d,b){
+  const body=d.querySelector('.dbody');
+  const jobs=[b.has_detail?get('data/detail/'+b.id+'.json',1):Promise.resolve(null)];
+  jobs.push(b.level==='IL'?loadVotes():loadCVotes());
+  Promise.all(jobs).then(([det])=>{
+    const mine=myKeys();let h='';
+    const ift=pos(b,'ift');
+    if(ift&&ift.slips&&ift.slips.length)h+=`<div class="sec-h">IFT witness slips</div><ul class="meta">${ift.slips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+    // roll calls from the legislator map (member-by-member for current Illinois members)
+    let rows=[],names='';
+    if(b.level==='IL'&&VIDX[b.id]!==undefined){
+      for(const ei of VEV[VIDX[b.id]]||[]){const E=VOTES.e[ei];const mem=(VOTES.byEvent[ei]||[]).map(([k,c])=>[ilMember(k),c,k]);
+        rows.push({date:E[1],body:`${E[3]==='S'?'Senate':'House'} ${E[4]?'committee: '+E[4]:'floor'}`,committee:!!E[4]||/committeevotes/i.test(E[9]),motion:E[2],y:E[6],n:E[7],o:E[8],link:'https://www.ilga.gov/'+E[9],mem});}
+    }
+    if(b.level==='US'&&CIDX[b.id]!==undefined){
+      for(const ei of CEV[CIDX[b.id]]||[]){const E=CVOTES.e[ei];const mem=(CVOTES.byEvent[ei]||[]).map(([k,c])=>{const m=usMember(k);return [m,c,m.key];});
+        rows.push({date:E[1],body:E[3]==='S'?'U.S. Senate floor':'U.S. House floor',committee:false,motion:E[2],y:E[6],n:E[7],o:'',res:E[8],link:E[9],mem,ilonly:true});}
+    }
+    // roll calls from this tracker's nightly pull (full member lists, and committee tallies)
+    const seen=new Set(rows.map(r=>r.date+'|'+r.y+'|'+r.n));
+    for(const v of (det&&det.votes)||[]){if(seen.has(v.date+'|'+v.yes+'|'+v.no))continue;
+      const mem=[];for(const [opt,list] of Object.entries(v.members||{}))for(const nm of list)mem.push([{label:nm,name:nm},opt==='yes'?'Y':opt==='no'?'N':'V','']);
+      rows.push({date:v.date,body:v.body,committee:v.committee,motion:v.motion,y:v.yes,n:v.no,o:v.other,res:v.result,link:v.url||'',mem,src:v.source});}
+    rows.sort((a,b)=>a.date.localeCompare(b.date));
+    if(rows.length){
+      h+=`<div class="sec-h">Votes (${rows.filter(r=>r.committee).length} committee, ${rows.filter(r=>!r.committee).length} floor)</div><div class="tbl"><table><thead><tr><th>Date</th><th>Where</th><th>Motion</th><th>Yes–No–Other</th><th>How members voted</th></tr></thead><tbody>`;
+      for(const r of rows){
+        const ys=r.mem.filter(m=>m[1]==='Y'),ns=r.mem.filter(m=>m[1]==='N'),os=r.mem.filter(m=>!['Y','N'].includes(m[1]));
+        const yours=r.mem.filter(m=>mine.has(m[2]));
+        const nm=list=>list.map(m=>`<div class="${mine.has(m[2])?'mine':''}">${esc(m[0].label)}</div>`).join('');
+        const who=r.mem.length?`${yours.length?`<div>${yours.map(m=>`<b class="mine">${esc(m[0].label)}: ${VLAB[m[1]]||m[1]}</b>`).join('<br>')}</div>`:''}<details><summary>${r.ilonly?'Illinois delegation':'Members'} (${r.mem.length})</summary>${ys.length?`<div class="vy">Yes (${ys.length})</div><div class="names">${nm(ys)}</div>`:''}${ns.length?`<div class="vn">No (${ns.length})</div><div class="names">${nm(ns)}</div>`:''}${os.length?`<div class="vo">Other (${os.length})</div><div class="names">${nm(os)}</div>`:''}</details>`:`<span class="note">${r.src&&/tally/.test(r.src)?'Tally only':'Member list not published yet'}</span>`;
+        h+=`<tr><td>${fmtD(r.date)}</td><td>${esc(r.body)}</td><td>${esc(r.motion)}${r.res?` — ${esc(r.res)}`:''}${r.link?` <a href="${esc(r.link)}" target="_blank" rel="noopener">roll call</a>`:''}</td><td><span class="vy">${r.y}</span>–<span class="vn">${r.n}</span>${r.o!==''&&r.o!==undefined?'–'+r.o:''}</td><td>${who}</td></tr>`;
+      }
+      h+=`</tbody></table></div>`;
+      if(!MY)h+=`<p class="note">Tip: set your address on the <a href="#" data-go="mine">My legislators</a> tab to highlight how your own legislators voted.</p>`;
+    } else h+=`<p class="meta">No recorded votes yet.</p>`;
+    if(det&&det.sponsors&&det.sponsors.length){const pri=det.sponsors.filter(s=>s.primary),co=det.sponsors.filter(s=>!s.primary);
+      h+=`<div class="sec-h">Sponsors${co.length?` and ${co.length} co-sponsors`:''}</div><p class="meta">${pri.map(s=>esc(s.name)).join(', ')}${co.length?`</p><details><summary>Co-sponsors</summary><div class="names">${co.map(s=>`<div>${esc(s.name)}${s.date?' <span class="note">('+fmtD(s.date)+')</span>':''}</div>`).join('')}</div></details>`:'</p>'}`;}
+    else if(b.sponsor)h+=`<div class="sec-h">Sponsor</div><p class="meta">${esc(b.sponsor)} · <a href="${esc(b.url)}" target="_blank" rel="noopener">full sponsor list</a></p>`;
+    if(det&&det.actions&&det.actions.length){h+=`<div class="sec-h">History</div><details ${det.actions.length<=8?'open':''}><summary>${det.actions.length} actions</summary><div class="tbl"><table><tbody>${det.actions.map(a=>`<tr><td style="white-space:nowrap">${fmtD(a.date)}</td><td>${esc(a.chamber||'')}</td><td>${esc(a.text)}</td></tr>`).join('')}</tbody></table></div></details>`;}
+    else h+=`<p class="meta"><a href="${esc(b.url)}" target="_blank" rel="noopener">Full bill status, text and history on ${b.level==='IL'?'ilga.gov':'Congress.gov'}</a></p>`;
+    body.innerHTML=h;
+  }).catch(e=>{body.innerHTML=`<p class="meta">Could not load details (${esc(e.message)}). <a href="${esc(b.url)}" target="_blank" rel="noopener">See the bill page</a>.</p>`;});
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();tab(a.dataset.go);window.scrollTo(0,0);}});
+
+// ---------- new laws & updates ----------
+function renderLaws(){
+  const laws=BILLS.filter(b=>b.status==='law').sort((a,b)=>(b.law_date||b.last_action_date||'').localeCompare(a.law_date||a.last_action_date||''));
+  const recent=laws.filter(b=>(b.law_date||b.last_action_date||'')>=new Date(Date.now()-60*864e5).toISOString().slice(0,10));
+  if(recent.length){$('#mybanner').insertAdjacentHTML('beforebegin',`<div class="banner"><h2>Recently became law</h2><ul>${recent.slice(0,5).map(b=>`<li><a href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}">${esc(b.number)}</a> — ${esc(b.title)} (${esc(b.law||'')}${b.law_date?', '+fmtD(b.law_date):''})</li>`).join('')}</ul></div>`);}
+  get('data/changes.json',1).then(ch=>{ch=ch||[];
+    $('#lawsout').innerHTML=`<div class="lookup"><h2 style="font-size:20px">Get notified</h2><p class="note">Subscribe to the <a href="feed.xml">RSS/Atom feed</a> in any feed reader (Feedly, Inoreader, Outlook) to hear when a tracked bill becomes law, passes a chamber, is vetoed, or gets a new IFT or AFT position. On GitHub, "Watch" this project's repository to get an email each time a tracked bill becomes law.</p></div>
+    <h2 style="font-size:22px;margin:6px 0 10px">Bills that became law (${laws.length})</h2>${laws.map(card).join('')||'<div class="empty">None yet.</div>'}
+    <h2 style="font-size:22px;margin:20px 0 10px">Recent status changes</h2>${ch.length?`<div class="tbl card"><table><thead><tr><th>Date</th><th>Bill</th><th>Change</th></tr></thead><tbody>${ch.slice(0,100).map(c=>`<tr><td>${fmtD(c.date)}</td><td><a href="#bill=${esc(c.id)}" data-bill="${esc(c.id)}">${esc(c.number)}</a> ${esc(c.title||'')}</td><td>${esc(c.status_label)}${c.law?' ('+esc(c.law)+')':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Changes appear here after the nightly updates start.</p>'}`;
+  });
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-bill]');if(!a)return;e.preventDefault();tab('bills');openBill(a.dataset.bill);});
+
+// ---------- my legislators ----------
+function loadGeo(){return GEO?Promise.resolve(GEO):Promise.all(['house_geo','senate_geo','congress_geo'].map(n=>get(LEG+'data/'+n+'.json'))).then(([h,s,c])=>GEO={h,s,c});}
+function loadSchools(){if(SCHOOLS)return Promise.resolve();return Promise.all([get(LEG+'data/schools.json',1),get(LEG+'data/sd_congress.json',1)]).then(([s,c])=>{SCHOOLS=s||[];SDC=c||{};$('#sdlist').innerHTML=SCHOOLS.map(r=>`<option value="${esc(r[1])}">`).join('');});}
+function decodePoly(s){const pts=[];let i=0,x=0,y=0;while(i<s.length){for(const k of [0,1]){let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);const v=(r&1)?~(r>>1):(r>>1);if(k===0)x+=v;else y+=v;}pts.push([x/1e4,y/1e4]);}return pts;}
+function inRings(rings,lon,lat){let ins=false;for(const s of rings){const p=decodePoly(s);for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))ins=!ins;}}return ins;}
+function findDist(list,lon,lat){const hit=list.find(([n,r])=>inRings(r,lon,lat));return hit?hit[0]:null;}
+function jsonp(url){return new Promise((res,rej)=>{const cb='geo'+Date.now();const s=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('timeout'));},12000);function cleanup(){clearTimeout(t);delete window[cb];s.remove();}window[cb]=d=>{cleanup();res(d);};s.src=url+'&callback='+cb;s.onerror=()=>{cleanup();rej(new Error('geocoder'));};document.body.appendChild(s);});}
+async function geocode(a){
+  try{const d=await jsonp('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=jsonp&address='+encodeURIComponent(a));const m=d&&d.result&&d.result.addressMatches&&d.result.addressMatches[0];if(m)return {lon:m.coordinates.x,lat:m.coordinates.y,label:m.matchedAddress};}catch(e){}
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(a)).then(r=>r.json()).catch(()=>[]);
+  if(r&&r[0])return {lon:+r[0].lon,lat:+r[0].lat,label:r[0].display_name};
+  return null;
+}
+async function byPoint(lon,lat,label){
+  $('#mineout').innerHTML='<div class="spin">Finding your districts…</div>';
+  await loadGeo();
+  const h=findDist(GEO.h,lon,lat),s=findDist(GEO.s,lon,lat),c=findDist(GEO.c,lon,lat);
+  if(!h&&!s&&!c){$('#mineout').innerHTML='<div class="empty">That location is not inside an Illinois legislative district. Check the address and include the city and "IL".</div>';return;}
+  const my={label,house:h?[h]:[],senate:s?[s]:[],congress:c?[c]:[]};saveMy(my);showMine(my);
+}
+$('#addrbtn').addEventListener('click',async()=>{const a=$('#addr').value.trim();if(!a)return;$('#mineout').innerHTML='<div class="spin">Looking up that address…</div>';const g=await geocode(/\bil\b|illinois/i.test(a)?a:a+', IL');if(!g){$('#mineout').innerHTML='<div class="empty">Could not find that address. Try adding the city and ZIP code.</div>';return;}byPoint(g.lon,g.lat,g.label);});
+$('#addr').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addrbtn').click();});
+$('#geobtn').addEventListener('click',()=>{if(!navigator.geolocation)return;$('#mineout').innerHTML='<div class="spin">Getting your location…</div>';navigator.geolocation.getCurrentPosition(p=>byPoint(p.coords.longitude,p.coords.latitude,'your current location'),()=>{$('#mineout').innerHTML='<div class="empty">Location permission was denied. Enter an address instead.</div>';},{timeout:15000});});
+$('#sdbtn').addEventListener('click',async()=>{await loadSchools();const v=$('#sd').value.trim().toLowerCase();if(!v)return;
+  const r=SCHOOLS.find(x=>x[1].toLowerCase()===v)||SCHOOLS.find(x=>x[1].toLowerCase().includes(v));
+  if(!r){$('#mineout').innerHTML='<div class="empty">No school district matches that name. Pick one from the list as you type.</div>';return;}
+  $('#sd').value=r[1];
+  const house=r[6].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const senate=[...new Set(house.map(d=>Math.ceil(d/2)))];const congress=(SDC[r[0]]||[]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const my={label:r[1],house,senate,congress,shares:{h:Object.fromEntries(r[6].map(x=>[x[0],x[1]])),pop:r[5]}};saveMy(my);showMine(my);});
+$('#sd').addEventListener('keydown',e=>{if(e.key==='Enter')$('#sdbtn').click();});
+$('#forget').addEventListener('click',e=>{e.preventDefault();MY=null;store.del('myDistricts');$('#mineout').innerHTML='<p class="note">Forgotten.</p>';$('#mybanner').innerHTML='';});
+function saveMy(m){MY=m;store.set('myDistricts',m);renderMyBanner();}
+function renderMyBanner(){if(!MY)return;$('#mybanner').innerHTML=`<p class="note" style="margin:0 0 10px">Highlighting votes by your legislators for <b>${esc(MY.label)}</b> · <a href="#" data-go="mine">change</a></p>`;}
+
+function phoneLinks(lines){return lines.map(l=>{const m=String(l).match(/^\(?(\d{3})\)?[ -.]?(\d{3})[-.](\d{4})(.*)$/);return m&&!/fax/i.test(l)?`<a href="tel:+1${m[1]}${m[2]}${m[3]}">${esc(l)}</a>`:esc(l);}).join('<br>');}
+function ilContact(r,ch){
+  const c=r[6];const url=r[4];
+  if(!c)return `<p class="note">Office addresses, phone numbers and email are posted on ilga.gov after new members are sworn in (Jan. 13, 2027).</p>${url?`<div class="cbtns"><a href="${esc(url)}" target="_blank" rel="noopener">More about ${esc(r[1])}</a></div>`:''}`;
+  const em=c.e||[];const phones=[...(c.s||[]),...((c.d||[]).flat())].filter(l=>/^\(?\d{3}\)?[ -.]?\d{3}[-.]\d{4}/.test(l)&&!/fax/i.test(l));
+  let h=`<div class="cbtns">${phones[0]?`<a href="tel:+1${phones[0].replace(/\D/g,'').slice(0,10)}">Call ${esc(phones[0])}</a>`:''}${em.map(e=>`<a href="mailto:${esc(e)}">Email ${esc(e)}</a>`).join('')}${c.w?`<a href="${esc(c.w)}" target="_blank" rel="noopener">Website</a>`:''}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">ilga.gov page</a>`:''}</div>`;
+  if(!em.length)h+=`<p class="note">No email address is posted; call or use the website's contact form.</p>`;
+  if(c.s)h+=`<div class="off"><b>Springfield office</b><br>${phoneLinks(c.s)}</div>`;
+  (c.d||[]).forEach(o=>h+=`<div class="off"><b>District office</b><br>${phoneLinks(o)}</div>`);
+  return h;
+}
+function usContact(r){
+  const c=r.ct;
+  if(!c)return `<p class="note">${r.st==='new'?'Office phone numbers and contact forms are posted after the swearing-in.':'Contact information not available.'}</p>${r.wiki?`<div class="cbtns"><a href="${esc(r.wiki)}" target="_blank" rel="noopener">More about ${esc(r.name)}</a></div>`:''}`;
+  let h=`<div class="cbtns">${c.phone?`<a href="tel:+1${c.phone.replace(/\D/g,'')}">Call DC ${esc(c.phone)}</a>`:''}${c.form?`<a href="${esc(c.form)}" target="_blank" rel="noopener">Email (contact form)</a>`:''}${c.web?`<a href="${esc(c.web)}" target="_blank" rel="noopener">Website</a>`:''}</div><p class="note">Members of Congress don't publish email addresses; their contact form is the way to email them.</p>`;
+  if(c.dc)h+=`<div class="off"><b>Washington office</b><br>${c.dc.map(esc).join('<br>')}${c.phone?'<br>'+phoneLinks([c.phone]):''}</div>`;
+  (c.offices||[]).forEach(o=>h+=`<div class="off"><b>Illinois office</b><br>${o.lines.map(esc).join('<br>')}${o.phone?'<br>'+phoneLinks([o.phone]):''}</div>`);
+  return h;
+}
+function record(kind,key){
+  // votes on bills in this tracker, compared with IFT/AFT positions
+  const out=[];
+  if(kind==='IL'){if(!VOTES||!VOTES.m[key])return out;for(const [ei,code] of dec(VOTES.m[key])){const E=VOTES.e[ei];const bx=VOTES.b[E[0]];const m=bx[2].match(/GA=(\d+)/);const id=m&&`IL-${m[1]}-${bx[0].replace(/\s/g,'')}`;const b=BYID[id];if(!b)continue;out.push({b,E,code,committee:!!E[4]||/committeevotes/i.test(E[9]),where:`${E[3]==='S'?'Senate':'House'} ${E[4]?E[4]+' Cmte.':'floor'}`});}}
+  else{if(!CVOTES||!CVOTES.m[key])return out;for(const [ei,code] of dec(CVOTES.m[key])){const E=CVOTES.e[ei];const bx=CVOTES.b[E[0]];const m=(bx[2]||'').match(/\/(\d+)th-congress\/([a-z-]+)\/(\d+)/);const id=m&&`US-${m[1]}-${USTYPE[m[2]]||m[2]}${m[3]}`;const b=BYID[id];if(!b)continue;out.push({b,E,code,committee:false,where:E[3]==='S'?'Senate floor':'House floor'});}}
+  return out.sort((a,b)=>b.E[1].localeCompare(a.E[1]));
+}
+function recordHTML(rec,orgs){
+  if(!rec.length)return `<p class="note">No recorded votes on bills in this tracker yet.</p>`;
+  let w=0,a=0;
+  const rows=rec.map(r=>{const p=orgs.map(o=>[o,pos(r.b,o)]).find(x=>x[1]&&['S','O'].includes(pcode(x[1])));let agree='';
+    if(p&&['Y','N'].includes(r.code)&&!/recommit|table|reconsider|adjourn/i.test(r.E[2])){const ok=(pcode(p[1])==='S')===(r.code==='Y');ok?w++:a++;agree=ok?`<span class="vy">✓ with ${p[0].toUpperCase()}</span>`:`<span class="vn">✗ against ${p[0].toUpperCase()}</span>`;}
+    return `<tr><td>${fmtD(r.E[1])}</td><td><a href="#bill=${esc(r.b.id)}" data-bill="${esc(r.b.id)}">${esc(r.b.number)}</a> ${esc(r.b.title)}</td><td>${esc(r.where)}: ${esc(r.E[2])}</td><td class="${r.code==='Y'?'vy':r.code==='N'?'vn':'vo'}">${VLAB[r.code]||r.code}</td><td>${agree}</td></tr>`;}).join('');
+  return `${w+a?`<div class="score">Voted with the IFT/AFT position <b>${w}</b> time${w===1?'':'s'} and against it <b>${a}</b> time${a===1?'':'s'} on tracked bills (Yes/No votes on bills where the union took a position; procedural motions not counted).</div>`:''}<details><summary>${rec.length} vote${rec.length===1?'':'s'} on tracked bills (${rec.filter(r=>r.committee).length} in committee)</summary><div class="tbl"><table><thead><tr><th>Date</th><th>Bill</th><th>Vote on</th><th>Voted</th><th>Union position</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+}
+async function showMine(my){
+  $('#mineout').innerHTML='<div class="spin">Loading legislators and votes…</div>';
+  await Promise.all([loadVotes(),loadCVotes()]);
+  let h=`<h2 style="font-size:22px;margin:4px 0 4px">Legislators for ${esc(my.label)}</h2>`;
+  if(my.shares&&my.house.length>1)h+=`<p class="note">This school district is split among ${my.house.length} Illinois House districts; the largest share of residents is listed first.</p>`;
+  h+='<div class="reps">';
+  const pop=my.shares&&my.shares.pop;
+  for(const d of my.house){const r=HR.find(x=>x[0]===d);if(!r)continue;const share=my.shares&&pop?` · ${(v=>v<1?'under 1':Math.round(v))(100*my.shares.h[d]/pop)}% of district residents`:'';
+    h+=`<div class="rep"><div class="who"><div><div class="meta">State Representative · House District ${d}${share}</div><h3>${esc(r[1])} (${esc(r[2])})</h3>${r[3]==='new'?'<div class="note">Elected Nov. 2026; takes office Jan. 13, 2027</div>':''}</div></div><div class="contact">${ilContact(r)}</div><div class="sec-h">Record on tracked bills</div>${recordHTML(record('IL','H'+d),['ift'])}</div>`;}
+  for(const d of my.senate){const r=SR.find(x=>x[0]===d);if(!r)continue;
+    h+=`<div class="rep"><div class="who"><div><div class="meta">State Senator · Senate District ${d}</div><h3>${esc(r[1])} (${esc(r[2])})</h3>${r[3]==='new'?'<div class="note">Elected Nov. 2026; takes office Jan. 13, 2027</div>':''}</div></div><div class="contact">${ilContact(r)}</div><div class="sec-h">Record on tracked bills</div>${recordHTML(record('IL','S'+d),['ift'])}</div>`;}
+  const fed=[...my.congress.map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean);
+  for(const r of fed){
+    h+=`<div class="rep"><div class="who">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}<div><div class="meta">${r.c==='U'?'U.S. Senator for Illinois':'U.S. Representative · Illinois District '+r.n}</div><h3>${esc(r.name)} (${esc(r.p)})</h3>${r.st==='new'?`<div class="note">Takes office Jan. 3, 2027${r.replaces?' · replacing '+esc(r.replaces):''}</div>`:''}</div></div><div class="contact">${usContact(r)}</div><div class="sec-h">Record on tracked bills</div>${r.bg?recordHTML(record('US',r.bg),['aft','ift']):'<p class="note">No votes yet.</p>'}</div>`;}
+  h+='</div><p class="note" style="margin-top:12px">Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
+  $('#mineout').innerHTML=h;
+}
+})();
+</script>
+</body>
+</html>

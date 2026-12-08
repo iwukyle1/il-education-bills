@@ -1,0 +1,747 @@
+[
+ {
+  "id": "IL-104-SB1937",
+  "level": "IL",
+  "chamber": "IL Senate",
+  "session": "104th",
+  "number": "SB 1937",
+  "title": "Tier 2 pension fix and state pension funding plan (We Are One Illinois bill)",
+  "summary": "As amended in the House (House Amendment 2), reworks the state's pension funding schedule and raises Tier 2 benefits for public employees hired after 2010: a better final-average-salary formula, a fix for the federal Social Security \"safe harbor\" problem, lower retirement ages, and a 3% simple yearly increase for Tier 2 retirees.",
+  "sponsor": "Sen. Robert F. Martwick; House sponsor Rep. Stephanie A. Kifowit",
+  "status": "passed-one",
+  "last_action": "House Executive Committee approved House Amendment 2 (8-4); on House 2nd reading. Comprehensive Tier 2 reform stalled in the 2026 spring session.",
+  "last_action_date": "2025-10-30",
+  "topics": [
+   "pensions"
+  ],
+  "featured": true,
+  "ift": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "IFT and the We Are One Illinois coalition negotiated this bill. IFT calls the Tier 2 benefit unfair to educators and PSRPs hired after 2010 and has made fixing it a top priority.",
+   "source": "https://www.ift-aft.org/_files/ugd/c762f3_dd34ba23562e4b35b39c05aae5dc9a94.pdf",
+   "source_label": "IFT 2025 Legislative Review"
+  },
+  "votes": [
+   {
+    "date": "2025-10-30",
+    "body": "IL House Executive Committee",
+    "committee": true,
+    "motion": "Do Adopt House Amendment 2 / Do Pass as Amended",
+    "result": "pass",
+    "yes": 8,
+    "no": 4,
+    "other": 0,
+    "members": {},
+    "source": "We Are One Illinois statement via Capitol Fax"
+   }
+  ]
+ },
+ {
+  "id": "IL-104-HB2540",
+  "level": "IL",
+  "chamber": "IL House",
+  "session": "104th",
+  "number": "HB 2540",
+  "title": "Pension funding plan and Tier 2 benefit changes (Kifowit)",
+  "summary": "Changes the funding plan for the five state-funded pension systems and modifies Tier 2: final average salary, normal retirement age, early-retirement penalties, and the size of Tier 2 annual increases.",
+  "sponsor": "Rep. Stephanie A. Kifowit",
+  "introduced": "2025-02-04",
+  "status": "committee",
+  "topics": [
+   "pensions"
+  ]
+ },
+ {
+  "id": "IL-104-HB4673",
+  "level": "IL",
+  "chamber": "IL House",
+  "session": "104th",
+  "number": "HB 4673",
+  "title": "Pension Stabilization Fund payments and Tier 2 changes (Kifowit)",
+  "summary": "Directs extra state payments into the Pension Stabilization Fund from FY2030 through FY2049 and changes Tier 2 benefits, including the final average salary calculation, for all state-funded systems.",
+  "sponsor": "Rep. Stephanie A. Kifowit",
+  "status": "committee",
+  "topics": [
+   "pensions"
+  ]
+ },
+ {
+  "id": "IL-104-SB3075",
+  "level": "IL",
+  "chamber": "IL Senate",
+  "session": "104th",
+  "number": "SB 3075",
+  "title": "Optional market-based retirement accounts for state pension members (Balkema)",
+  "summary": "Would let eligible members of Illinois's five state pension systems choose to invest in market-based retirement accounts instead of the traditional pension.",
+  "sponsor": "Sen. Chris Balkema",
+  "introduced": "2026-01-29",
+  "status": "committee",
+  "topics": [
+   "pensions"
+  ]
+ },
+ {
+  "id": "IL-104-HB4688",
+  "level": "IL",
+  "chamber": "IL House",
+  "session": "104th",
+  "number": "HB 4688",
+  "title": "Minimum salary for school education support staff",
+  "summary": "Adds a statewide minimum pay rate to the School Code for school employees who provide educational support services, such as paraprofessionals, custodians, bus drivers, food service workers and office staff.",
+  "introduced": "2026-01-29",
+  "status": "committee",
+  "last_action": "Added Chief Co-Sponsor Rep. Norine K. Hammond; pending in House Rules Committee",
+  "last_action_date": "2026-05-27",
+  "topics": [
+   "support-staff",
+   "pay"
+  ],
+  "ift": {
+   "position": "Supports",
+   "basis": "aligned",
+   "why": "IFT's 2025 convention adopted a resolution calling for a minimum starting rate for PSRPs. No bill-specific IFT statement found.",
+   "source": "https://www.ift-aft.org/_files/ugd/c762f3_a8d26e336195432ea4b64f40c747905a.pdf",
+   "source_label": "IFT 2025 Convention, Resolution 23"
+  }
+ },
+ {
+  "id": "IL-104-HB3523",
+  "level": "IL",
+  "chamber": "IL House",
+  "session": "104th",
+  "number": "HB 3523",
+  "title": "Minimum salary for K-12 and public higher education support staff",
+  "summary": "Sets a minimum salary for support staff in school districts and public colleges and universities, including custodial, transportation and food service workers and teaching assistants.",
+  "sponsor": "Rep. Will Guzzardi",
+  "introduced": "2025-02-18",
+  "status": "committee",
+  "topics": [
+   "support-staff",
+   "pay",
+   "higher-ed"
+  ],
+  "ift": {
+   "position": "Supports",
+   "basis": "aligned",
+   "why": "Matches IFT's convention policy calling for a minimum starting rate for PSRPs. No bill-specific IFT statement found.",
+   "source": "https://www.ift-aft.org/_files/ugd/c762f3_a8d26e336195432ea4b64f40c747905a.pdf",
+   "source_label": "IFT 2025 Convention, Resolution 23"
+  },
+  "sectors": [
+   "prek12",
+   "cc",
+   "higher-ed"
+  ]
+ },
+ {
+  "id": "IL-104-SB28",
+  "level": "IL",
+  "chamber": "IL Senate",
+  "session": "104th",
+  "number": "SB 28",
+  "title": "Student growth becomes optional in teacher and principal evaluations",
+  "summary": "Makes student growth measures (such as test scores) an optional, rather than required, part of teacher and administrator evaluations.",
+  "sponsor": "Sen. Kimberly A. Lightford; House sponsor Rep. Laura Faver Dias",
+  "status": "law",
+  "topics": [
+   "workforce",
+   "curriculum"
+  ],
+  "featured": true,
+  "ift": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "IFT initiative: removes the requirement to use student test scores in teacher and administrator evaluations.",
+   "source": "https://www.ift-aft.org/post/the-weekly-roundup-6-6-25",
+   "source_label": "IFT Weekly Roundup, June 6, 2025"
+  }
+ },
+ {
+  "id": "IL-104-HB2574",
+  "level": "IL",
+  "chamber": "IL House",
+  "session": "104th",
+  "number": "HB 2574",
+  "title": "Transparency for state testing contracts",
+  "summary": "Requires ISBE to post its student assessment contracts, costs and timelines online and to work with stakeholders, including educators, when making assessment decisions.",
+  "sponsor": "Rep. Sue Scherer; Senate sponsor Sen. Graciela Guzmán",
+  "status": "law",
+  "topics": [
+   "curriculum"
+  ],
+  "ift": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "IFT initiative to make state testing decisions more transparent and give educators a voice.",
+   "source": "https://www.ift-aft.org/_files/ugd/c762f3_dd34ba23562e4b35b39c05aae5dc9a94.pdf",
+   "source_label": "IFT 2025 Legislative Review"
+  }
+ },
+ {
+  "id": "IL-104-HB3102",
+  "level": "IL",
+  "chamber": "IL House",
+  "session": "104th",
+  "number": "HB 3102",
+  "title": "State grants for districts serving newly arrived immigrant students",
+  "summary": "Creates a state grant program for school districts that enroll newly arrived immigrant students.",
+  "status": "committee",
+  "topics": [
+   "students",
+   "funding"
+  ],
+  "ift": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "IFT filed in support. Its reason is not published.",
+   "source": "https://www.illinoispolicy.org/illinois-federation-of-teachers-lobbying-springfield-lawmakers/",
+   "source_label": "Lobbying filings as compiled by the Illinois Policy Institute"
+  },
+  "sectors": [
+   "prek12"
+  ]
+ },
+ {
+  "id": "IL-104-SB3376",
+  "level": "IL",
+  "chamber": "IL Senate",
+  "session": "104th",
+  "number": "SB 3376",
+  "title": "Tax on unrealized investment gains of billionaires",
+  "summary": "Would tax unrealized investment gains of Illinois residents worth at least $1 billion.",
+  "status": "committee",
+  "topics": [
+   "funding"
+  ],
+  "ift": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "IFT filed in support. Its convention policy calls for progressive revenue, including taxing the wealthiest, to fully fund public education.",
+   "source": "https://www.ift-aft.org/_files/ugd/c762f3_a8d26e336195432ea4b64f40c747905a.pdf",
+   "source_label": "IFT 2025 Convention resolutions"
+  },
+  "sectors": [
+   "prek12",
+   "cc",
+   "higher-ed"
+  ]
+ },
+ {
+  "id": "IL-104-SB2773",
+  "level": "IL",
+  "chamber": "IL Senate",
+  "session": "104th",
+  "number": "SB 2773",
+  "title": "Short-term approval for paraprofessional educators",
+  "summary": "Lets the State Superintendent issue a short-term approval to work as a paraprofessional to someone who does not yet meet the requirements for a paraprofessional license, then converts it to a full Educator License with Stipulations (paraprofessional endorsement) once they qualify.",
+  "sponsor": "Sen. Meg Loughran Cappel",
+  "status": "law",
+  "law": "P.A. 104-0631",
+  "law_date": "2026-07-24",
+  "topics": [
+   "support-staff",
+   "workforce"
+  ],
+  "votes": [
+   {
+    "date": "2026-03-11",
+    "body": "IL Senate Education Committee",
+    "committee": true,
+    "motion": "Do Pass Education",
+    "result": "pass",
+    "yes": 14,
+    "no": 0,
+    "other": 0,
+    "members": {},
+    "source": "ILGA bill status"
+   }
+  ]
+ },
+ {
+  "id": "IL-104-SB1893",
+  "level": "IL",
+  "chamber": "IL Senate",
+  "session": "104th",
+  "number": "SB 1893",
+  "title": "Chicago Teachers' Pension Fund retiree health insurance costs",
+  "summary": "Addresses annual health insurance costs for Chicago Teachers' Pension Fund members; a CTPF board legislative priority for 2026.",
+  "sponsor": "Sen. Robert F. Martwick",
+  "status": "committee",
+  "topics": [
+   "pensions",
+   "health-insurance"
+  ],
+  "ift": {
+   "position": "Supports",
+   "basis": "affiliate",
+   "why": "Backed by the Chicago Teachers Union (IFT Local 1) and the Retired Teachers Association of Chicago. No statewide IFT statement found.",
+   "source": "https://ctpf.org/post/2026-legislative-agenda",
+   "source_label": "CTPF 2026 legislative agenda"
+  },
+  "sectors": [
+   "prek12",
+   "public-employees"
+  ]
+ },
+ {
+  "id": "US-119-HR1",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 1",
+  "title": "One Big Beautiful Bill Act (2025 reconciliation law)",
+  "summary": "Tax and spending law that cut Medicaid and SNAP (including new work requirements), let the enhanced ACA premium tax credits expire, and created a federal tax-credit scholarship (voucher) program that each state must opt into.",
+  "status": "law",
+  "law": "Public Law 119-21",
+  "law_date": "2025-07-04",
+  "topics": [
+   "medicaid",
+   "nutrition",
+   "health-insurance",
+   "privatization",
+   "students"
+  ],
+  "featured": true,
+  "aft": {
+   "position": "Opposes",
+   "basis": "official",
+   "why": "AFT called it a betrayal that would make children and older Americans sicker and poorer while transferring wealth to the rich, and said federal supports should not be raided to fund it.",
+   "source": "https://www.aft.org/node/101331",
+   "source_label": "AFT statement on the House reconciliation bill"
+  },
+  "ift": {
+   "position": "Opposes",
+   "basis": "official",
+   "why": "IFT's 2026 legislative preview says it will work to keep Illinois from opting in to the law's federal voucher tax-credit program.",
+   "source": "https://www.illinoispolicy.org/ift-vows-to-fight-funding-to-help-public-school-kids/",
+   "source_label": "IFT 2026 legislative preview, as reported by the Illinois Policy Institute"
+  },
+  "sectors": [
+   "prek12",
+   "higher-ed"
+  ]
+ },
+ {
+  "id": "US-119-HR1834",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 1834",
+  "title": "Three-year extension of enhanced ACA premium tax credits",
+  "summary": "Revives the enhanced Affordable Care Act premium tax credits that expired Dec. 31, 2025, and extends them through 2028. The House forced a vote with a discharge petition.",
+  "status": "passed-one",
+  "last_action": "Passed House 230-196; awaiting Senate action",
+  "last_action_date": "2026-01-08",
+  "topics": [
+   "health-insurance"
+  ],
+  "aft": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "AFT welcomed House passage and has pushed to restore the tax credits that lapsed under the 2025 reconciliation law, saying premiums are soaring for working families.",
+   "source": "https://www.aft.org/node/101659",
+   "source_label": "AFT statement on the House vote"
+  },
+  "votes": [
+   {
+    "date": "2026-01-07",
+    "body": "U.S. House",
+    "committee": false,
+    "motion": "Motion to discharge (procedural)",
+    "result": "Agreed to",
+    "yes": 221,
+    "no": 205,
+    "other": 0,
+    "members": {},
+    "source": "News reports"
+   },
+   {
+    "date": "2026-01-08",
+    "body": "U.S. House",
+    "committee": false,
+    "motion": "On passage",
+    "result": "Passed",
+    "yes": 230,
+    "no": 196,
+    "other": 0,
+    "members": {},
+    "source": "News reports; member-by-member list fills in after the nightly update"
+   }
+  ],
+  "sectors": [
+   "public-employees"
+  ]
+ },
+ {
+  "id": "US-119-HR6088",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 6088",
+  "title": "Restoring Food Security for American Families and Farmers Act",
+  "summary": "Repeals the SNAP cuts in the 2025 reconciliation law (sections 10101-10108 of Public Law 119-21) and restores the prior rules. Companion: S. 3281.",
+  "sponsor": "Rep. Jahana Hayes",
+  "introduced": "2025-11-18",
+  "status": "committee",
+  "topics": [
+   "nutrition",
+   "students"
+  ],
+  "aft": {
+   "position": "Supports",
+   "basis": "aligned",
+   "why": "AFT opposed the SNAP cuts this bill would reverse. No bill-specific AFT letter found.",
+   "source": "https://www.aft.org/node/101331",
+   "source_label": "AFT statement on H.R. 1"
+  },
+  "sectors": [
+   "prek12"
+  ]
+ },
+ {
+  "id": "US-119-S3281",
+  "level": "US",
+  "chamber": "U.S. Senate",
+  "session": "119th Congress",
+  "number": "S. 3281",
+  "title": "Restoring Food Security for American Families and Farmers Act (Senate)",
+  "summary": "Senate companion to H.R. 6088: repeals the 2025 reconciliation law's SNAP cuts.",
+  "sponsor": "Sen. Ben Ray Luján",
+  "status": "committee",
+  "topics": [
+   "nutrition",
+   "students"
+  ],
+  "aft": {
+   "position": "Supports",
+   "basis": "aligned",
+   "why": "AFT opposed the SNAP cuts this bill would reverse. No bill-specific AFT letter found.",
+   "source": "https://www.aft.org/node/101331",
+   "source_label": "AFT statement on H.R. 1"
+  },
+  "sectors": [
+   "prek12"
+  ]
+ },
+ {
+  "id": "US-119-HR7567",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 7567",
+  "title": "Farm, Food, and National Security Act of 2026 (House farm bill)",
+  "summary": "The House farm bill reauthorizing USDA programs through FY2031. Anti-hunger groups noted it does not reverse the 2025 SNAP cuts that reduce automatic eligibility for free school meals.",
+  "sponsor": "Rep. Glenn \"GT\" Thompson",
+  "introduced": "2026-02-13",
+  "status": "passed-one",
+  "last_action": "Passed House",
+  "last_action_date": "2026-04-30",
+  "topics": [
+   "nutrition"
+  ],
+  "sectors": [
+   "prek12"
+  ]
+ },
+ {
+  "id": "US-119-S4518",
+  "level": "US",
+  "chamber": "U.S. Senate",
+  "session": "119th Congress",
+  "number": "S. 4518",
+  "title": "Universal School Meals Program Act of 2026",
+  "summary": "Would give every student free breakfast, lunch, dinner and a snack regardless of family income, wipe out school meal debt, and encourage schools to buy local food.",
+  "sponsor": "Sen. Bernie Sanders",
+  "introduced": "2026-05-13",
+  "status": "committee",
+  "topics": [
+   "nutrition",
+   "students"
+  ],
+  "sectors": [
+   "prek12"
+  ]
+ },
+ {
+  "id": "US-119-HR9610",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 9610",
+  "title": "Less Bureaucracy, Better K-12 Education Act",
+  "summary": "Part of a 10-bill package that writes into law the Education Department's agreements moving its programs to other agencies; this bill shifts K-12 programs to the Department of Labor.",
+  "status": "committee",
+  "last_action": "Ordered reported by House Education and Workforce Committee, mostly along party lines",
+  "last_action_date": "2026-07-15",
+  "topics": [
+   "federal-ed-dept",
+   "funding",
+   "students"
+  ],
+  "featured": true,
+  "aft": {
+   "position": "Opposes",
+   "basis": "official",
+   "why": "AFT joined a union letter saying the package codifies an unlawful dismantling of the Department of Education and threatens programs such as Title I.",
+   "source": "https://aflcio.org/about/advocacy/legislative-alerts/letter-opposing-legislation-attempts-ratify-unprecedented-and",
+   "source_label": "Joint union letter, July 2026"
+  },
+  "sectors": [
+   "prek12"
+  ]
+ },
+ {
+  "id": "US-119-HR9611",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 9611",
+  "title": "Less Bureaucracy, Better Higher Education Act",
+  "summary": "Moves most higher education grant programs run by the Education Department's Office of Postsecondary Education to the Department of Labor.",
+  "status": "committee",
+  "last_action": "Ordered reported by House Education and Workforce Committee",
+  "last_action_date": "2026-07-15",
+  "topics": [
+   "federal-ed-dept",
+   "higher-ed"
+  ],
+  "aft": {
+   "position": "Opposes",
+   "basis": "official",
+   "why": "AFT joined a union letter opposing the package as an unlawful dismantling of the Department of Education.",
+   "source": "https://aflcio.org/about/advocacy/legislative-alerts/letter-opposing-legislation-attempts-ratify-unprecedented-and",
+   "source_label": "Joint union letter, July 2026"
+  },
+  "sectors": [
+   "cc",
+   "higher-ed"
+  ]
+ },
+ {
+  "id": "US-119-HR9609",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 9609",
+  "title": "Less Bureaucracy, Better Student Aid Act",
+  "summary": "Part of the same 10-bill package; writes into law an Education Department agreement that moves responsibility for federal student aid programs to another agency.",
+  "status": "committee",
+  "last_action": "Ordered reported by House Education and Workforce Committee",
+  "last_action_date": "2026-07-15",
+  "topics": [
+   "federal-ed-dept",
+   "higher-ed"
+  ],
+  "aft": {
+   "position": "Opposes",
+   "basis": "official",
+   "why": "AFT joined a union letter opposing the package as an unlawful dismantling of the Department of Education.",
+   "source": "https://aflcio.org/about/advocacy/legislative-alerts/letter-opposing-legislation-attempts-ratify-unprecedented-and",
+   "source_label": "Joint union letter, July 2026"
+  },
+  "sectors": [
+   "cc",
+   "higher-ed"
+  ]
+ },
+ {
+  "id": "US-119-HR9607",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 9607",
+  "title": "Less Bureaucracy, Better Workforce Development Act",
+  "summary": "Moves Perkins career and technical education and adult education programs from the Education Department to the Department of Labor.",
+  "status": "committee",
+  "last_action": "Ordered reported by House Education and Workforce Committee",
+  "last_action_date": "2026-07-15",
+  "topics": [
+   "federal-ed-dept",
+   "students"
+  ],
+  "aft": {
+   "position": "Opposes",
+   "basis": "official",
+   "why": "AFT joined a union letter opposing the package as an unlawful dismantling of the Department of Education.",
+   "source": "https://aflcio.org/about/advocacy/legislative-alerts/letter-opposing-legislation-attempts-ratify-unprecedented-and",
+   "source_label": "Joint union letter, July 2026"
+  },
+  "sectors": [
+   "prek12",
+   "cc"
+  ]
+ },
+ {
+  "id": "US-119-HR2736",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 2736",
+  "title": "Public Service Freedom to Negotiate Act of 2025",
+  "summary": "Sets a national minimum standard of collective bargaining rights for public employees, including teachers and school staff, in every state. Companion: S. 1352.",
+  "sponsor": "Rep. Donald Norcross",
+  "introduced": "2025-04-08",
+  "status": "committee",
+  "topics": [
+   "labor"
+  ],
+  "featured": true,
+  "aft": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "AFT says the bill would let public servants in every state have a voice through collective bargaining.",
+   "source": "https://www.murray.senate.gov/?p=24042",
+   "source_label": "AFT President Randi Weingarten, quoted at the bill's introduction"
+  },
+  "sectors": [
+   "prek12",
+   "cc",
+   "higher-ed",
+   "public-employees"
+  ]
+ },
+ {
+  "id": "US-119-S1352",
+  "level": "US",
+  "chamber": "U.S. Senate",
+  "session": "119th Congress",
+  "number": "S. 1352",
+  "title": "Public Service Freedom to Negotiate Act of 2025 (Senate)",
+  "summary": "Senate companion to H.R. 2736: a nationwide floor of collective bargaining rights for public employees.",
+  "sponsor": "Sen. Mazie K. Hirono",
+  "status": "committee",
+  "topics": [
+   "labor"
+  ],
+  "aft": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "AFT says the bill would let public servants in every state have a voice through collective bargaining.",
+   "source": "https://www.murray.senate.gov/?p=24042",
+   "source_label": "AFT President Randi Weingarten, quoted at the bill's introduction"
+  },
+  "sectors": [
+   "prek12",
+   "cc",
+   "higher-ed",
+   "public-employees"
+  ]
+ },
+ {
+  "id": "US-119-HR20",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 20",
+  "title": "Richard L. Trumka Protecting the Right to Organize (PRO) Act",
+  "summary": "Strengthens private-sector workers' right to organize and bargain, including penalties for illegal union-busting and first-contract mediation and arbitration. Companion: S. 852.",
+  "status": "committee",
+  "topics": [
+   "labor"
+  ],
+  "aft": {
+   "position": "Supports",
+   "basis": "aligned",
+   "why": "A top priority of the AFL-CIO, which the AFT belongs to.",
+   "source": "https://aflcio.org/about/advocacy/legislative-alerts/letter-supporting-legislation-would-protect-workers-union-rights",
+   "source_label": "AFL-CIO legislative alert"
+  }
+ },
+ {
+  "id": "US-119-HRES297",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.Res. 297",
+  "title": "Paraprofessionals and Education Support Staff Bill of Rights",
+  "summary": "Resolution saying paraprofessionals and education support staff deserve living wages, benefits such as health care and paid leave, safe working conditions, training and a voice in school decisions. Senate version: S.Res. 158.",
+  "sponsor": "Rep. Jahana Hayes",
+  "status": "committee",
+  "topics": [
+   "support-staff",
+   "pay"
+  ],
+  "featured": true,
+  "aft": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "AFT is campaigning for it as part of its PSRP Bill of Rights push and asks members to write Congress in support.",
+   "source": "https://www.aft.org/what-psrp-bill-rights",
+   "source_label": "AFT: What is the PSRP Bill of Rights?"
+  },
+  "sectors": [
+   "prek12",
+   "cc",
+   "higher-ed"
+  ]
+ },
+ {
+  "id": "US-119-HR7032",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "H.R. 7032",
+  "title": "Pay Paraprofessionals and Support Staff Act",
+  "summary": "Would set a minimum salary and minimum wage for paraprofessionals and education support staff, rising with experience and indexed to inflation.",
+  "status": "committee",
+  "topics": [
+   "support-staff",
+   "pay"
+  ],
+  "aft": {
+   "position": "Supports",
+   "basis": "aligned",
+   "why": "Matches the AFT's PSRP Bill of Rights call for living wages. No bill-specific AFT letter found.",
+   "source": "https://www.aft.org/what-psrp-bill-rights",
+   "source_label": "AFT PSRP Bill of Rights"
+  },
+  "sectors": [
+   "prek12"
+  ]
+ },
+ {
+  "id": "US-119-S4864",
+  "level": "US",
+  "chamber": "U.S. Senate",
+  "session": "119th Congress",
+  "number": "S. 4864",
+  "title": "Study of the paraprofessional and education support staff workforce",
+  "summary": "Directs a federal study of paraprofessionals and education support staff: who they are, their pay, training and working conditions, and the policies that shape the workforce.",
+  "sponsor": "Sen. Edward J. Markey",
+  "introduced": "2026-06-23",
+  "status": "committee",
+  "topics": [
+   "support-staff"
+  ],
+  "sectors": [
+   "prek12"
+  ]
+ },
+ {
+  "id": "US-119-DRAFT-GAAIA",
+  "level": "US",
+  "chamber": "U.S. House",
+  "session": "119th Congress",
+  "number": "Discussion draft",
+  "title": "Great American AI Act (discussion draft, not yet introduced)",
+  "summary": "A bipartisan 269-page draft federal AI framework from Reps. Jay Obernolte and Lori Trahan that would block state laws specifically regulating AI model development for three years.",
+  "url": "https://trahan.house.gov/uploadedfiles/gaaia_discussion_draft_section-by-section.pdf",
+  "introduced": "2026-06-04",
+  "status": "introduced",
+  "topics": [
+   "ai-tech"
+  ],
+  "aft": {
+   "position": "Opposes",
+   "basis": "official",
+   "why": "AFT and other union leaders urged Congress to reject it.",
+   "source": "https://www.aft.org/node/101829",
+   "source_label": "AFT press release, May 27, 2026"
+  },
+  "sectors": [
+   "prek12",
+   "higher-ed"
+  ]
+ }
+]

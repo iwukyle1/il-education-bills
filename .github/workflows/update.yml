@@ -1,0 +1,59 @@
+name: Update bills
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # every night, about 3:17 a.m. Chicago time
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: update-bills
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull bills, votes and statuses
+        env:
+          OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: python scripts/update.py
+
+      - name: Open a GitHub notice for each bill that became law
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          python - <<'EOF'
+          import json, os, subprocess
+          laws = json.load(open("new_laws.json"))
+          site = os.environ["SITE"]
+          for c in laws:
+              title = f"Became law: {c['number']} - {c['title']}"[:240]
+              body = (f"**{c['number']}** ({'Illinois' if c['level']=='IL' else 'U.S. Congress'}) became law"
+                      f"{' as ' + c['law'] if c.get('law') else ''}.\n\n{c.get('title','')}\n\n"
+                      f"Tracker: {site}/#bill={c['id']}\nOfficial page: {c.get('url','')}")
+              subprocess.run(["gh", "issue", "create", "--title", title, "--body", body], check=False)
+          EOF
+
+      - name: Save changes
+        run: |
+          rm -f new_laws.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data feed.xml
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Nightly bill update $(date -u +%Y-%m-%d)"
+          git push
