@@ -394,6 +394,7 @@ function textHTML(b){
   const latest=t[t.length-1],older=t.slice(0,-1);
   return `<div class="textbtns"><a class="main" href="${esc(latest.url)}" target="_blank" rel="noopener">📄 Read the bill text</a><span class="vers">${esc(latest.label)}${older.length?' · Other versions: '+older.map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.label)}</a>`).join(' · '):''}${b.level==='IL'?` · <a href="${esc(ilgaStatus(b))}" target="_blank" rel="noopener">amendments on ilga.gov</a>`:''}</span></div>`;
 }
+const ROLE_TXT='[your role: an educator / a teacher / a school counselor / a school psychologist / a school social worker / a school nurse / a mental health professional / a speech-language pathologist / an occupational or physical therapist / a librarian / a paraprofessional / a teaching assistant / a custodian / a maintenance employee / a bus driver / a food service worker / a school secretary or clerical employee / a technology or support staff member / a school employee / an early childhood educator / a community college or university faculty or staff member / an adjunct or non-tenure-track faculty member / a nurse or healthcare worker / a state or public employee / a retired educator / a parent]';
 // ---------- synopsis & impact ----------
 const IMPACT={
   'pensions':'changes retirement benefits that educators, PSRPs and retirees count on',
@@ -477,7 +478,7 @@ function legHelp(b){
   if(!who.length)return '';
   const what=b.level==='IL'?plainWhat(b):`, ${b.title}`;
   const title=w=>w.t==='Rep.'?'Representative':'Senator';
-  const msgFor=w=>`Dear ${title(w)} ${lastName(w.name)},\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and your constituent in [your city]. I urge you to ${verb} ${b.number}${what}${c==='S'?' and to vote YES':' and to vote NO'} when it comes before you.${msgSynopsis(b)?`\n\n${msgSynopsis(b)}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
+  const msgFor=w=>`Dear ${title(w)} ${lastName(w.name)},\n\nI am ${ROLE_TXT} in [your school district] and your constituent in [your city]. I urge you to ${verb} ${b.number}${what}${c==='S'?' and to vote YES':' and to vote NO'} when it comes before you.${msgSynopsis(b)?`\n\n${msgSynopsis(b)}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
   const subj=`Please ${verb} ${b.number}`;
   const id='lm-'+b.id;
   const rows=who.map((w,i)=>{const mid=`lm-${b.id}-${i}`;const mail=w.em&&w.em.length?`<a href="mailto:${esc(w.em[0])}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msgFor(w))}">✉️ Email ${esc(w.t)} ${esc(lastName(w.name))}</a>`:w.form?`<a href="${esc(w.form)}" target="_blank" rel="noopener">✉️ Email ${esc(w.t)} ${esc(lastName(w.name))} (contact form)</a>`:w.web?`<a href="${esc(w.web)}" target="_blank" rel="noopener">✉️ Contact form / website</a>`:'';
@@ -494,7 +495,7 @@ function govHelp(b){
   if((c!=='S'&&c!=='O')||p.basis==='aligned')return '';
   const ask=c==='S'?'sign':'veto';
   const why=p&&p.why?` ${p.why.replace(/^IFT (initiative|filed[^:.]*)[:.]?\s*/i,'')}`:'';
-  const msg=`Dear Governor,\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and a constituent in [your city]. I urge you to ${c==='S'?'support and sign':'veto'} ${b.number}${plainWhat(b)}.${msgSynopsis(b)?`\n\n${msgSynopsis(b)}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
+  const msg=`Dear Governor,\n\nI am ${ROLE_TXT} in [your school district] and a constituent in [your city]. I urge you to ${c==='S'?'support and sign':'veto'} ${b.number}${plainWhat(b)}.${msgSynopsis(b)?`\n\n${msgSynopsis(b)}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
   const id='gm-'+b.id;
   return `<div class="govbox"><h4>🏛️ ${b.status==='to-executive'?'On the governor\'s desk':'Passed both chambers'} — ${c==='S'?'IFT supports this bill: ask the governor to sign':'IFT opposes this bill: ask the governor to veto'} ${esc(b.number)}</h4>
   <p class="rmeta" style="margin:0 0 8px">${b.status==='to-executive'?'The governor has 60 calendar days after receiving a bill to sign it, veto it, or let it become law without a signature.':'The legislature has 30 days to send a passed bill to the governor, who then has 60 days to act on it.'}</p>
