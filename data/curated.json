@@ -949,5 +949,58 @@
  {
   "id": "IL-104-HB5491",
   "title": "Union contracts control how coursework counts toward salary schedule advancement"
+ },
+ {
+  "id": "IL-104-HB5845",
+  "level": "IL",
+  "chamber": "IL House",
+  "session": "104th",
+  "number": "HB 5845",
+  "title": "Supplemental FY2027 school and college funding (Davis)",
+  "summary": "Mid-year supplemental budget bill that adds about $690 million to the FY2027 state budget, mostly for education: +$400 million for Evidence-Based Funding (to $9.69 billion), +$100 million for mandated categoricals such as special education and transportation, +$60 million for early childhood, +$50 million for state universities (about 3.8% each), +$50 million for MAP grants, +$20 million for community colleges, and +$10 million for the Attorney General's office.",
+  "sponsor": "Rep. William \"Will\" Davis; chief co-sponsors Rep. Lindsey LaPointe, Speaker Emanuel \"Chris\" Welch, Rep. Diane Blair-Sherlock",
+  "introduced": "2026-12-02",
+  "status": "committee",
+  "last_action": "Referred to House Rules Committee; no vote before the fall session ended Dec. 3",
+  "last_action_date": "2026-12-07",
+  "topics": [
+   "funding",
+   "early-childhood",
+   "higher-ed",
+   "special-ed"
+  ],
+  "sectors": [
+   "prek12",
+   "cc",
+   "higher-ed"
+  ],
+  "featured": true,
+  "note": "Companion: SB 4248 (Guzman)."
+ },
+ {
+  "id": "IL-104-SB4248",
+  "level": "IL",
+  "chamber": "IL Senate",
+  "session": "104th",
+  "number": "SB 4248",
+  "title": "Supplemental FY2027 school and college funding (Guzmán)",
+  "summary": "Senate companion to HB 5845: mid-year supplemental budget bill that adds about $690 million to the FY2027 state budget, mostly for education: +$400 million for Evidence-Based Funding (to $9.69 billion), +$100 million for mandated categoricals such as special education and transportation, +$60 million for early childhood, +$50 million for state universities (about 3.8% each), +$50 million for MAP grants, +$20 million for community colleges, and +$10 million for the Attorney General's office.",
+  "sponsor": "Sen. Graciela Guzmán; chief co-sponsor Sen. Karina Villa",
+  "introduced": "2026-12-02",
+  "status": "committee",
+  "last_action": "Referred to Senate Assignments",
+  "last_action_date": "2026-12-03",
+  "topics": [
+   "funding",
+   "early-childhood",
+   "higher-ed",
+   "special-ed"
+  ],
+  "sectors": [
+   "prek12",
+   "cc",
+   "higher-ed"
+  ],
+  "featured": true
  }
 ]

@@ -104,6 +104,7 @@ IL_QUERIES = [
     "State Employees Group Insurance", "Teachers' Retirement Insurance",
     "Teacher Health Insurance Security", "College Insurance Program", "group health insurance",
     "health insurance", "prescription drug", "pharmacy benefit manager", "retiree health",
+    "elementary and secondary education", "appropriations relating to", "Illinois Community College Board",
     "Unemployment Insurance Act", "unemployment benefits", "labor dispute", "striking workers", "lockout",
 ]
 # Pension bills only count if they touch an education system.
