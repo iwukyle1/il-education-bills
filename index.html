@@ -248,6 +248,8 @@ const GLAB={teachers:'Teachers',psrps:'PSRPs & support staff',students:'Students
 const VLAB={Y:'Yes',N:'No',P:'Present',V:'Not voting',E:'Excused',A:'Absent'};
 const RANK={introduced:1,committee:2,'passed-one':3,'passed-both':4,'to-executive':5,vetoed:5,law:6,dead:0};
 
+// search text: lowercase, no accents (Guzmán -> guzman), punctuation as spaces, bill numbers also without spaces/dots
+function normSearch(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9$]+/g,' ').replace(/\b(h ?r|s|h ?b|s ?b|h ?res|s ?res|h ?j ?res|s ?j ?res) (\d+)/g,(m,a,n)=>a.replace(/ /g,'')+n+' '+m).trim();}
 // ---------- union positions ----------
 const PW={S:'Supports',O:'Opposes'};
 function ilKey(b){const m=b.id.match(/^IL-(\d+)-([A-Z]+)(\d+)$/);return m?`${+m[1]-86}-${m[2]}-${m[3]}`:null;}
@@ -282,7 +284,7 @@ Promise.all([
 ]).then(([B,S,R,A,hr,sr,cr,lm])=>{
   META=B.meta||{};BILLS=B.bills||[];Object.assign(TL,META.topic_labels||{});
   SLIPS=(S&&S.b)||{};REASONS=(R&&R.bills)||{};AFTP=(A&&A.bills)||{};HR=hr||[];SR=sr||[];CR=cr||[];LMETA=lm||{};
-  BILLS.forEach(b=>{b.number=b.number||b.id;b.title=b.title||b.number;b.summary=b.summary||'';b.chamber=b.chamber||'';b.session=b.session||'';BYID[b.id]=b;b._s=[b.number,b.title,b.summary,b.sponsor,b.last_action,(b.topics||[]).map(t=>TL[t]).join(' ')].join(' ').toLowerCase();});
+  BILLS.forEach(b=>{b.number=b.number||b.id;b.title=b.title||b.number;b.summary=b.summary||'';b.chamber=b.chamber||'';b.session=b.session||'';BYID[b.id]=b;b._s=normSearch([b.number,b.number.replace(/[\s.]/g,''),b.title,b.summary,b.sponsor,b.cosponsors||'',b.last_action,b.chamber,b.session,b.law||'',(b.topics||[]).map(t=>TL[t]).join(' '),(b.sectors||[]).join(' '),(pos(b,'ift')||{}).why||'',(pos(b,'aft')||{}).why||''].join(' '));});
   $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
   initFilters();readHash();render();renderStats();renderLaws();if(MY)renderMyBanner();
   loadRules().then(()=>render());
@@ -320,7 +322,7 @@ function matches(b){
   if(F.pos){const i=pcode(pos(b,'ift')),a=pcode(pos(b,'aft'));
     if(F.pos==='any'&&!i&&!a)return false;if(F.pos==='S'&&i!=='S'&&a!=='S')return false;if(F.pos==='O'&&i!=='O'&&a!=='O')return false;
     if(F.pos==='IS'&&i!=='S')return false;if(F.pos==='IO'&&i!=='O')return false;if(F.pos==='AS'&&a!=='S')return false;if(F.pos==='AO'&&a!=='O')return false;}
-  if(F.q){const words=F.q.toLowerCase().replace(/\b(hb|sb|hr|s)\s+(\d)/g,'$1 $2').split(/\s+/);const s=b._s+' '+b.number.replace(/\s|\./g,'').toLowerCase();if(!words.every(w=>s.includes(w)))return false;}
+  if(F.q){const q=normSearch(F.q).replace(/\b(hb|sb|hr|s|hres|sres|hjres|sjres|sr|hjr|sjr)\s+(\d)/g,'$1$2');const words=q.split(' ').filter(Boolean);if(!words.every(w=>b._s.includes(w)))return false;}
   return true;
 }
 function sorter(a,b){
