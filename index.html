@@ -99,6 +99,13 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .party.p-D{background:#e4ecf8;color:#1d4f91}.party.p-R{background:#f8e4e2;color:#9c2a1f}.party.p-I,.party.p-ID{background:#efe9f8;color:#4b2a7b}
 .slipnow{margin:8px 0}.slipnow .btn{display:inline-flex;margin:0 6px 6px 0;background:var(--green);text-decoration:none;align-items:center}
 .hearing{background:var(--green);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;margin-left:6px}
+#p-rules .row{align-items:flex-end}#p-rules .row label.f input{flex:none}
+.rcard .rsteps{margin:8px 0}
+.rmeta{font-size:13px;color:var(--mute)}
+.rlaw{display:inline-block;margin:2px 6px 2px 0;background:#e3f2e8;color:var(--green);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;text-decoration:none}
+.rulebox{margin-top:10px;border:1px solid #d9cfee;background:#f8f5fd;border-radius:8px;padding:10px 12px;font-size:14px}
+.rulebox h4{margin:0 0 6px;font:700 14px Georgia,serif}
+.rulebox ul{margin:0;padding-left:18px}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .lookup .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -133,6 +140,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <button role="tab" aria-selected="true" data-tab="bills">Bills</button>
     <button role="tab" aria-selected="false" data-tab="mine">My legislators</button>
     <button role="tab" aria-selected="false" data-tab="laws">New laws &amp; updates</button>
+    <button role="tab" aria-selected="false" data-tab="rules">ISBE rules</button>
   </nav>
 </div></header>
 
@@ -166,6 +174,17 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <p class="note" style="margin-top:10px">Your address is sent only to the U.S. Census Bureau's geocoder to find its location. It is never saved or shown on this site. Only your district numbers are remembered, on this device, so bill pages can highlight your legislators. <a href="#" id="forget">Forget my districts</a></p>
   </div>
   <div id="mineout"></div>
+</section>
+
+<section class="panel" id="p-rules" hidden>
+  <div class="lookup">
+    <h2 style="font-size:20px">ISBE and state education rule changes</h2>
+    <p class="note">After a bill becomes law, the Illinois State Board of Education (and, for colleges, the Community College Board, Board of Higher Education and ISAC) writes rules that spell out how schools must carry it out. Rules can also change without a new law. Each proposed change has a public comment period, then goes to the legislature's Joint Committee on Administrative Rules (JCAR) for review before it takes effect. Updated nightly from <a href="https://www.isbe.net/Pages/Proposed-Rules-and-Amendments.aspx" target="_blank" rel="noopener">ISBE's Proposed Rules page</a> and <a href="https://ilga.gov/agencies/JCAR/SecondNotice" target="_blank" rel="noopener">JCAR</a>.</p>
+    <div class="row" style="margin-top:8px"><label class="f" style="flex:1 1 200px">Stage<select id="rstage"><option value="">All current rule changes</option><option value="comment">Open for public comment</option><option value="review">Comment closed, ISBE finalizing</option><option value="jcar">Under JCAR review</option><option value="done">Finished (adopted or withdrawn)</option></select></label>
+    <label class="f" style="flex:1 1 200px">Linked to<select id="rlink"><option value="">Any</option><option value="law">Implements a law in this tracker</option></select></label>
+    <label class="f" style="flex:2 1 260px">Search<input type="search" id="rq" placeholder="e.g. evaluation, transportation, Part 226, 104-20"></label></div>
+  </div>
+  <div id="rulesout"><div class="spin">Loading rules…</div></div>
 </section>
 
 <section class="panel" id="p-laws" hidden>
@@ -239,12 +258,13 @@ Promise.all([
   BILLS.forEach(b=>{BYID[b.id]=b;b._s=[b.number,b.title,b.summary,b.sponsor,b.last_action,(b.topics||[]).map(t=>TL[t]).join(' ')].join(' ').toLowerCase();});
   $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
   initFilters();readHash();render();renderStats();renderLaws();if(MY)renderMyBanner();
+  loadRules().then(()=>render());
   if(location.hash.startsWith('#bill='))openBill(decodeURIComponent(location.hash.slice(6)));
 }).catch(e=>{$('#list').innerHTML=`<div class="empty">Could not load the bill list (${esc(e.message)}). If you opened this file directly from your computer, view it on the published GitHub Pages site instead.</div>`;});
 
 // ---------- tabs ----------
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
 
 // ---------- filters ----------
 const F={q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
@@ -374,6 +394,7 @@ function card(b){
   <p class="meta">${[intro,b.last_action?`Latest: ${esc(b.last_action)}${b.last_action_date?' ('+fmtD(b.last_action_date)+')':''}`:'',b.law_date?`Law since ${fmtD(b.law_date)}`:''].filter(Boolean).join(' · ')}</p>
   ${(b.topics||[]).length?`<div class="topics">${b.topics.map(t=>`<span>${esc(TL[t]||t)}</span>`).join('')}</div>`:''}
   ${textHTML(b)}
+  ${ruleBoxHTML(b)}
   <div class="pos">${b.level==='IL'||ift?pbox('IFT',ift):''}${pbox('AFT',aft)}</div>
   ${slipHelp(b)}
   <details class="more" data-id="${esc(b.id)}" ${openSet.has(b.id)?'open':''}><summary>Votes, sponsors &amp; full history</summary><div class="dbody"><div class="spin">Loading…</div></div></details>
@@ -542,6 +563,50 @@ async function showMine(my){
   h+='</div><p class="note" style="margin-top:12px">Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
   $('#mineout').innerHTML=h;
 }
+
+// ---------- ISBE / Title 23 rules ----------
+let RULES=null,RULES_BY_BILL={};
+const RSTAGE={comment:'Open for public comment',review:'Comment closed — ISBE finalizing',jcar:'Under JCAR review',done:'Finished (adopted or withdrawn)'};
+function loadRules(){if(RULES)return Promise.resolve(RULES);return get('data/rules.json',1).then(r=>{RULES=r||{items:[]};
+  const pa={};BILLS.forEach(b=>{const m=(b.law||'').match(/(\d{2,3})-0*(\d{1,4})/);if(b.level==='IL'&&m)pa[`${+m[1]}-${+m[2]}`]=b.id;});
+  RULES_BY_BILL={};RULES.items.forEach(r=>{const ids=new Set([...(r.bills||[]),...(r.public_acts||[]).map(x=>pa[x]).filter(Boolean)]);r._bills=[...ids];ids.forEach(id=>(RULES_BY_BILL[id]=RULES_BY_BILL[id]||[]).push(r));});
+  return RULES;});}
+function rsteps(r){
+  const order=['comment','review','jcar','done'];const i=order.indexOf(r.stage);
+  const items=[['Proposed',true],['Public comment',i>=0],['JCAR review',i>=2],[r.stage==='done'?'Finished':'In effect',r.stage==='done']];
+  let now=false;
+  return `<ol class="steps rsteps">${items.map(([t,d],k)=>{let c=d?'done':'';if(k===1&&r.stage==='comment'){c='now';now=true;}else if(k===2&&r.stage==='jcar'){c='now';now=true;}else if(!d&&!now&&r.stage!=='done'){c='now';now=true;}
+    return `<li class="${c}"><span class="dot">${c==='done'?'✓':k+1}</span>${esc(t)}</li>`;}).join('')}</ol>`;
+}
+function dleft(d){if(!d)return'';const days=Math.ceil((new Date(d+'T23:59:59')-Date.now())/864e5);return days<0?'':days===0?' (today)':` (${days} day${days===1?'':'s'} left)`;}
+function ruleCard(r){
+  const parts=(r.parts||[]).map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener">Part ${esc(p.num)}${p.name?' – '+esc(p.name):''}</a>`).join(' · ');
+  const laws=(r._bills||[]).map(id=>{const b=BYID[id];return b?`<a class="rlaw" href="#bill=${esc(id)}" data-bill="${esc(id)}">${esc(b.number)}${b.law?' ('+esc(b.law)+')':''}</a>`:'';}).join('');
+  const pas=(r.public_acts||[]).filter(x=>!(r._bills||[]).some(id=>{const m=((BYID[id]||{}).law||'').match(/(\d{2,3})-0*(\d{1,4})/);return m&&`${+m[1]}-${+m[2]}`===x;})).map(x=>`P.A. ${esc(x)}`).join(', ');
+  const comment=r.stage==='comment'&&r.source==='ISBE'?`<div class="cbtns"><a href="mailto:rules@isbe.net?subject=${encodeURIComponent('Public comment: '+r.title)}">✉️ Email a public comment to ISBE</a></div><p class="rmeta">Comments go to rules@isbe.net. Deadline: <b>${fmtD(r.comment_deadline)}</b>${dleft(r.comment_deadline)}. Include your name, role (e.g. teacher, PSRP) and district.</p>`:'';
+  return `<article class="card rcard"><div class="top"><span class="tag sec">${esc(r.agency||'ISBE')}</span><span class="tag st ${r.stage==='done'?'st-law':r.stage==='comment'?'st-passed-one':'st'}">${esc(RSTAGE[r.stage]||r.stage)}</span>${r.comment_deadline&&r.stage==='comment'?`<span>Comments due ${fmtD(r.comment_deadline)}${dleft(r.comment_deadline)}</span>`:''}</div>
+  <h3>${esc(r.title)}</h3>${rsteps(r)}
+  ${r.short?`<p class="sum">${esc(r.short)}</p>`:''}${r.summary&&r.summary.length>(r.short||'').length+20?`<details><summary>Full ISBE summary</summary><p class="sum">${esc(r.summary)}</p></details>`:''}
+  ${laws||pas?`<p class="rmeta" style="margin-top:6px">Carries out: ${laws}${pas?(laws?' · ':'')+pas:''}</p>`:''}
+  <p class="rmeta">${[r.status_text?esc(r.status_text):'',r.jcar&&r.jcar.register?`JCAR second notice (${esc(r.jcar.register)})`:'',r.stage==='done'&&r.finished?`Left the active list ${fmtD(r.finished)}`:'',r.posted?`Posted ${fmtD(r.posted)}`:''].filter(Boolean).join(' · ')}</p>
+  <div class="textbtns">${r.text_url?`<a class="main" href="${esc(r.text_url)}" target="_blank" rel="noopener">📄 Read the proposed rule text</a>`:''}${r.jcar&&r.jcar.pdf&&r.jcar.pdf!==r.text_url?`<a class="main" href="${esc(r.jcar.pdf)}" target="_blank" rel="noopener">📄 Version under JCAR review</a>`:''}</div>
+  ${parts?`<p class="rmeta">Current rules in effect: ${parts}${r.other_code?' · '+esc(r.other_code):''}</p>`:r.other_code?`<p class="rmeta">Rule: ${esc(r.other_code)}</p>`:''}
+  ${comment}</article>`;
+}
+function renderRules(){
+  loadRules().then(R=>{
+    const st=$('#rstage').value,lk=$('#rlink').value,q=$('#rq').value.trim().toLowerCase();
+    let list=R.items.filter(r=>(st?r.stage===st:r.stage!=='done')&&(!lk||(r._bills||[]).length)&&(!q||[r.title,r.summary,r.agency,(r.public_acts||[]).join(' '),(r.parts||[]).map(p=>'part '+p.num+' '+p.name).join(' ')].join(' ').toLowerCase().includes(q)));
+    const order={comment:0,review:1,jcar:2,done:3};list.sort((a,b)=>(order[a.stage]-order[b.stage])||((a.comment_deadline||'9')<(b.comment_deadline||'9')?-1:1));
+    const open=R.items.filter(r=>r.stage==='comment').length;
+    $('#rulesout').innerHTML=`<p class="note">${open?`<b>${open} rule change${open===1?' is':'s are'} open for public comment.</b> `:''}${R.updated?'Checked '+new Date(R.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):''}</p>`+(list.map(ruleCard).join('')||'<div class="empty">No rule changes match.</div>');
+  });
+}
+['rstage','rlink'].forEach(id=>$('#'+id).addEventListener('change',renderRules));
+$('#rq').addEventListener('input',()=>{clearTimeout(window._rt);window._rt=setTimeout(renderRules,150);});
+function ruleBoxHTML(b){const rs=RULES_BY_BILL[b.id]||[];if(!rs.length)return b.level==='IL'&&b.status==='law'&&RULES?'<div class="rulebox"><h4>ISBE rules for this law</h4><p class="rmeta" style="margin:0">No ISBE rulemaking found for this law yet. Many laws take effect without new rules; this is checked nightly.</p></div>':'';
+  return `<div class="rulebox"><h4>ISBE rules for this law</h4><ul>${rs.map(r=>`<li><b>${esc(RSTAGE[r.stage]||r.stage)}</b>${r.stage==='comment'&&r.comment_deadline?` — comments due ${fmtD(r.comment_deadline)}`:''}: ${esc(r.title)} · ${r.text_url?`<a href="${esc(r.text_url)}" target="_blank" rel="noopener">rule text</a> · `:''}<a href="#" data-rule="1">see in ISBE rules tab</a></li>`).join('')}</ul></div>`;}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-rule]');if(!a)return;e.preventDefault();tab('rules');});
 
 // ---------- back to main page ----------
 function goHome(){Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();openSet.clear();syncInputs();$$('.stat').forEach(x=>x.classList.remove('on'));page=1;render();history.replaceState(null,'',location.pathname+location.search);tab('bills');window.scrollTo({top:0,behavior:'smooth'});updHome();}

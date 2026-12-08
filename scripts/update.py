@@ -748,6 +748,162 @@ def refresh_slip_links(bills, ga):
 
 
 # --------------------------------------------------------------------------
+# ISBE and other Title 23 (education) rulemaking
+#   * ISBE "Proposed Rules and Amendments" chart (SharePoint list feed)
+#   * JCAR second notices (rules under legislative review) for Title 23
+#   * JCAR list of Title 23 Parts (names, links to the rules in effect)
+# --------------------------------------------------------------------------
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+ISBE_FEED = ("https://www.isbe.net/_api/web/lists/getByTitle('ProposedAmendments')/items"
+             "?$select=Id,Title,Status,TextofRulemaking,SummaryOfAction,Created,Modified"
+             "&$filter=Archive%20ne%201&$orderby=Created%20asc&$top=500")
+JCAR_SECOND = "https://ilga.gov/agencies/JCAR/SecondNotice"
+JCAR_PARTS = "https://ilga.gov/agencies/JCAR/Parts?TitleID=023&TitleDescription=TITLE%2023:%20%20EDUCATION%20AND%20CULTURAL%20RESOURCES"
+MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
+                                      "september", "october", "november", "december"], 1)}
+
+
+def part_url(num):
+    return f"https://ilga.gov/agencies/JCAR/Sections?PartID=023{int(num):05d}&TitleDescription=TITLE%2023:%20%20EDUCATION%20AND%20CULTURAL%20RESOURCES"
+
+
+def part_agency(num):
+    n = int(num)
+    if n < 1000:
+        return "ISBE"
+    if 1500 <= n < 1600:
+        return "ICCB (community colleges)"
+    if 1000 <= n < 1200:
+        return "IBHE (higher education)"
+    if 2700 <= n < 2800:
+        return "ISAC (student aid)"
+    if 2000 <= n < 2100:
+        return "Early childhood & child care"
+    return "Other education agency"
+
+
+def fetch_text(url, ua=BROWSER_UA, accept="text/html"):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": accept})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read().decode("utf-8", "replace")
+    except Exception as e:
+        log(f"  could not fetch {url}: {e}")
+        return None
+
+
+def pa_numbers(text):
+    """'Public Act 104-0032', 'P.A. 104-20' -> {'104-32', '104-20'}"""
+    return sorted({f"{int(a)}-{int(b)}" for a, b in re.findall(r"(?:Public\s+Act|P\.\s?A\.)\s*(\d{2,3})\s*-\s*0*(\d{1,4})", text or "", re.I)})
+
+
+def deadline_from(status, created):
+    m = re.search(r"ends on ([A-Za-z]+)\.?\s+(\d{1,2})(?:,\s*(\d{4}))?", status or "")
+    if not m or m.group(1).lower() not in MONTHS:
+        return ""
+    mon, day = MONTHS[m.group(1).lower()], int(m.group(2))
+    if m.group(3):
+        return f"{int(m.group(3)):04d}-{mon:02d}-{day:02d}"
+    base = dt.date.fromisoformat((created or TODAY)[:10])
+    for yr in (base.year, base.year + 1):
+        try:
+            d = dt.date(yr, mon, day)
+        except ValueError:
+            continue
+        if d >= base:
+            return d.isoformat()
+    return ""
+
+
+def fetch_rules(prev):
+    """Return the new rules.json dict (keeps finished rulemakings for a while)."""
+    items = {r["id"]: r for r in prev.get("items", [])}
+    parts = dict(prev.get("parts", {}))
+    # Part names
+    page = fetch_text(JCAR_PARTS)
+    if page:
+        for pid, name in re.findall(r"PartID=023(\d{5})[^\"']*[\"'][^>]*>\s*PART\s+\d+\s+(.*?)</a>", page, re.S | re.I):
+            parts[str(int(pid))] = re.sub(r"\s+", " ", strip_html(name)).title()
+    # JCAR second notices (rules under review), Title 23 only
+    second = {}
+    page = fetch_text(JCAR_SECOND)
+    if page:
+        for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S | re.I):
+            cells = [strip_html(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)]
+            if len(cells) >= 4 and cells[0] == "23":
+                href = re.search(r'href="([^"]+\.pdf)"', row, re.I)
+                url = urllib.parse.urljoin("https://ilga.gov/", html.unescape(href.group(1))) if href else ""
+                second[str(int(cells[1]))] = {"register": f"{int(cells[2])} Ill. Reg. {int(cells[3])}", "pdf": url}
+    # ISBE's chart
+    feed = get_json(ISBE_FEED, headers={"Accept": "application/json;odata=nometadata", "User-Agent": BROWSER_UA})
+    live_ids = set()
+    if feed and "value" in feed:
+        for it in feed["value"]:
+            rid = f"isbe-{it['Id']}"
+            live_ids.add(rid)
+            title = re.sub(r"\s+", " ", it.get("Title") or "").strip()
+            summary = strip_html(it.get("SummaryOfAction") or "").replace("​", "")
+            nums = re.findall(r"(?:Parts?\s+|&\s*|,\s*|and\s+)(\d{1,4})\s*\(", title)
+            other_code = re.search(r"\d+\s+Ill\.\s*Adm\.\s*Code\s+\d+", title)
+            old = items.get(rid, {})
+            r = {
+                "id": rid, "source": "ISBE", "agency": "ISBE", "title": title,
+                "parts": [{"num": n, "name": parts.get(str(int(n)), ""), "url": part_url(n)} for n in dict.fromkeys(nums)],
+                "other_code": other_code.group(0) if other_code else "",
+                "summary": summary, "short": short_summary(summary, 320),
+                "status_text": (it.get("Status") or "").strip(),
+                "comment_deadline": deadline_from(it.get("Status"), it.get("Created")),
+                "text_url": ((it.get("TextofRulemaking") or {}).get("Url") or ""),
+                "public_acts": pa_numbers(summary + " " + title),
+                "posted": (it.get("Created") or "")[:10], "modified": (it.get("Modified") or "")[:10],
+                "first_seen": old.get("first_seen") or TODAY, "last_seen": TODAY,
+            }
+            jc = [second[n] for n in nums if n in second]
+            all_at_jcar = bool(nums) and all(n in second for n in nums)
+            r["jcar"] = jc[0] if jc and all_at_jcar else None
+            if r["comment_deadline"] and r["comment_deadline"] >= TODAY:
+                r["stage"] = "comment"
+                r["jcar"] = None
+            elif r["jcar"]:
+                r["stage"] = "jcar"
+            else:
+                r["stage"] = "review"   # comment closed, ISBE preparing final version
+            items[rid] = r
+        # rulemakings that left ISBE's chart were adopted or withdrawn
+        for rid, r in items.items():
+            if r["source"] == "ISBE" and rid not in live_ids and r.get("stage") != "done":
+                r["stage"], r["finished"] = "done", TODAY
+    else:
+        log("ISBE rules feed not available this run; keeping last known rules")
+    # JCAR second notices for Title 23 parts not on ISBE's chart (e.g. ICCB, IBHE, ISAC)
+    covered = {p["num"] for r in items.values() if r["source"] == "ISBE" and r.get("stage") != "done" for p in r["parts"]}
+    live_jcar = set()
+    for num, sn in second.items():
+        if num in covered:
+            continue
+        rid = f"jcar-23-{num}-{sn['register'].replace(' ', '').replace('.', '')}"
+        live_jcar.add(rid)
+        old = items.get(rid, {})
+        items[rid] = {
+            "id": rid, "source": "JCAR", "agency": part_agency(num),
+            "title": f"Changes to 23 Ill. Adm. Code {num}" + (f" ({parts.get(num)})" if parts.get(num) else ""),
+            "parts": [{"num": num, "name": parts.get(num, ""), "url": part_url(num)}], "other_code": "",
+            "summary": "", "short": "Rule changes now under review by the legislature's Joint Committee on Administrative Rules (second notice).",
+            "status_text": "Under review by JCAR (second notice)", "comment_deadline": "", "text_url": sn["pdf"],
+            "public_acts": old.get("public_acts", []), "posted": old.get("posted", ""), "modified": "",
+            "first_seen": old.get("first_seen") or TODAY, "last_seen": TODAY, "jcar": sn, "stage": "jcar",
+        }
+    for rid, r in items.items():
+        if r["source"] == "JCAR" and rid not in live_jcar and r.get("stage") != "done":
+            r["stage"], r["finished"] = "done", TODAY
+    # forget finished rulemakings after 18 months
+    cutoff = (NOW - dt.timedelta(days=548)).date().isoformat()
+    items = {k: v for k, v in items.items() if not (v.get("stage") == "done" and v.get("finished", TODAY) < cutoff)}
+    return {"updated": NOW.isoformat(timespec="minutes"), "parts": parts,
+            "items": sorted(items.values(), key=lambda r: (r.get("stage") == "done", r.get("posted") or r.get("first_seen")), reverse=False)}
+
+
+# --------------------------------------------------------------------------
 # merge, change log, feed
 # --------------------------------------------------------------------------
 def load(path, default):
@@ -849,6 +1005,27 @@ def main():
             b["status"], b["status_label"] = "dead", STATUS_LABEL["dead"]
         b["level"] = b.get("level") or ("IL" if b["id"].startswith("IL") else "US")
 
+    # ISBE / Title 23 rulemaking, linked to the laws they implement
+    prev_rules = load(os.path.join(DATA, "rules.json"), {"items": []})
+    rules = prev_rules
+    if os.environ.get("SKIP_RULES") != "1":
+        try:
+            rules = fetch_rules(prev_rules)
+        except Exception as e:
+            log(f"rules check failed: {e}")
+    by_pa = {}
+    for b in bills.values():
+        m = re.search(r"(\d{2,3})-0*(\d{1,4})", b.get("law") or "")
+        if b.get("level") == "IL" and m:
+            by_pa[f"{int(m.group(1))}-{int(m.group(2))}"] = b["id"]
+    for b in bills.values():
+        b.pop("rules", None)
+    for r in rules.get("items", []):
+        r["bills"] = [by_pa[pa] for pa in r.get("public_acts", []) if pa in by_pa]
+        for bid in r["bills"]:
+            bills[bid].setdefault("rules", []).append(r["id"])
+    save(os.path.join(DATA, "rules.json"), rules)
+
     if os.environ.get("SKIP_SLIPS") != "1":
         try:
             refresh_slip_links(bills, ga)
@@ -874,6 +1051,16 @@ def main():
                 changes.insert(0, {"date": TODAY, "id": bid, "number": b.get("number"), "title": b.get("title"),
                                    "level": b.get("level"), "status": "position",
                                    "status_label": f"{org.upper()} position: {b[org]['position']}", "url": b.get("url")})
+    prev_stage = {r["id"]: r.get("stage") for r in prev_rules.get("items", [])}
+    STAGE_LABEL = {"comment": "ISBE rule proposed - public comment open", "review": "ISBE rule: comment period closed",
+                   "jcar": "Rule under JCAR review (second notice)", "done": "Rulemaking finished (adopted or withdrawn)"}
+    if prev_rules.get("items"):  # skip on the very first run to avoid a flood
+        for r in rules.get("items", []):
+            if prev_stage.get(r["id"]) != r.get("stage"):
+                changes.insert(0, {"date": TODAY, "id": r["id"], "number": (r.get("agency") or "Rule"),
+                                   "title": r.get("title"), "level": "RULE", "status": "rule-" + (r.get("stage") or ""),
+                                   "status_label": STAGE_LABEL.get(r.get("stage"), r.get("stage")),
+                                   "url": r.get("text_url"), "law": ""})
     changes = changes[:300]
 
     meta = dict(prev_meta)

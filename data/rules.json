@@ -1,0 +1,136 @@
+{
+ "updated": "2026-12-08T19:45+00:00",
+ "parts": {
+  "1": "Public Schools Evaluation, Recognition And Supervision",
+  "50": "Evaluation Of Educator Licensed Employees Under Articles 24A And 34 Of The School Code",
+  "120": "Pupil Transportation Reimbursement"
+ },
+ "items": [
+  {
+   "id": "isbe-186",
+   "source": "ISBE",
+   "agency": "ISBE",
+   "title": "Proposed Amendments for Parts 1 (Public Schools Evaluation, Recognition and Supervision) & 50 (Evaluation of Educator Licensed Employees Under Articles 24a and 34 of the School Code)",
+   "parts": [
+    {
+     "num": "1",
+     "name": "Public Schools Evaluation, Recognition And Supervision",
+     "url": "https://ilga.gov/agencies/JCAR/Sections?PartID=02300001&TitleDescription=TITLE%2023:%20%20EDUCATION%20AND%20CULTURAL%20RESOURCES"
+    },
+    {
+     "num": "50",
+     "name": "Evaluation Of Educator Licensed Employees Under Articles 24A And 34 Of The School Code",
+     "url": "https://ilga.gov/agencies/JCAR/Sections?PartID=02300050&TitleDescription=TITLE%2023:%20%20EDUCATION%20AND%20CULTURAL%20RESOURCES"
+    }
+   ],
+   "other_code": "",
+   "summary": "The evaluation of educator licensed employees in Illinois is governed by Part 50 of Title 23 of the Illinois Administrative Code, which implements Articles 24A and 34 of the Illinois School Code, as well as 23 Ill. Adm. Code 1.320 (Evaluation of Licensed Educators). These provisions establish the framework for performance evaluations of teachers, principals, and assistant principals, emphasizing both professional practice and student growth. Since its adoption in 2012, Part 50 has undergone multiple amendments to reflect evolving educational priorities and legislative mandates. A significant shift occurred with the passage of Public Act 104-20, signed into law by Gov. JB Pritzker on June 30, 2025, and effective July 1, 2025. This legislation marks a departure from the Performance Evaluation Reform Act of 2010, which previously mandated that student growth data be a significant factor in educator evaluations. Under PERA, student growth comprised at least 30% of the overall summative evaluation rating for teachers and administrators. Public Act 104-20 eliminates the statutory requirement that student growth be included as a significant factor in evaluations. Instead, it gives local discretion to school districts to determine if and how student growth data will be incorporated in evaluations. If districts choose to retain student growth as part of their evaluation systems, they must do so through a collaborative process that reflects mutual agreement among relevant stakeholders. Additionally, outdated references to federal programs have been removed and the evaluation framework has been simplified by eliminating the mandated definitions of “significant factor” and the requirement for a state model evaluation plan where student growth comprised 50% of the rating. The proposed rules also require districts that develop their own prequalification process or retraining program to submit a form to the agency that contains information as outlined in Section 50.400(c). These changes reflect a shift toward local control and flexibility in educator evaluations, allowing districts to tailor their systems to better align with local priorities and instructional goals. However, districts must carefully review existing evaluation plans and contracts to ensure compliance with the new law and avoid unintended labor implications.",
+   "short": "The evaluation of educator licensed employees in Illinois is governed by Part 50 of Title 23 of the Illinois Administrative Code, which implements Articles 24A and 34 of the Illinois School Code, as well as 23 Ill. Adm. Code 1.320 (Evaluation of Licensed Educators).",
+   "status_text": "Public comment period ends on May 17.",
+   "comment_deadline": "2026-05-17",
+   "text_url": "https://www.isbe.net/Documents/23-1RG-P23-50RG-p.pdf",
+   "public_acts": [
+    "104-20"
+   ],
+   "posted": "2026-04-06",
+   "modified": "2026-06-22",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "jcar": {
+    "register": "26 Ill. Reg. 8477",
+    "pdf": "https://ilga.gov/documents/commission/jcar/SecondNotices/230001-2608477r02.pdf"
+   },
+   "stage": "jcar",
+   "bills": [
+    "IL-104-SB28"
+   ]
+  },
+  {
+   "id": "isbe-189",
+   "source": "ISBE",
+   "agency": "ISBE",
+   "title": "Proposed Amendments for Parts 1 (Public Schools Evaluation, Recognition And Supervision) & 120 (Pupil Transportation Reimbursement)",
+   "parts": [
+    {
+     "num": "1",
+     "name": "Public Schools Evaluation, Recognition And Supervision",
+     "url": "https://ilga.gov/agencies/JCAR/Sections?PartID=02300001&TitleDescription=TITLE%2023:%20%20EDUCATION%20AND%20CULTURAL%20RESOURCES"
+    },
+    {
+     "num": "120",
+     "name": "Pupil Transportation Reimbursement",
+     "url": "https://ilga.gov/agencies/JCAR/Sections?PartID=02300120&TitleDescription=TITLE%2023:%20%20EDUCATION%20AND%20CULTURAL%20RESOURCES"
+    }
+   ],
+   "other_code": "",
+   "summary": "Section 29-3 of the School Code [105 ILCS 5] requires certain types of school districts to provide free regular transportation to and from school. Specifically, community consolidated districts, community unit districts, consolidated districts, consolidated high school districts, and combined school districts (if the combined school district includes any district that was previously required to provide transportation) are required to provide free transportation for pupils residing 1.5 miles or more from any school to which they are assigned for attendance maintained within the district. The agency is proposing to amend the administrative code to prevent districts that are not required to provide free transportation, but choose to provide transportation, from charging fees for transportation to pupils residing over 1.5 miles from a school.",
+   "short": "Section 29-3 of the School Code [105 ILCS 5] requires certain types of school districts to provide free regular transportation to and from school.",
+   "status_text": "Public comment period ends on August 5.",
+   "comment_deadline": "2026-08-05",
+   "text_url": "https://www.isbe.net/Documents/23-1RG-P-and-23-120RG-P.pdf",
+   "public_acts": [],
+   "posted": "2026-06-22",
+   "modified": "2026-06-22",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "jcar": {
+    "register": "26 Ill. Reg. 8477",
+    "pdf": "https://ilga.gov/documents/commission/jcar/SecondNotices/230001-2608477r02.pdf"
+   },
+   "stage": "jcar",
+   "bills": []
+  },
+  {
+   "id": "isbe-190",
+   "source": "ISBE",
+   "agency": "ISBE",
+   "title": "Proposed Amendments for Part 1 (Public Schools Evaluation, Recognition And Supervision)",
+   "parts": [
+    {
+     "num": "1",
+     "name": "Public Schools Evaluation, Recognition And Supervision",
+     "url": "https://ilga.gov/agencies/JCAR/Sections?PartID=02300001&TitleDescription=TITLE%2023:%20%20EDUCATION%20AND%20CULTURAL%20RESOURCES"
+    }
+   ],
+   "other_code": "",
+   "summary": "Pursuant to Public Act 104-0032 (effective Aug. 4, 2025), this proposed rulemaking allows a school district to seek an extension of the 2027-28 school year implementation deadline of the mental health screening mandate if the district meets the criteria specified in the rules. The proposed rulemaking effectuates this component of the legislation by creating a pathway for districts to seek an extension of time to implement universal mental health screening.",
+   "short": "Pursuant to Public Act 104-0032 (effective Aug. 4, 2025), this proposed rulemaking allows a school district to seek an extension of the 2027-28 school year implementation deadline of the mental health screening mandate if the district meets the criteria specified in the rules.",
+   "status_text": "Public comment period ends on December 28.",
+   "comment_deadline": "2026-12-28",
+   "text_url": "https://www.isbe.net/Documents/23-1.pdf",
+   "public_acts": [
+    "104-32"
+   ],
+   "posted": "2026-11-17",
+   "modified": "2026-11-17",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "jcar": null,
+   "stage": "comment",
+   "bills": []
+  },
+  {
+   "id": "isbe-191",
+   "source": "ISBE",
+   "agency": "ISBE",
+   "title": "Proposed Amendments for 89 Ill. Adm. Code 900 (Illinois Purchased Care Review Board)",
+   "parts": [],
+   "other_code": "89 Ill. Adm. Code 900",
+   "summary": "ISBE has had the opportunity to work together with the Purchased Care Review Board and the field to understand what works well and what could use further adjustment to more efficiently and effectively execute public facility rate setting. These proposed amendments reflect this work and include the following: Requiring public providers to provide a certified auditor's report on the program-specific costs and revenues reported on the cost report. Having an independent auditor sign off on the submission of the cost report used to set a public rate will further strengthen the integrity of the data included in the cost report and the rate. Making program-related transportation and nutrition costs allowable costs for public providers to report. These are allowable costs for nonpublic providers. Although public providers are eligible to receive State and federal reimbursement available for these costs, these State and federal revenues will be offset so that only the net cost is incorporated into the rate. Making a conforming change so that the requirement for public providers to charge the rate set by the Purchased Care Review Board is delayed into School Year 2027-2028. This is in conformity with changes that were made to 105 ILCS 5/14-7.02 in the FY27 Budget Implementation bill, according to Public Act 104-0465.",
+   "short": "ISBE has had the opportunity to work together with the Purchased Care Review Board and the field to understand what works well and what could use further adjustment to more efficiently and effectively execute public facility rate setting.",
+   "status_text": "Public comment period ends on January 17.",
+   "comment_deadline": "2027-01-17",
+   "text_url": "https://www.isbe.net/Documents/89-900RG-P.pdf",
+   "public_acts": [
+    "104-465"
+   ],
+   "posted": "2026-12-07",
+   "modified": "2026-12-07",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "jcar": null,
+   "stage": "comment",
+   "bills": []
+  }
+ ]
+}
