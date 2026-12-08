@@ -95,6 +95,8 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .textbtns a.main{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--navy);border-radius:8px;text-decoration:none;color:var(--navy);font-weight:700;font-size:14px;background:#fff}
 .textbtns a.main:hover{background:#eef3fa}
 .textbtns .vers{font-size:13px;color:var(--mute)}
+.party{display:inline-block;margin-top:4px;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--chip);color:var(--ink2)}
+.party.p-D{background:#e4ecf8;color:#1d4f91}.party.p-R{background:#f8e4e2;color:#9c2a1f}.party.p-I,.party.p-ID{background:#efe9f8;color:#4b2a7b}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .lookup .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -384,8 +386,13 @@ const USTYPE={'house-bill':'HR','senate-bill':'S','house-resolution':'HRES','sen
 function loadCVotes(){return CVOTES?Promise.resolve():get(LEG+'data/congress_votes.json',1).then(v=>{CVOTES=v||{b:[],e:[],m:{}};CIDX={};CVOTES.b.forEach((x,i)=>{const m=(x[2]||'').match(/\/(\d+)th-congress\/([a-z-]+)\/(\d+)/);if(m)CIDX[`US-${m[1]}-${USTYPE[m[2]]||m[2]}${m[3]}`]=i;});CEV={};CVOTES.e.forEach((e,i)=>(CEV[e[0]]=CEV[e[0]]||[]).push(i));CVOTES.byEvent=invert(CVOTES.m);});}
 function dec(s){const out=[];let e=0;(s||'').replace(/([0-9a-z]+)([A-Z])/g,(_,d,c)=>{e+=parseInt(d,36);out.push([e,c]);return'';});return out;}
 function invert(m){const by={};for(const k in m)for(const [e,c] of dec(m[k]))(by[e]=by[e]||[]).push([k,c]);return by;}
-function ilMember(k){const ch=k[0],d=+k.slice(1);const r=(ch==='H'?HR:SR).find(x=>x[0]===d);return r?{name:r[1],party:r[2],label:`${ch==='H'?'Rep.':'Sen.'} ${r[1]} (${r[2]}-${d})`,key:k}:{name:k,label:k,key:k};}
-function usMember(bg){const r=CR.find(x=>x.bg===bg);return r?{name:r.name,party:r.p,label:`${r.c==='U'?'Sen.':'Rep.'} ${r.name} (${r.p}${r.c==='C'?'-IL'+r.n:'-IL'})`,key:r.k}:{name:bg,label:bg,key:bg};}
+const PNAME={D:'Democrat',R:'Republican',I:'Independent',ID:'Independent',L:'Libertarian',G:'Green'};
+const pname=p=>PNAME[String(p||'').toUpperCase()]||(p?String(p):'Party not listed');
+const pbadge=p=>`<span class="party p-${esc(String(p||'').toUpperCase())}">${esc(pname(p))}</span>`;
+// "Casten (D-IL)" -> "Casten (Democrat, IL)"
+const expandRoll=nm=>String(nm).replace(/\(([A-Z]{1,2})-([A-Z]{2})\)\s*$/,(_,p,st)=>`(${pname(p)}, ${st})`);
+function ilMember(k){const ch=k[0],d=+k.slice(1);const r=(ch==='H'?HR:SR).find(x=>x[0]===d);return r?{name:r[1],party:r[2],label:`${ch==='H'?'Rep.':'Sen.'} ${r[1]} (${pname(r[2])}, ${ch==='H'?'House':'Senate'} District ${d})`,key:k}:{name:k,label:k,key:k};}
+function usMember(bg){const r=CR.find(x=>x.bg===bg);return r?{name:r.name,party:r.p,label:`${r.c==='U'?'Sen.':'Rep.'} ${r.name} (${pname(r.p)}, ${r.c==='C'?'IL District '+r.n:'Illinois'})`,key:r.k}:{name:bg,label:bg,key:bg};}
 function myKeys(){if(!MY)return new Set();const s=new Set();(MY.house||[]).forEach(d=>s.add('H'+d));(MY.senate||[]).forEach(d=>s.add('S'+d));(MY.congress||[]).forEach(d=>s.add('C'+d));CR.filter(r=>r.c==='U').forEach(r=>s.add(r.k));return s;}
 
 function fillDetail(d,b){
@@ -409,7 +416,7 @@ function fillDetail(d,b){
     // roll calls from this tracker's nightly pull (full member lists, and committee tallies)
     const seen=new Set(rows.map(r=>r.date+'|'+r.y+'|'+r.n));
     for(const v of (det&&det.votes)||[]){if(seen.has(v.date+'|'+v.yes+'|'+v.no))continue;
-      const mem=[];for(const [opt,list] of Object.entries(v.members||{}))for(const nm of list)mem.push([{label:nm,name:nm},opt==='yes'?'Y':opt==='no'?'N':'V','']);
+      const mem=[];for(const [opt,list] of Object.entries(v.members||{}))for(const nm of list)mem.push([{label:expandRoll(nm),name:nm},opt==='yes'?'Y':opt==='no'?'N':'V','']);
       rows.push({date:v.date,body:v.body,committee:v.committee,motion:v.motion,y:v.yes,n:v.no,o:v.other,res:v.result,link:v.url||'',mem,src:v.source});}
     rows.sort((a,b)=>a.date.localeCompare(b.date));
     if(rows.length){
@@ -523,12 +530,12 @@ async function showMine(my){
   h+='<div class="reps">';
   const pop=my.shares&&my.shares.pop;
   for(const d of my.house){const r=HR.find(x=>x[0]===d);if(!r)continue;const share=my.shares&&pop?` · ${(v=>v<1?'under 1':Math.round(v))(100*my.shares.h[d]/pop)}% of district residents`:'';
-    h+=`<div class="rep"><div class="who"><div><div class="meta">State Representative · House District ${d}${share}</div><h3>${esc(r[1])} (${esc(r[2])})</h3>${r[3]==='new'?'<div class="note">Elected Nov. 2026; takes office Jan. 13, 2027</div>':''}</div></div><div class="contact">${ilContact(r)}</div><div class="sec-h">Record on tracked bills</div>${recordHTML(record('IL','H'+d),['ift'])}</div>`;}
+    h+=`<div class="rep"><div class="who"><div><div class="meta">State Representative · House District ${d}${share}</div><h3>${esc(r[1])}</h3>${pbadge(r[2])}${r[3]==='new'?'<div class="note">Elected Nov. 2026; takes office Jan. 13, 2027</div>':''}</div></div><div class="contact">${ilContact(r)}</div><div class="sec-h">Record on tracked bills</div>${recordHTML(record('IL','H'+d),['ift'])}</div>`;}
   for(const d of my.senate){const r=SR.find(x=>x[0]===d);if(!r)continue;
-    h+=`<div class="rep"><div class="who"><div><div class="meta">State Senator · Senate District ${d}</div><h3>${esc(r[1])} (${esc(r[2])})</h3>${r[3]==='new'?'<div class="note">Elected Nov. 2026; takes office Jan. 13, 2027</div>':''}</div></div><div class="contact">${ilContact(r)}</div><div class="sec-h">Record on tracked bills</div>${recordHTML(record('IL','S'+d),['ift'])}</div>`;}
+    h+=`<div class="rep"><div class="who"><div><div class="meta">State Senator · Senate District ${d}</div><h3>${esc(r[1])}</h3>${pbadge(r[2])}${r[3]==='new'?'<div class="note">Elected Nov. 2026; takes office Jan. 13, 2027</div>':''}</div></div><div class="contact">${ilContact(r)}</div><div class="sec-h">Record on tracked bills</div>${recordHTML(record('IL','S'+d),['ift'])}</div>`;}
   const fed=[...my.congress.map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean);
   for(const r of fed){
-    h+=`<div class="rep"><div class="who">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}<div><div class="meta">${r.c==='U'?'U.S. Senator for Illinois':'U.S. Representative · Illinois District '+r.n}</div><h3>${esc(r.name)} (${esc(r.p)})</h3>${r.st==='new'?`<div class="note">Takes office Jan. 3, 2027${r.replaces?' · replacing '+esc(r.replaces):''}</div>`:''}</div></div><div class="contact">${usContact(r)}</div><div class="sec-h">Record on tracked bills</div>${r.bg?recordHTML(record('US',r.bg),['aft','ift']):'<p class="note">No votes yet.</p>'}</div>`;}
+    h+=`<div class="rep"><div class="who">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}<div><div class="meta">${r.c==='U'?'U.S. Senator for Illinois':'U.S. Representative · Illinois District '+r.n}</div><h3>${esc(r.name)}</h3>${pbadge(r.p)}${r.st==='new'?`<div class="note">Takes office Jan. 3, 2027${r.replaces?' · replacing '+esc(r.replaces):''}</div>`:''}</div></div><div class="contact">${usContact(r)}</div><div class="sec-h">Record on tracked bills</div>${r.bg?recordHTML(record('US',r.bg),['aft','ift']):'<p class="note">No votes yet.</p>'}</div>`;}
   h+='</div><p class="note" style="margin-top:12px">Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
   $('#mineout').innerHTML=h;
 }
