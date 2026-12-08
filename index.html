@@ -83,6 +83,8 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .steps li.now .dot{border-color:var(--navy);box-shadow:0 0 0 3px #dbe4f0}
 .steps li.bad{color:var(--red);font-weight:700}
 .steps li.bad .dot{background:var(--red);border-color:var(--red);color:#fff}
+.deadflag{display:flex;align-items:center;gap:10px;background:#f8e6e4;border:1px solid #e8c3bf;color:var(--red);border-radius:8px;padding:8px 12px;font-weight:700;margin:8px 0}.deadflag .big{font-size:20px}
+.card.dead{border-left:5px solid var(--red);opacity:.92}
 .lawflag{display:flex;align-items:center;gap:10px;background:#e3f2e8;border:1px solid #b9dcc5;color:var(--green);border-radius:8px;padding:8px 12px;font-weight:700;margin:8px 0}
 .lawflag .big{font-size:20px}
 .slip{margin-top:10px;border:1px solid #c9d6e8;background:#f4f8fd;border-radius:8px;padding:0 12px}
@@ -153,6 +155,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="bills">Bills in progress</button>
     <button role="tab" aria-selected="false" data-tab="enacted">Became law</button>
+    <button role="tab" aria-selected="false" data-tab="dead">Did not pass</button>
     <button role="tab" aria-selected="false" data-tab="mine">My legislators</button>
     <button role="tab" aria-selected="false" data-tab="laws">Updates</button>
     <button role="tab" aria-selected="false" data-tab="rules">ISBE rules</button>
@@ -170,7 +173,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <label class="f">Covers<select id="sector"><option value="">All sectors</option><option value="prek12">Pre-K–12</option><option value="cc">Community colleges</option><option value="higher-ed">Universities &amp; higher ed</option><option value="public-employees">Illinois public employees</option></select></label>
     <label class="f">Who it affects<select id="group"><option value="">Everyone</option><option value="teachers">Teachers</option><option value="psrps">PSRPs &amp; support staff</option><option value="students">Students &amp; families</option><option value="higher-ed">Higher-ed faculty &amp; staff</option><option value="retirees">Retirees</option></select></label>
     <label class="f">Union position<select id="pos"><option value="">Any</option><option value="any">IFT or AFT took a position</option><option value="S">IFT or AFT supports</option><option value="O">IFT or AFT opposes</option><option value="IS">IFT supports</option><option value="IO">IFT opposes</option><option value="AS">AFT supports</option><option value="AO">AFT opposes</option></select></label>
-    <label class="f">Status<select id="status"><option value="">Any status</option><option value="active">Still moving (not law, not dead)</option><option value="hearing">Hearing posted: file a witness slip now</option><option value="slip">Can file a witness slip (active Illinois bills)</option><option value="committee">Introduced / in committee</option><option value="passed-any">Passed at least one chamber</option><option value="passed-one">Passed one chamber only</option><option value="passed-both">Passed both chambers</option><option value="to-executive">Sent to governor/president</option><option value="law">Became law</option><option value="vetoed">Vetoed</option><option value="dead">Died / session ended</option></select></label>
+    <label class="f">Status<select id="status"><option value="">Any status</option><option value="active">Still moving (not law, not dead)</option><option value="hearing">Hearing posted: file a witness slip now</option><option value="slip">Can file a witness slip (active Illinois bills)</option><option value="committee">Introduced / in committee</option><option value="passed-any">Passed at least one chamber</option><option value="passed-one">Passed one chamber only</option><option value="passed-both">Passed both chambers</option><option value="to-executive">Sent to governor/president</option><option value="law">Became law</option><option value="vetoed">Vetoed</option></select></label>
     <label class="f">Sort<select id="sort"><option value="recent">Latest action first</option><option value="position">Union position first</option><option value="introduced">Newest introduced</option><option value="number">Bill number</option></select></label>
     <div class="full"><div class="chips" id="topics" aria-label="Topics"></div></div>
   </div>
@@ -283,7 +286,7 @@ Promise.all([
 
 // ---------- tabs ----------
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));const panel=t==='enacted'?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'){const m=t==='enacted'?'law':'pending';if(F.mode!==m){F.mode=m;if(F.status&&((m==='law')!==(F.status==='law')))F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));const panel=(t==='enacted'||t==='dead')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'){const m=t==='enacted'?'law':t==='dead'?'dead':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
 
 // ---------- filters ----------
 const F={mode:'pending',q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
@@ -297,11 +300,11 @@ function initFilters(){
   $('#morebar').addEventListener('click',e=>{const bt=e.target.closest('[data-more]');if(!bt)return;const before=Math.min(shown,LAST.length);shown=bt.dataset.more==='all'?LAST.length:shown+(+bt.dataset.more);page=2;render(before);});
 }
 function syncInputs(){$('#q').value=F.q;['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).value=F[k]);$$('#topics .chip').forEach(c=>c.setAttribute('aria-pressed',F.topics.has(c.dataset.t)));}
-function writeHash(){const p=new URLSearchParams();if(F.mode==='law')p.set('view','law');['q','level','chamber','sector','group','pos','status'].forEach(k=>F[k]&&p.set(k,F[k]));if(F.sort!=='recent')p.set('sort',F.sort);if(F.topics.size)p.set('topics',[...F.topics].join(','));const h=p.toString();history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}
-function readHash(){if(!location.hash||location.hash.startsWith('#bill='))return;const p=new URLSearchParams(location.hash.slice(1));if(p.get('view')==='law'){F.mode='law';setTimeout(()=>tab('enacted'),0);}['q','level','chamber','sector','group','pos','status','sort'].forEach(k=>{if(p.get(k))F[k]=p.get(k);});(p.get('topics')||'').split(',').filter(Boolean).forEach(t=>F.topics.add(t));syncInputs();}
+function writeHash(){const p=new URLSearchParams();if(F.mode!=='pending')p.set('view',F.mode);['q','level','chamber','sector','group','pos','status'].forEach(k=>F[k]&&p.set(k,F[k]));if(F.sort!=='recent')p.set('sort',F.sort);if(F.topics.size)p.set('topics',[...F.topics].join(','));const h=p.toString();history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}
+function readHash(){if(!location.hash||location.hash.startsWith('#bill='))return;const p=new URLSearchParams(location.hash.slice(1));if(p.get('view')==='law'){F.mode='law';setTimeout(()=>tab('enacted'),0);}if(p.get('view')==='dead'){F.mode='dead';setTimeout(()=>tab('dead'),0);}['q','level','chamber','sector','group','pos','status','sort'].forEach(k=>{if(p.get(k))F[k]=p.get(k);});(p.get('topics')||'').split(',').filter(Boolean).forEach(t=>F.topics.add(t));syncInputs();}
 
 function matches(b){
-  if(F.mode==='law'?b.status!=='law':b.status==='law')return false;
+  if(F.mode==='law'?b.status!=='law':F.mode==='dead'?b.status!=='dead':(b.status==='law'||b.status==='dead'))return false;
   if(F.level&&b.level!==F.level)return false;
   if(F.chamber&&b.chamber!==F.chamber)return false;
   if(F.sector&&!(b.sectors||[]).includes(F.sector))return false;
@@ -327,7 +330,7 @@ const FIRST=5;let page=1,shown=FIRST,LAST=[];const openSet=new Set();
 function render(append){
   if(!append&&page===1)shown=FIRST;
   const list=BILLS.filter(matches).sort(sorter);LAST=list;
-  $('#count').textContent=F.mode==='law'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that became law, newest first`:`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in progress, most recently updated first`;
+  $('#count').textContent=F.mode==='dead'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that did not pass (archive)`:F.mode==='law'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that became law, newest first`:`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in progress, most recently updated first`;
   const from=append?append:0;
   const slice=list.slice(from,shown);
   const html=slice.map(card).join('')||(from?'':'<div class="empty">No bills match these filters.</div>');
@@ -364,7 +367,7 @@ function steps(b){
   let nowSet=false;
   const li=items.map(([t,d],i)=>{let c=d?'done':'';if(i===4&&st==='vetoed')c='bad';if(!d&&!nowSet&&c!=='bad'&&!['dead'].includes(st)){c='now';nowSet=true;}
     return `<li class="${c}"><span class="dot">${c==='done'?'✓':c==='bad'?'✕':i+1}</span>${esc(t)}</li>`;}).join('');
-  const dead=st==='dead'?`<li class="bad"><span class="dot">✕</span>Died when the session ended</li>`:'';
+  const dead=st==='dead'?`<li class="bad"><span class="dot">✕</span>Did not pass</li>`:'';
   return `<ol class="steps" aria-label="Progress">${li}${dead}</ol>`;
 }
 function ilgaStatus(b){const m=b.id.match(/^IL-(\d+)-([A-Z]+)(\d+)$/);return m?`https://www.ilga.gov/Legislation/BillStatus?DocNum=${m[3]}&GAID=${+m[1]-86}&DocTypeID=${m[2]}`:b.url;}
@@ -523,9 +526,10 @@ function card(b){
   const st=`<span class="tag st st-${esc(b.status)}">${esc(b.status_label||b.status)}${b.law?' · '+esc(b.law):''}</span>`;
   const intro=b.introduced?`Introduced ${fmtD(b.introduced)}`:'';
   const ift=pos(b,'ift'),aft=pos(b,'aft');
-  return `<article class="card ${b.status==='law'?'law':''}" id="c-${esc(b.id)}">
+  return `<article class="card ${b.status==='law'?'law':b.status==='dead'?'dead':''}" id="c-${esc(b.id)}">
   <div class="top">${lvl}<span>${esc(b.chamber||'')} · ${esc(b.session||'')}</span>${st}${(b.sectors||[]).map(x=>`<span class="tag sec">${esc((META.sector_labels||{})[x]||x)}</span>`).join('')}</div>
   <h3><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.number)}</a> — ${esc(b.title)}</h3>
+  ${b.status==='dead'?`<div class="deadflag"><span class="big">✕</span><span>DID NOT PASS${b.died_reason?' — '+esc(b.died_reason):''}${b.died_date?' · '+fmtD(b.died_date):''}</span></div>`:''}
   ${b.status==='law'?`<div class="lawflag"><span class="big">✓</span><span>SIGNED INTO LAW${b.law?' — '+esc(b.law):''}${b.law_date?' · '+fmtD(b.law_date):''}</span></div>`:''}
   ${b.number==='Discussion draft'?'':steps(b)}
   ${b.summary&&b.summary!==b.title?`<p class="sum">${esc(b.summary)}</p>`:''}
@@ -543,7 +547,7 @@ function card(b){
   </article>`;
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.more'))return;const id=d.dataset.id;if(d.open){openSet.add(id);fillDetail(d,BYID[id]);}else openSet.delete(id);},true);
-function openBill(id){const b=BYID[id];if(!b)return;tab(b.status==='law'?'enacted':'bills');F.mode=b.status==='law'?'law':'pending';F.q=b.number;syncInputs();render();const d=document.querySelector(`details[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'});}}
+function openBill(id){const b=BYID[id];if(!b)return;const m=b.status==='law'?'law':b.status==='dead'?'dead':'pending';tab(m==='law'?'enacted':m==='dead'?'dead':'bills');F.mode=m;F.q=b.number;syncInputs();render();const d=document.querySelector(`details[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'});}}
 
 // ---------- votes (shared with the legislator map) ----------
 let VIDX=null,VEV=null,CIDX=null,CEV=null;

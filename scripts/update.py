@@ -218,7 +218,7 @@ STATUS_RANK = {"introduced": 1, "committee": 2, "passed-one": 3, "passed-both": 
                "to-executive": 5, "vetoed": 5, "law": 6}
 STATUS_LABEL = {"introduced": "Introduced", "committee": "In committee", "passed-one": "Passed one chamber",
                 "passed-both": "Passed both chambers", "to-executive": "Sent to governor/president",
-                "vetoed": "Vetoed", "law": "Became law", "dead": "Died / session ended"}
+                "vetoed": "Vetoed", "law": "Became law", "dead": "Did not pass"}
 
 
 def tally(text):
@@ -1018,6 +1018,32 @@ def save(path, obj, compact=False):
             json.dump(obj, f, ensure_ascii=False, indent=1)
 
 
+def session_end(b):
+    """Date a bill's session ends: Illinois GAs end the second Wednesday of January of the odd year after
+    their second year (104th -> Jan 13, 2027); a Congress ends at noon Jan 3 of the odd year (119th -> 2027)."""
+    m = re.match(r"(IL|US)-(\d+)-", b.get("id", ""))
+    if not m:
+        return ""
+    n = int(m.group(2))
+    if m.group(1) == "US":
+        return f"{2 * n + 1789}-01-03"
+    yr = 2 * n + 1819
+    jan1 = dt.date(yr, 1, 1)
+    first_wed = jan1 + dt.timedelta(days=(2 - jan1.weekday()) % 7)
+    return (first_wed + dt.timedelta(days=7)).isoformat()
+
+
+def session_over(b, il_session, us_info):
+    end = session_end(b)
+    if end and TODAY >= end:
+        return True
+    if b.get("level") == "IL" and il_session and b.get("session") and b["session"] != il_session:
+        return True
+    if b.get("level") == "US" and us_info and b.get("session") and not b["session"].startswith(str(us_info[0])):
+        return True
+    return False
+
+
 def apply_curated(bill, cur, live=False):
     """Curated fields win for positions/summary/topics; live API data wins for status."""
     for k in ("ift", "aft", "note", "featured"):
@@ -1108,12 +1134,11 @@ def main():
         if mm and not b.get("url") and mm.group(2) in CG_TYPE_PATH:
             b["url"] = f"https://www.congress.gov/bill/{mm.group(1)}th-congress/{CG_TYPE_PATH[mm.group(2)]}/{mm.group(3)}"
         b["has_detail"] = os.path.exists(os.path.join(DETAIL, f"{b['id']}.json"))
-        # Bills from a finished session that never became law are dead.
-        if b.get("level") == "IL" and il_session and b.get("session") and b["session"] != il_session \
-                and b.get("status") not in ("law", "vetoed"):
-            b["status"], b["status_label"] = "dead", STATUS_LABEL["dead"]
-        if b.get("level") == "US" and us_info and b.get("session") and not b["session"].startswith(str(us_info[0])) \
-                and b.get("status") != "law":
+        # Bills whose session has ended without becoming law did not pass (archived).
+        if b.get("status") != "law" and session_over(b, il_session, us_info):
+            if b.get("status") != "dead":
+                b["died_reason"] = "Vetoed and not overridden" if b.get("status") == "vetoed" else "Session ended before it became law"
+                b["died_date"] = session_end(b) or TODAY
             b["status"], b["status_label"] = "dead", STATUS_LABEL["dead"]
         b["level"] = b.get("level") or ("IL" if b["id"].startswith("IL") else "US")
 
