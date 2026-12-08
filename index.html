@@ -512,10 +512,10 @@ function govHelp(b){
   const id='gm-'+b.id;
   return `<div class="govbox"><h4>🏛️ ${b.status==='to-executive'?'On the governor\'s desk':'Passed both chambers'} — ${c==='S'?'IFT supports this bill: ask the governor to sign':'IFT opposes this bill: ask the governor to veto'} ${esc(b.number)}</h4>
   <p class="rmeta" style="margin:0 0 8px">${b.status==='to-executive'?'The governor has 60 calendar days after receiving a bill to sign it, veto it, or let it become law without a signature.':'The legislature has 30 days to send a passed bill to the governor, who then has 60 days to act on it.'}</p>
-  <div class="cbtns"><a href="https://gov.illinois.gov/contact-us/voice-an-opinion.html" target="_blank" rel="noopener">✉️ Email the governor (official form)</a><a href="tel:+12177820244">📞 Call 217-782-0244</a></div>
-  <p class="rmeta" style="margin:6px 0 4px">The governor's office takes email through its official "Voice An Opinion" form, not a public email address. Copy this message, open the form, choose the bill topic, and paste it in:</p>
-  <div class="slipbox" id="${esc(id)}">${esc(msg)}</div>
-  <button type="button" class="btn sec" data-copy="${esc(id)}">Copy this message</button>
+  <p class="rmeta" style="margin:0 0 6px">The governor's office takes email through its official "Voice An Opinion" form, not a public email address. Copy the message, open the form, and paste it in.</p>
+  <div class="legrow"><b>Office of the Governor</b> <span class="rmeta">State of Illinois</span>
+  <div class="cbtns"><a href="https://gov.illinois.gov/contact-us/voice-an-opinion.html" target="_blank" rel="noopener">✉️ Email the governor (official form)</a><a href="tel:+12177820244">📞 Call 217-782-0244</a><button type="button" class="btn sec copybtn" data-copy="${esc(id)}">📋 Copy message to the governor</button></div>
+  <details class="msgprev"><summary>See the message to the governor</summary><div class="slipbox" id="${esc(id)}">${esc(msg)}</div></details></div>
   <p class="rmeta" style="margin-top:6px">Mail: Office of the Governor, 207 State House, Springfield, IL 62706.</p></div>`;
 }
 function card(b){
