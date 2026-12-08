@@ -116,6 +116,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .legrow .cbtns{margin-top:4px}
 .copybtn{min-height:40px;padding:6px 12px;font-size:14px}
 .msgprev{margin-top:4px;font-size:13px}.msgprev summary{cursor:pointer;color:var(--blue)}
+.impact{margin:4px 0 8px;padding:6px 10px;background:#f4f8f1;border-left:4px solid var(--green);border-radius:4px;font-size:14px;color:var(--ink2)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .lookup .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -393,6 +394,45 @@ function textHTML(b){
   const latest=t[t.length-1],older=t.slice(0,-1);
   return `<div class="textbtns"><a class="main" href="${esc(latest.url)}" target="_blank" rel="noopener">📄 Read the bill text</a><span class="vers">${esc(latest.label)}${older.length?' · Other versions: '+older.map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.label)}</a>`).join(' · '):''}${b.level==='IL'?` · <a href="${esc(ilgaStatus(b))}" target="_blank" rel="noopener">amendments on ilga.gov</a>`:''}</span></div>`;
 }
+// ---------- synopsis & impact ----------
+const IMPACT={
+  'pensions':'changes retirement benefits that educators, PSRPs and retirees count on',
+  'health-insurance':'affects health coverage and out-of-pocket costs for educators, school staff and retirees',
+  'pay':'affects pay for educators and school staff',
+  'support-staff':'directly affects paraprofessionals, custodians, bus drivers, food service workers and other school support staff',
+  'labor':"affects educators' union rights and our ability to bargain contracts",
+  'workforce':'affects how teachers and other educators are licensed, hired, evaluated or kept in the classroom',
+  'funding':'affects the money our schools have for staff, classes and student services',
+  'nutrition':"affects students' and families' access to food, including free school meals",
+  'medicaid':'affects health care for students and their families, and the school services Medicaid helps pay for',
+  'students':"affects students' safety, wellbeing or learning",
+  'special-ed':'affects services and supports for students with disabilities',
+  'higher-ed':'affects college students, faculty and staff',
+  'privatization':'affects how public money flows to private school options instead of public schools',
+  'early-childhood':'affects early childhood educators and our youngest learners',
+  'federal-ed-dept':'affects federal programs, like Title I and special education, that our schools and students rely on',
+  'ai-tech':"affects technology and AI in classrooms and the privacy of students' data",
+  'curriculum':'affects what and how students are taught and tested'};
+const TOPIC_ORDER=['labor','pensions','health-insurance','pay','support-staff','funding','privatization','special-ed','nutrition','medicaid','federal-ed-dept','workforce','early-childhood','higher-ed','ai-tech','curriculum','students'];
+function synopsis(b){
+  let t=(b.summary||'').replace(/\s*IFT filed slips[^.]*\.?/i,'').trim();
+  if(!t||t===b.title)return '';
+  const first=t.split(/(?<=[.;])\s+(?=[A-Z(])/)[0].replace(/[.;]$/,'');
+  return first.length>260?first.slice(0,257).replace(/\s+\S*$/,'')+'…':first;
+}
+function impact(b){
+  const ts=TOPIC_ORDER.filter(t=>(b.topics||[]).includes(t)).slice(0,2);
+  if(ts.length){const parts=ts.map(t=>IMPACT[t]);return 'It '+(parts.length===2?parts[0]+', and '+parts[1].replace(/^affects /,'also affects ').replace(/^directly affects /,'also directly affects ').replace(/^changes /,'also changes '):parts[0]);}
+  const p=[pos(b,'ift'),pos(b,'aft')].find(x=>x&&x.why&&x.basis!=='aligned'&&!/not published|filed in support|filed a witness/i.test(x.why));
+  return p?p.why.replace(/^IFT (initiative)[:.]?\s*/i,'').replace(/\.$/,''):'';
+}
+function impactLine(b){const i=impact(b);if(!i)return '';return `<p class="impact"><b>What it means for members &amp; students:</b> ${esc(i.charAt(0).toUpperCase()+i.slice(1))}.</p>`;}
+function msgSynopsis(b){
+  const s=synopsis(b),i=impact(b);
+  const a=s?`In short: ${s}.`:'';
+  const c=i?`Why it matters to educators, school staff and students: ${/^It /.test(i)?'it'+i.slice(2):i}.`:'';
+  return [a,c].filter(Boolean).join(' ');
+}
 function plainWhat(b){
   // ILGA catalog titles like "Educ-Qlfd Community Foundation" are abbreviations, so describe the bill instead
   const abbrev=b.short_title||/^[A-Z][a-z]{1,5}( [A-Z][a-z]{0,4})?-|\b(Sch|Cd|Educ|Qlfd|Pen|Empl|Tech)\b/.test(b.title||'');
@@ -437,7 +477,7 @@ function legHelp(b){
   if(!who.length)return '';
   const what=b.level==='IL'?plainWhat(b):`, ${b.title}`;
   const title=w=>w.t==='Rep.'?'Representative':'Senator';
-  const msgFor=w=>`Dear ${title(w)} ${lastName(w.name)},\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and your constituent in [your city]. I urge you to ${verb} ${b.number}${what}${c==='S'?' and to vote YES':' and to vote NO'} when it comes before you.${why?`\n\n${why}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
+  const msgFor=w=>`Dear ${title(w)} ${lastName(w.name)},\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and your constituent in [your city]. I urge you to ${verb} ${b.number}${what}${c==='S'?' and to vote YES':' and to vote NO'} when it comes before you.${msgSynopsis(b)?`\n\n${msgSynopsis(b)}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
   const subj=`Please ${verb} ${b.number}`;
   const id='lm-'+b.id;
   const rows=who.map((w,i)=>{const mid=`lm-${b.id}-${i}`;const mail=w.em&&w.em.length?`<a href="mailto:${esc(w.em[0])}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msgFor(w))}">✉️ Email ${esc(w.t)} ${esc(lastName(w.name))}</a>`:w.form?`<a href="${esc(w.form)}" target="_blank" rel="noopener">✉️ Email ${esc(w.t)} ${esc(lastName(w.name))} (contact form)</a>`:w.web?`<a href="${esc(w.web)}" target="_blank" rel="noopener">✉️ Contact form / website</a>`:'';
@@ -454,7 +494,7 @@ function govHelp(b){
   if((c!=='S'&&c!=='O')||p.basis==='aligned')return '';
   const ask=c==='S'?'sign':'veto';
   const why=p&&p.why?` ${p.why.replace(/^IFT (initiative|filed[^:.]*)[:.]?\s*/i,'')}`:'';
-  const msg=`Dear Governor,\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and a constituent in [your city]. I urge you to ${c==='S'?'support and sign':'veto'} ${b.number}${plainWhat(b)}.${why?`\n\n${why.trim()}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
+  const msg=`Dear Governor,\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and a constituent in [your city]. I urge you to ${c==='S'?'support and sign':'veto'} ${b.number}${plainWhat(b)}.${msgSynopsis(b)?`\n\n${msgSynopsis(b)}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
   const id='gm-'+b.id;
   return `<div class="govbox"><h4>🏛️ ${b.status==='to-executive'?'On the governor\'s desk':'Passed both chambers'} — ${c==='S'?'IFT supports this bill: ask the governor to sign':'IFT opposes this bill: ask the governor to veto'} ${esc(b.number)}</h4>
   <p class="rmeta" style="margin:0 0 8px">${b.status==='to-executive'?'The governor has 60 calendar days after receiving a bill to sign it, veto it, or let it become law without a signature.':'The legislature has 30 days to send a passed bill to the governor, who then has 60 days to act on it.'}</p>
@@ -475,6 +515,7 @@ function card(b){
   ${b.status==='law'?`<div class="lawflag"><span class="big">✓</span><span>SIGNED INTO LAW${b.law?' — '+esc(b.law):''}${b.law_date?' · '+fmtD(b.law_date):''}</span></div>`:''}
   ${b.number==='Discussion draft'?'':steps(b)}
   ${b.summary&&b.summary!==b.title?`<p class="sum">${esc(b.summary)}</p>`:''}
+  ${impactLine(b)}
   ${b.sponsor?`<p class="meta">Sponsor: ${esc(b.sponsor)}${b.sponsor_count>1?` + ${b.sponsor_count-1} more`:''}</p>`:''}
   <p class="meta">${[intro,b.last_action?`Latest: ${esc(b.last_action)}${b.last_action_date?' ('+fmtD(b.last_action_date)+')':''}`:'',b.law_date?`Law since ${fmtD(b.law_date)}`:''].filter(Boolean).join(' · ')}</p>
   ${(b.topics||[]).length?`<div class="topics">${b.topics.map(t=>`<span>${esc(TL[t]||t)}</span>`).join('')}</div>`:''}
