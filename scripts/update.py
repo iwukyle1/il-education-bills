@@ -912,6 +912,93 @@ def fetch_rules(prev):
 
 
 # --------------------------------------------------------------------------
+# JCAR membership (data/jcar.json), refreshed from JCAR's official member list PDF
+# --------------------------------------------------------------------------
+JCAR_PDF = "https://ilga.gov/documents/commission/jcar/Member.pdf"
+
+
+def pdf_to_text(data):
+    """Text of a PDF using pdftotext (poppler) if installed, else pypdf if installed."""
+    import subprocess, tempfile
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
+        f.write(data)
+        path = f.name
+    try:
+        return subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        try:
+            import pypdf
+            return "\n".join(pg.extract_text() or "" for pg in pypdf.PdfReader(path).pages)
+        except Exception as e:
+            log(f"  could not read PDF: {e}")
+            return ""
+
+
+def parse_jcar(text, rosters=None):
+    """[[chamber, district, name, party, role, springfield_phone], ...]"""
+    rosters = rosters or {}
+    out, cur = [], None
+    for line in text.splitlines():
+        m = re.match(r"\s*(SENATOR|REPRESENTATIVE)\s+(.+?)(?:,\s*((?:CO-)?CHAIR(?:PERSON)?))?\s*$", line)
+        if m:
+            cur = {"ch": "Senate" if m.group(1) == "SENATOR" else "House", "name": m.group(2).strip(),
+                   "role": (m.group(3) or "").title().replace("Co-Chair", "Co-Chair"), "phones": []}
+            continue
+        if cur is None:
+            continue
+        cur["phones"] += re.findall(r"\(\d{3}\)\s*\d{3}-\d{4}", line)
+        m = re.match(r"\s*([DRI])\s*-\s*(\d{1,3})\s*$", line)
+        if m:
+            d = int(m.group(2))
+            raw = cur["name"]
+            # proper capitalization: take the roster's spelling when the last names match
+            ros = rosters.get((cur["ch"], d))
+            if ros and ros.split()[-1].strip(",").lower().replace(",", "") in raw.lower():
+                name = ros if raw.replace(",", "").split()[-1].lower() in ros.lower() else raw.title()
+            else:
+                name = " ".join(w if re.fullmatch(r"[IVX]+", w) else
+                                re.sub(r"^(Mc|Mac|De|O')([a-z])", lambda x: x.group(1) + x.group(2).upper(), w.capitalize())
+                                for w in raw.split())
+            springfield = next((p for p in cur["phones"] if p.startswith("(217)")), cur["phones"][-1] if cur["phones"] else "")
+            out.append([cur["ch"], d, name, m.group(1), cur["role"], springfield])
+            cur = None
+    return out
+
+
+def refresh_jcar():
+    path = os.path.join(DATA, "jcar.json")
+    old = load(path, {})
+    try:
+        req = urllib.request.Request(JCAR_PDF, headers={"User-Agent": BROWSER_UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data, modified = r.read(), r.headers.get("Last-Modified", "")
+    except Exception as e:
+        log(f"JCAR member list not available: {e}")
+        return
+    rosters = {}
+    for fname, ch in (("house_reps.json", "House"), ("senate_reps.json", "Senate")):
+        for row in leg_load(fname) or []:
+            rosters[(ch, row[0])] = row[1]
+    members = parse_jcar(pdf_to_text(data), rosters)
+    if len(members) < 10:
+        log(f"JCAR member list: only {len(members)} members parsed; keeping the saved list")
+        return
+    as_of = old.get("as_of", TODAY)
+    if [m[:3] for m in members] != [m[:3] for m in old.get("members", [])]:
+        as_of = TODAY
+        log(f"JCAR membership changed: {[m[2] for m in members]}")
+    try:
+        as_of = dt.datetime.strptime(modified, "%a, %d %b %Y %H:%M:%S %Z").date().isoformat() if modified else as_of
+    except ValueError:
+        pass
+    old.update({"members": members, "as_of": as_of, "source": JCAR_PDF, "checked": TODAY})
+    old.setdefault("staff", {"email": "jcar@ilga.gov", "phone": "(217) 785-2254", "address": "700 Stratton Building, Springfield IL 62706"})
+    old["note"] = ("Members of the Joint Committee on Administrative Rules (JCAR), refreshed nightly from JCAR's official list "
+                   "(" + JCAR_PDF + "). Each entry: [chamber, district, name, party, role, Springfield office phone].")
+    save(path, old)
+
+
+# --------------------------------------------------------------------------
 # merge, change log, feed
 # --------------------------------------------------------------------------
 def load(path, default):
@@ -1050,6 +1137,12 @@ def main():
         for bid in r["bills"]:
             bills[bid].setdefault("rules", []).append(r["id"])
     save(os.path.join(DATA, "rules.json"), rules)
+
+    if os.environ.get("SKIP_JCAR") != "1":
+        try:
+            refresh_jcar()
+        except Exception as e:
+            log(f"JCAR member refresh failed: {e}")
 
     if os.environ.get("SKIP_SLIPS") != "1":
         try:

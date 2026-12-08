@@ -24,6 +24,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install PDF reader (for the JCAR member list)
+        run: sudo apt-get install -y -q poppler-utils || pip install pypdf
+
       - name: Pull bills, votes and statuses
         env:
           OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
