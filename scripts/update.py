@@ -370,6 +370,7 @@ def il_normalize(b, session):
         "id": bid, "level": "IL", "chamber": chamber, "session": session, "number": b["identifier"],
         "title": title.title() if title.isupper() else title,
         "summary": short_summary(abstracts) or title,
+        "short_title": title.isupper(),
         "url": il_bill_url(session_num, b["identifier"]),
         "introduced": (b.get("first_action_date") or (actions[0]["date"] if actions else ""))[:10],
         "last_action": (b.get("latest_action_description") or ""), "last_action_date": (b.get("latest_action_date") or "")[:10],
@@ -684,7 +685,8 @@ def legmap_bills(current_ga):
             "id": bid, "level": "IL", "chamber": "IL Senate" if typ == "SB" else "IL House",
             "session": f"{current_ga}th", "number": f"{typ} {n}",
             "title": title.title() if title.isupper() else title,
-            "summary": (w or {}).get("note") or "", "url": il_bill_url(str(current_ga), f"{typ}{n}"),
+            "summary": (w or {}).get("note") or "",
+            "short_title": title.isupper(), "url": il_bill_url(str(current_ga), f"{typ}{n}"),
             "status": status, "law": law, "last_action": last, "last_action_date": lastd,
             "passed": sorted({"S": "Senate", "H": "House"}[c] for c in passed),
             "sponsor": (w or {}).get("house") or (w or {}).get("senate") or "",
@@ -932,6 +934,7 @@ def apply_curated(bill, cur, live=False):
         bill["summary"] = cur["summary"]
     if cur.get("title"):
         bill["title"] = cur["title"]
+        bill["short_title"] = False
     if cur.get("topics"):
         bill["topics"] = sorted(set(bill.get("topics", [])) | set(cur["topics"]))
     for k in ("chamber", "level", "session", "number", "url", "introduced", "sponsor", "status",
