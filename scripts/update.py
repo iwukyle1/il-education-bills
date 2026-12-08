@@ -50,7 +50,7 @@ TODAY = NOW.date().isoformat()
 # Relevance + topic tagging
 # --------------------------------------------------------------------------
 TOPICS = {
-    "pensions": r"pension|retirement|annuit|tier 2|tier ii|teachers'? retirement|\bTRS\b|\bSURS\b|\bIMRF\b|\bCTPF\b|municipal retirement|state universities retirement|social security|windfall elimination|government pension offset",
+    "pensions": r"\bpensions?\b|retirement|annuit|tier 2|tier ii|teachers'? retirement|\bTRS\b|\bSURS\b|\bIMRF\b|\bCTPF\b|municipal retirement|state universities retirement|social security|windfall elimination|government pension offset",
     "labor": r"collective bargaining|labor relations|\bunion|right to organize|freedom to negotiate|\bstrike|dues|bargain|prevailing wage|unemployment insurance|workers'? compensation",
     "pay": r"minimum (salary|wage|hourly)|salary|compensation|\bwages?\b|pay paraprofessional|teacher pay|living wage",
     "funding": r"evidence-based funding|school funding|school finance|\btitle i\b|appropriat|state board of education|property tax|school district.*(levy|tax|bond)|\bEBF\b|education funding|labor, health and human services, and education",
