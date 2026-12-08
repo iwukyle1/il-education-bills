@@ -91,6 +91,10 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .slipbox{background:#fff;border:1px dashed #9fb3cc;border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0;white-space:pre-line}
 .homebtn{position:fixed;right:18px;bottom:18px;z-index:50;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:700 15px/1 inherit;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
 .homebtn:hover,.homebtn:focus-visible{background:#14263f;outline:none}
+.textbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}
+.textbtns a.main{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--navy);border-radius:8px;text-decoration:none;color:var(--navy);font-weight:700;font-size:14px;background:#fff}
+.textbtns a.main:hover{background:#eef3fa}
+.textbtns .vers{font-size:13px;color:var(--mute)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .lookup .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -333,6 +337,23 @@ function slipHelp(b){
   </details>`;
 }
 document.addEventListener('click',e=>{const bt=e.target.closest('[data-copy]');if(!bt)return;const t=document.getElementById(bt.dataset.copy).innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{bt.textContent='Copied ✓';setTimeout(()=>bt.textContent='Copy these answers',2000);}).catch(()=>{});});
+function textLinks(b){
+  if(b.text&&b.text.length)return b.text;
+  const m=b.id.match(/^IL-(\d+)-(HB|SB)(\d+)$/);
+  if(m){const base=`https://ilga.gov/ftp/legislation/${m[1]}/${m[2]}/${m[1]}00${m[2]}${String(m[3]).padStart(4,'0')}`;
+    const p=new Set(b.passed||[]),out=[{label:'As introduced',url:base+'.htm'}];
+    if(p.size||['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))out.push({label:'As passed by the first chamber (engrossed)',url:base+'eng.htm'});
+    if(['passed-both','to-executive','law','vetoed'].includes(b.status))out.push({label:'Final version passed by both chambers (enrolled)',url:base+'enr.htm'});
+    return out;}
+  const u=b.id.match(/^US-(\d+)-([A-Z]+)(\d+)$/);
+  if(u){const path={HR:'house-bill',S:'senate-bill',HRES:'house-resolution',SRES:'senate-resolution',HJRES:'house-joint-resolution',SJRES:'senate-joint-resolution',HCONRES:'house-concurrent-resolution',SCONRES:'senate-concurrent-resolution'}[u[2]];if(path)return [{label:'Bill text (all versions)',url:`https://www.congress.gov/bill/${u[1]}th-congress/${path}/${u[3]}/text`}];}
+  return b.url?[{label:'Read the draft',url:b.url}]:[];
+}
+function textHTML(b){
+  const t=textLinks(b);if(!t.length)return '';
+  const latest=t[t.length-1],older=t.slice(0,-1);
+  return `<div class="textbtns"><a class="main" href="${esc(latest.url)}" target="_blank" rel="noopener">📄 Read the bill text</a><span class="vers">${esc(latest.label)}${older.length?' · Other versions: '+older.map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.label)}</a>`).join(' · '):''}${b.level==='IL'?` · <a href="${esc(ilgaStatus(b))}" target="_blank" rel="noopener">amendments on ilga.gov</a>`:''}</span></div>`;
+}
 function card(b){
   const lvl=b.level==='IL'?'<span class="tag t-il">ILLINOIS</span>':'<span class="tag t-us">FEDERAL</span>';
   const st=`<span class="tag st st-${esc(b.status)}">${esc(b.status_label||b.status)}${b.law?' · '+esc(b.law):''}</span>`;
@@ -347,6 +368,7 @@ function card(b){
   ${b.sponsor?`<p class="meta">Sponsor: ${esc(b.sponsor)}${b.sponsor_count>1?` + ${b.sponsor_count-1} more`:''}</p>`:''}
   <p class="meta">${[intro,b.last_action?`Latest: ${esc(b.last_action)}${b.last_action_date?' ('+fmtD(b.last_action_date)+')':''}`:'',b.law_date?`Law since ${fmtD(b.law_date)}`:''].filter(Boolean).join(' · ')}</p>
   ${(b.topics||[]).length?`<div class="topics">${b.topics.map(t=>`<span>${esc(TL[t]||t)}</span>`).join('')}</div>`:''}
+  ${textHTML(b)}
   <div class="pos">${b.level==='IL'||ift?pbox('IFT',ift):''}${pbox('AFT',aft)}</div>
   ${slipHelp(b)}
   <details class="more" data-id="${esc(b.id)}" ${openSet.has(b.id)?'open':''}><summary>Votes, sponsors &amp; full history</summary><div class="dbody"><div class="spin">Loading…</div></div></details>

@@ -306,6 +306,17 @@ def il_passed(actions):
     return sorted(out)
 
 
+def il_versions(b):
+    """Official bill text versions (introduced, engrossed, enrolled, amendments) as [{label, url}]."""
+    out = []
+    for v in b.get("versions", []) or []:
+        links = v.get("links") or []
+        link = next((l for l in links if "html" in (l.get("media_type") or "")), None) or (links[0] if links else None)
+        if link and link.get("url"):
+            out.append({"label": v.get("note") or "Bill text", "url": link["url"], "date": (v.get("date") or "")[:10]})
+    return out
+
+
 def il_normalize(b, session):
     ident = b["identifier"].replace(" ", "")
     session_num = re.sub(r"\D", "", session)
@@ -367,6 +378,7 @@ def il_normalize(b, session):
         "sponsor_count": len(sponsors),
         "vote_count": len(votes), "committee_votes": sum(1 for v in votes if v["committee"]),
         "topics": tag_topics(text),
+        "text": il_versions(b),
     }
     detail = {"id": bid, "actions": [{"date": a.get("date", "")[:10], "text": a.get("description", ""),
                                       "chamber": {"upper": "Senate", "lower": "House"}.get((a.get("organization") or {}).get("classification"), "")}
@@ -396,7 +408,7 @@ def fetch_illinois(prev_meta):
         while page <= OS_MAX_PAGES_PER_QUERY:
             params = {"jurisdiction": "il", "session": session, "q": q, "classification": "bill",
                       "page": page, "per_page": 20, "sort": "latest_action_desc",
-                      "include": ["abstracts", "actions", "sponsorships", "votes"]}
+                      "include": ["abstracts", "actions", "sponsorships", "votes", "versions"]}
             if since:
                 params["updated_since"] = since
             d = os_get("/bills", params)
@@ -541,6 +553,7 @@ def fed_detail(congress, typ, num, list_item):
         "number": f"{NUM_PREFIX.get(typ.upper(), typ)} {num}", "title": title,
         "summary": summary or "Congressional Research Service summary not yet available.",
         "url": f"https://www.congress.gov/bill/{congress}th-congress/{CG_TYPE_PATH.get(typ.upper(), 'house-bill')}/{num}",
+        "text": [{"label": "Bill text (all versions)", "url": f"https://www.congress.gov/bill/{congress}th-congress/{CG_TYPE_PATH.get(typ.upper(), 'house-bill')}/{num}/text"}],
         "introduced": d.get("introducedDate", ""), "last_action": la.get("text", ""), "last_action_date": la.get("actionDate", ""),
         "status": status, "law": law, "law_date": law_date, "passed": passed,
         "sponsor": sponsors[0]["name"] if sponsors else "", "sponsor_count": len(sponsors),
@@ -769,6 +782,9 @@ def main():
         elif b.get("status") == "passed-one" and not b.get("passed"):
             b["passed"] = [origin]
         b["origin"] = origin
+        mm = re.match(r"US-(\d+)-([A-Z]+)(\d+)$", b["id"])
+        if mm and not b.get("url") and mm.group(2) in CG_TYPE_PATH:
+            b["url"] = f"https://www.congress.gov/bill/{mm.group(1)}th-congress/{CG_TYPE_PATH[mm.group(2)]}/{mm.group(3)}"
         b["has_detail"] = os.path.exists(os.path.join(DETAIL, f"{b['id']}.json"))
         # Bills from a finished session that never became law are dead.
         if b.get("level") == "IL" and il_session and b.get("session") and b["session"] != il_session \
