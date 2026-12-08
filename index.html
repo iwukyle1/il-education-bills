@@ -148,9 +148,10 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
   <p>State and federal bills that affect Illinois teachers, PSRPs and school support staff, higher-ed faculty and staff, retirees, and the students and families we serve. Each bill has a short summary, where it stands, how legislators voted, and whether the IFT or AFT supports or opposes it.</p>
   <div class="upd" id="upd"></div>
   <nav class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="bills">Bills</button>
+    <button role="tab" aria-selected="true" data-tab="bills">Bills in progress</button>
+    <button role="tab" aria-selected="false" data-tab="enacted">Became law</button>
     <button role="tab" aria-selected="false" data-tab="mine">My legislators</button>
-    <button role="tab" aria-selected="false" data-tab="laws">New laws &amp; updates</button>
+    <button role="tab" aria-selected="false" data-tab="laws">Updates</button>
     <button role="tab" aria-selected="false" data-tab="rules">ISBE rules</button>
   </nav>
 </div></header>
@@ -279,24 +280,25 @@ Promise.all([
 
 // ---------- tabs ----------
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));const panel=t==='enacted'?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'){const m=t==='enacted'?'law':'pending';if(F.mode!==m){F.mode=m;if(F.status&&((m==='law')!==(F.status==='law')))F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
 
 // ---------- filters ----------
-const F={q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
+const F={mode:'pending',q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
 function initFilters(){
   const used=new Set();BILLS.forEach(b=>(b.topics||[]).forEach(t=>used.add(t)));
   $('#topics').innerHTML=Object.keys(TL).filter(t=>used.has(t)).map(t=>`<button type="button" class="chip" data-t="${t}" aria-pressed="false">${esc(TL[t])}</button>`).join('');
   $('#topics').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=c.dataset.t;F.topics.has(t)?F.topics.delete(t):F.topics.add(t);c.setAttribute('aria-pressed',F.topics.has(t));page=1;render();writeHash();});
   ['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).addEventListener('change',e=>{F[k]=e.target.value;page=1;render();writeHash();}));
   let tmo;$('#q').addEventListener('input',e=>{clearTimeout(tmo);tmo=setTimeout(()=>{F.q=e.target.value.trim();page=1;render();writeHash();},150);});
-  $('#reset').addEventListener('click',()=>{$$('.stat').forEach(x=>x.classList.remove('on'));Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();syncInputs();page=1;render();writeHash();});
+  $('#reset').addEventListener('click',()=>{$$('.stat').forEach(x=>x.classList.remove('on'));Object.assign(F,{mode:F.mode,q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();syncInputs();page=1;render();writeHash();});
   $('#morebtn').addEventListener('click',()=>{page++;render(true);});
 }
 function syncInputs(){$('#q').value=F.q;['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).value=F[k]);$$('#topics .chip').forEach(c=>c.setAttribute('aria-pressed',F.topics.has(c.dataset.t)));}
-function writeHash(){const p=new URLSearchParams();['q','level','chamber','sector','group','pos','status'].forEach(k=>F[k]&&p.set(k,F[k]));if(F.sort!=='recent')p.set('sort',F.sort);if(F.topics.size)p.set('topics',[...F.topics].join(','));const h=p.toString();history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}
-function readHash(){if(!location.hash||location.hash.startsWith('#bill='))return;const p=new URLSearchParams(location.hash.slice(1));['q','level','chamber','sector','group','pos','status','sort'].forEach(k=>{if(p.get(k))F[k]=p.get(k);});(p.get('topics')||'').split(',').filter(Boolean).forEach(t=>F.topics.add(t));syncInputs();}
+function writeHash(){const p=new URLSearchParams();if(F.mode==='law')p.set('view','law');['q','level','chamber','sector','group','pos','status'].forEach(k=>F[k]&&p.set(k,F[k]));if(F.sort!=='recent')p.set('sort',F.sort);if(F.topics.size)p.set('topics',[...F.topics].join(','));const h=p.toString();history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}
+function readHash(){if(!location.hash||location.hash.startsWith('#bill='))return;const p=new URLSearchParams(location.hash.slice(1));if(p.get('view')==='law'){F.mode='law';setTimeout(()=>tab('enacted'),0);}['q','level','chamber','sector','group','pos','status','sort'].forEach(k=>{if(p.get(k))F[k]=p.get(k);});(p.get('topics')||'').split(',').filter(Boolean).forEach(t=>F.topics.add(t));syncInputs();}
 
 function matches(b){
+  if(F.mode==='law'?b.status!=='law':b.status==='law')return false;
   if(F.level&&b.level!==F.level)return false;
   if(F.chamber&&b.chamber!==F.chamber)return false;
   if(F.sector&&!(b.sectors||[]).includes(F.sector))return false;
@@ -313,12 +315,14 @@ function sorter(a,b){
   if(F.sort==='number')return a.number.localeCompare(b.number,undefined,{numeric:true});
   if(F.sort==='introduced')return (b.introduced||'').localeCompare(a.introduced||'');
   if(F.sort==='position'){const pa=(pos(a,'ift')?1:0)+(pos(a,'aft')?1:0)+(a.featured?2:0),pb=(pos(b,'ift')?1:0)+(pos(b,'aft')?1:0)+(b.featured?2:0);if(pa!==pb)return pb-pa;}
-  return (b.last_action_date||'').localeCompare(a.last_action_date||'');
+  const d=x=>(x.status==='law'&&x.law_date)||x.last_action_date||x.law_date||x.introduced||'';
+  const da=d(a),db=d(b);if(!da!==!db)return da?-1:1;
+  return db.localeCompare(da)||(b.introduced||'').localeCompare(a.introduced||'');
 }
 let page=1;const PER=30,openSet=new Set();
 function render(append){
   const list=BILLS.filter(matches).sort(sorter);
-  $('#count').textContent=`${list.length.toLocaleString()} bill${list.length===1?'':'s'}`;
+  $('#count').textContent=F.mode==='law'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that became law, newest first`:`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in progress, most recently updated first`;
   const slice=list.slice(append?(page-1)*PER:0,page*PER);
   const html=slice.map(card).join('')||'<div class="empty">No bills match these filters.</div>';
   if(append)$('#list').insertAdjacentHTML('beforeend',html);else $('#list').innerHTML=html;
@@ -326,8 +330,8 @@ function render(append){
 }
 function renderStats(){
   const n=f=>BILLS.filter(f).length;
-  $('#stats').innerHTML=[[n(b=>b.level==='IL'),'Illinois bills',{level:'IL'}],[n(b=>b.level==='US'),'Federal bills',{level:'US'}],[n(b=>pos(b,'ift')||pos(b,'aft')),'with an IFT or AFT position',{pos:'any'}],[n(b=>b.status==='law'),'became law',{status:'law'}]].map(([v,l,f])=>`<button type="button" class="stat" data-f='${JSON.stringify(f)}' aria-label="Show ${v} ${l}"><b>${v.toLocaleString()}</b><span>${l}</span><span class="go">View list →</span></button>`).join('');
-  $('#stats').onclick=e=>{const c=e.target.closest('.stat');if(!c)return;Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'},JSON.parse(c.dataset.f));F.topics.clear();syncInputs();page=1;render();writeHash();$$('.stat').forEach(x=>x.classList.toggle('on',x===c));$('#count').scrollIntoView({behavior:'smooth',block:'start'});};
+  $('#stats').innerHTML=[[n(b=>b.level==='IL'&&b.status!=='law'),'Illinois bills in progress',{level:'IL'}],[n(b=>b.level==='US'&&b.status!=='law'),'Federal bills in progress',{level:'US'}],[n(b=>b.status!=='law'&&(pos(b,'ift')||pos(b,'aft'))),'in progress with an IFT or AFT position',{pos:'any'}],[n(b=>b.status==='law'),'became law',{status:'law'}]].map(([v,l,f])=>`<button type="button" class="stat" data-f='${JSON.stringify(f)}' aria-label="Show ${v} ${l}"><b>${v.toLocaleString()}</b><span>${l}</span><span class="go">View list →</span></button>`).join('');
+  $('#stats').onclick=e=>{const c=e.target.closest('.stat');if(!c)return;Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'},JSON.parse(c.dataset.f));F.topics.clear();const toLaw=F.status==='law';if(toLaw)F.status='';syncInputs();tab(toLaw?'enacted':'bills');F.mode=toLaw?'law':'pending';page=1;render();writeHash();$$('.stat').forEach(x=>x.classList.toggle('on',x===c));$('#count').scrollIntoView({behavior:'smooth',block:'start'});};
 }
 function pbox(org,p){
   if(!p)return `<div class="pbox"><div class="h pn">${org}: no public position found</div></div>`;
@@ -530,7 +534,7 @@ function card(b){
   </article>`;
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.more'))return;const id=d.dataset.id;if(d.open){openSet.add(id);fillDetail(d,BYID[id]);}else openSet.delete(id);},true);
-function openBill(id){const b=BYID[id];if(!b)return;F.q=b.number;syncInputs();render();const d=document.querySelector(`details[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'});}}
+function openBill(id){const b=BYID[id];if(!b)return;tab(b.status==='law'?'enacted':'bills');F.mode=b.status==='law'?'law':'pending';F.q=b.number;syncInputs();render();const d=document.querySelector(`details[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'});}}
 
 // ---------- votes (shared with the legislator map) ----------
 let VIDX=null,VEV=null,CIDX=null,CEV=null;
@@ -603,7 +607,7 @@ function renderLaws(rerender){
   get('data/changes.json',1).then(ch=>{ch=(ch||[]).filter(c=>!lt||(c.level==='RULE'?HEALTH_RE.test(c.title||''):hasTopic(BYID[c.id],lt)));const lawsF=laws.filter(b=>hasTopic(b,lt));
     $('#lawsout').innerHTML=`<div class="lookup"><h2 style="font-size:20px">Get notified</h2><p class="note">Subscribe to the <a href="feed.xml">RSS/Atom feed</a> in any feed reader (Feedly, Inoreader, Outlook) to hear when a tracked bill becomes law, passes a chamber, is vetoed, or gets a new IFT or AFT position. On GitHub, "Watch" this project's repository to get an email each time a tracked bill becomes law.</p></div>
     <div class="row" style="margin:0 0 10px"><label class="f" style="flex:0 1 320px">Topic<select id="ltopic">${topicOptions(lt)}</select></label></div>
-    <h2 style="font-size:22px;margin:6px 0 10px">Bills that became law (${lawsF.length})</h2>${lawsF.map(card).join('')||'<div class="empty">None yet.</div>'}
+    <p class="note">${lawsF.length} tracked bill${lawsF.length===1?' has':'s have'} become law. <a href="#" data-go="enacted">See them on the Became law tab</a>.</p>
     <h2 style="font-size:22px;margin:20px 0 10px">Recent status changes${lt?' — '+esc(TL[lt]||lt):''}</h2>${ch.length?`<div class="tbl card"><table><thead><tr><th>Date</th><th>Bill</th><th>Change</th></tr></thead><tbody>${ch.slice(0,100).map(c=>`<tr><td>${fmtD(c.date)}</td><td><a href="#bill=${esc(c.id)}" data-bill="${esc(c.id)}">${esc(c.number)}</a> ${esc(c.title||'')}</td><td>${esc(c.status_label)}${c.law?' ('+esc(c.law)+')':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Changes appear here after the nightly updates start.</p>'}`;
   });
 }
@@ -750,8 +754,8 @@ function hasTopic(b,t){return !t||(b&&(b.topics||[]).includes(t))||(t==='health-
 document.addEventListener('change',e=>{if(e.target.id==='ltopic'){window._lt=e.target.value;renderLaws(true);}if(e.target.id==='mtopic'&&MY){showMine(MY);}});
 
 // ---------- back to main page ----------
-function goHome(){Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();openSet.clear();syncInputs();$$('.stat').forEach(x=>x.classList.remove('on'));page=1;render();history.replaceState(null,'',location.pathname+location.search);tab('bills');window.scrollTo({top:0,behavior:'smooth'});updHome();}
-function atHome(){const onBills=!$('#p-bills').hidden;const filtered=F.q||F.level||F.chamber||F.sector||F.group||F.pos||F.status||F.sort!=='recent'||F.topics.size;return onBills&&!filtered&&window.scrollY<500;}
+function goHome(){Object.assign(F,{mode:'pending',q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();openSet.clear();syncInputs();$$('.stat').forEach(x=>x.classList.remove('on'));page=1;render();history.replaceState(null,'',location.pathname+location.search);tab('bills');window.scrollTo({top:0,behavior:'smooth'});updHome();}
+function atHome(){const onBills=!$('#p-bills').hidden&&F.mode==='pending';const filtered=F.q||F.level||F.chamber||F.sector||F.group||F.pos||F.status||F.sort!=='recent'||F.topics.size;return onBills&&!filtered&&window.scrollY<500;}
 function updHome(){$('#homebtn').hidden=atHome();}
 $('#homebtn').addEventListener('click',goHome);
 $('#homelink').addEventListener('click',e=>{e.preventDefault();goHome();});
