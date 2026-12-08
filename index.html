@@ -108,6 +108,8 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .rulebox ul{margin:0;padding-left:18px}
 .govbox{margin-top:10px;border:1px solid #f0d9a8;background:#fffaf0;border-radius:8px;padding:10px 12px;font-size:14px}
 .govbox h4{margin:0 0 6px;font:700 15px Georgia,serif;color:var(--ink)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px}
+.chip.hi{border-color:#1e6b3a;color:#1e6b3a;font-weight:700}.chip.hi[aria-pressed=true]{background:#1e6b3a;color:#fff}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .lookup .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -161,6 +163,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <label class="f">Sort<select id="sort"><option value="recent">Latest action first</option><option value="position">Union position first</option><option value="introduced">Newest introduced</option><option value="number">Bill number</option></select></label>
     <div class="full"><div class="chips" id="topics" aria-label="Topics"></div></div>
   </div>
+  <div class="quick"><span class="note">Quick view:</span> <button type="button" class="chip hi" data-quick="health-insurance" aria-pressed="false">🩺 Health insurance</button> <button type="button" class="chip" data-quick="pensions" aria-pressed="false">Pensions</button> <button type="button" class="chip" data-quick="support-staff" aria-pressed="false">PSRPs</button></div>
   <div class="bar"><span id="count"></span><span><button class="btn sec" id="reset" type="button">Clear filters</button></span></div>
   <div id="list"></div>
   <div style="text-align:center"><button class="btn sec" id="morebtn" type="button" hidden>Show more bills</button></div>
@@ -175,6 +178,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <div class="row"><input type="text" id="sd" list="sdlist" placeholder="School district, e.g. Argo Community High School District 217"><datalist id="sdlist"></datalist><button class="btn" id="sdbtn" type="button">Find by school district</button></div>
     <p class="note" style="margin-top:10px">Your address is sent only to the U.S. Census Bureau's geocoder to find its location. It is never saved or shown on this site. Only your district numbers are remembered, on this device, so bill pages can highlight your legislators. <a href="#" id="forget">Forget my districts</a></p>
   </div>
+  <div class="row" style="margin:0 0 10px;align-items:center;gap:8px"><label class="f" style="flex:0 1 320px">Show votes on<select id="mtopic"></select></label></div>
   <div id="mineout"></div>
 </section>
 
@@ -184,6 +188,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <p class="note">After a bill becomes law, the Illinois State Board of Education (and, for colleges, the Community College Board, Board of Higher Education and ISAC) writes rules that spell out how schools must carry it out. Rules can also change without a new law. Each proposed change has a public comment period, then goes to the legislature's Joint Committee on Administrative Rules (JCAR) for review before it takes effect. Updated nightly from <a href="https://www.isbe.net/Pages/Proposed-Rules-and-Amendments.aspx" target="_blank" rel="noopener">ISBE's Proposed Rules page</a> and <a href="https://ilga.gov/agencies/JCAR/SecondNotice" target="_blank" rel="noopener">JCAR</a>.</p>
     <div class="row" style="margin-top:8px"><label class="f" style="flex:1 1 200px">Stage<select id="rstage"><option value="">All current rule changes</option><option value="comment">Open for public comment</option><option value="review">Comment closed, ISBE finalizing</option><option value="jcar">Under JCAR review</option><option value="done">Finished (adopted or withdrawn)</option></select></label>
     <label class="f" style="flex:1 1 200px">Linked to<select id="rlink"><option value="">Any</option><option value="law">Implements a law in this tracker</option></select></label>
+    <label class="f" style="flex:1 1 200px">Topic<select id="rtopic"><option value="">All topics</option><option value="health">🩺 Health insurance &amp; benefits</option></select></label>
     <label class="f" style="flex:2 1 260px">Search<input type="search" id="rq" placeholder="e.g. evaluation, transportation, Part 226, 104-20"></label></div>
   </div>
   <div id="rulesout"><div class="spin">Loading rules…</div></div>
@@ -261,6 +266,7 @@ Promise.all([
   $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
   initFilters();readHash();render();renderStats();renderLaws();if(MY)renderMyBanner();
   loadRules().then(()=>render());
+  $('#mtopic').innerHTML=topicOptions('');
   if(location.hash.startsWith('#bill='))openBill(decodeURIComponent(location.hash.slice(6)));
 }).catch(e=>{$('#list').innerHTML=`<div class="empty">Could not load the bill list (${esc(e.message)}). If you opened this file directly from your computer, view it on the published GitHub Pages site instead.</div>`;});
 
@@ -495,14 +501,16 @@ function fillDetail(d,b){
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();tab(a.dataset.go);window.scrollTo(0,0);}});
 
 // ---------- new laws & updates ----------
-function renderLaws(){
+function renderLaws(rerender){
   const laws=BILLS.filter(b=>b.status==='law').sort((a,b)=>(b.law_date||b.last_action_date||'').localeCompare(a.law_date||a.last_action_date||''));
   const recent=laws.filter(b=>(b.law_date||b.last_action_date||'')>=new Date(Date.now()-60*864e5).toISOString().slice(0,10));
-  if(recent.length){$('#mybanner').insertAdjacentHTML('beforebegin',`<div class="banner"><h2>Recently became law</h2><ul>${recent.slice(0,5).map(b=>`<li><a href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}">${esc(b.number)}</a> — ${esc(b.title)} (${esc(b.law||'')}${b.law_date?', '+fmtD(b.law_date):''})</li>`).join('')}</ul></div>`);}
-  get('data/changes.json',1).then(ch=>{ch=ch||[];
+  if(recent.length&&!rerender){$('#mybanner').insertAdjacentHTML('beforebegin',`<div class="banner"><h2>Recently became law</h2><ul>${recent.slice(0,5).map(b=>`<li><a href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}">${esc(b.number)}</a> — ${esc(b.title)} (${esc(b.law||'')}${b.law_date?', '+fmtD(b.law_date):''})</li>`).join('')}</ul></div>`);}
+  const lt=window._lt||'';
+  get('data/changes.json',1).then(ch=>{ch=(ch||[]).filter(c=>!lt||(c.level==='RULE'?HEALTH_RE.test(c.title||''):hasTopic(BYID[c.id],lt)));const lawsF=laws.filter(b=>hasTopic(b,lt));
     $('#lawsout').innerHTML=`<div class="lookup"><h2 style="font-size:20px">Get notified</h2><p class="note">Subscribe to the <a href="feed.xml">RSS/Atom feed</a> in any feed reader (Feedly, Inoreader, Outlook) to hear when a tracked bill becomes law, passes a chamber, is vetoed, or gets a new IFT or AFT position. On GitHub, "Watch" this project's repository to get an email each time a tracked bill becomes law.</p></div>
-    <h2 style="font-size:22px;margin:6px 0 10px">Bills that became law (${laws.length})</h2>${laws.map(card).join('')||'<div class="empty">None yet.</div>'}
-    <h2 style="font-size:22px;margin:20px 0 10px">Recent status changes</h2>${ch.length?`<div class="tbl card"><table><thead><tr><th>Date</th><th>Bill</th><th>Change</th></tr></thead><tbody>${ch.slice(0,100).map(c=>`<tr><td>${fmtD(c.date)}</td><td><a href="#bill=${esc(c.id)}" data-bill="${esc(c.id)}">${esc(c.number)}</a> ${esc(c.title||'')}</td><td>${esc(c.status_label)}${c.law?' ('+esc(c.law)+')':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Changes appear here after the nightly updates start.</p>'}`;
+    <div class="row" style="margin:0 0 10px"><label class="f" style="flex:0 1 320px">Topic<select id="ltopic">${topicOptions(lt)}</select></label></div>
+    <h2 style="font-size:22px;margin:6px 0 10px">Bills that became law (${lawsF.length})</h2>${lawsF.map(card).join('')||'<div class="empty">None yet.</div>'}
+    <h2 style="font-size:22px;margin:20px 0 10px">Recent status changes${lt?' — '+esc(TL[lt]||lt):''}</h2>${ch.length?`<div class="tbl card"><table><thead><tr><th>Date</th><th>Bill</th><th>Change</th></tr></thead><tbody>${ch.slice(0,100).map(c=>`<tr><td>${fmtD(c.date)}</td><td><a href="#bill=${esc(c.id)}" data-bill="${esc(c.id)}">${esc(c.number)}</a> ${esc(c.title||'')}</td><td>${esc(c.status_label)}${c.law?' ('+esc(c.law)+')':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Changes appear here after the nightly updates start.</p>'}`;
   });
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-bill]');if(!a)return;e.preventDefault();tab('bills');openBill(a.dataset.bill);});
@@ -568,7 +576,8 @@ function record(kind,key){
   return out.sort((a,b)=>b.E[1].localeCompare(a.E[1]));
 }
 function recordHTML(rec,orgs){
-  if(!rec.length)return `<p class="note">No recorded votes on bills in this tracker yet.</p>`;
+  const mt=($('#mtopic')||{}).value||'';rec=rec.filter(r=>hasTopic(r.b,mt));
+  if(!rec.length)return `<p class="note">No recorded votes on ${($('#mtopic')||{}).value?'these':''} bills in this tracker yet.</p>`;
   let w=0,a=0;
   const rows=rec.map(r=>{const p=orgs.map(o=>[o,pos(r.b,o)]).find(x=>x[1]&&['S','O'].includes(pcode(x[1])));let agree='';
     if(p&&['Y','N'].includes(r.code)&&!/recommit|table|reconsider|adjourn/i.test(r.E[2])){const ok=(pcode(p[1])==='S')===(r.code==='Y');ok?w++:a++;agree=ok?`<span class="vy">✓ with ${p[0].toUpperCase()}</span>`:`<span class="vn">✗ against ${p[0].toUpperCase()}</span>`;}
@@ -625,17 +634,26 @@ function ruleCard(r){
 function renderRules(){
   loadRules().then(R=>{
     const st=$('#rstage').value,lk=$('#rlink').value,q=$('#rq').value.trim().toLowerCase();
-    let list=R.items.filter(r=>(st?r.stage===st:r.stage!=='done')&&(!lk||(r._bills||[]).length)&&(!q||[r.title,r.summary,r.agency,(r.public_acts||[]).join(' '),(r.parts||[]).map(p=>'part '+p.num+' '+p.name).join(' ')].join(' ').toLowerCase().includes(q)));
+    const rt=$('#rtopic').value;let list=R.items.filter(r=>(!rt||HEALTH_RE.test(r.title+' '+r.summary))&&(st?r.stage===st:r.stage!=='done')&&(!lk||(r._bills||[]).length)&&(!q||[r.title,r.summary,r.agency,(r.public_acts||[]).join(' '),(r.parts||[]).map(p=>'part '+p.num+' '+p.name).join(' ')].join(' ').toLowerCase().includes(q)));
     const order={comment:0,review:1,jcar:2,done:3};list.sort((a,b)=>(order[a.stage]-order[b.stage])||((a.comment_deadline||'9')<(b.comment_deadline||'9')?-1:1));
     const open=R.items.filter(r=>r.stage==='comment').length;
     $('#rulesout').innerHTML=`<p class="note">${open?`<b>${open} rule change${open===1?' is':'s are'} open for public comment.</b> `:''}${R.updated?'Checked '+new Date(R.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):''}</p>`+(list.map(ruleCard).join('')||'<div class="empty">No rule changes match.</div>');
   });
 }
-['rstage','rlink'].forEach(id=>$('#'+id).addEventListener('change',renderRules));
+['rstage','rlink','rtopic'].forEach(id=>$('#'+id).addEventListener('change',renderRules));
 $('#rq').addEventListener('input',()=>{clearTimeout(window._rt);window._rt=setTimeout(renderRules,150);});
 function ruleBoxHTML(b){const rs=RULES_BY_BILL[b.id]||[];if(!rs.length)return b.level==='IL'&&b.status==='law'&&RULES?'<div class="rulebox"><h4>ISBE rules for this law</h4><p class="rmeta" style="margin:0">No ISBE rulemaking found for this law yet. Many laws take effect without new rules; this is checked nightly.</p></div>':'';
   return `<div class="rulebox"><h4>ISBE rules for this law</h4><ul>${rs.map(r=>`<li><b>${esc(RSTAGE[r.stage]||r.stage)}</b>${r.stage==='comment'&&r.comment_deadline?` — comments due ${fmtD(r.comment_deadline)}`:''}: ${esc(r.title)} · ${r.text_url?`<a href="${esc(r.text_url)}" target="_blank" rel="noopener">rule text</a> · `:''}<a href="#" data-rule="1">see in ISBE rules tab</a></li>`).join('')}</ul></div>`;}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rule]');if(!a)return;e.preventDefault();tab('rules');});
+
+// quick topic buttons (Bills tab)
+document.addEventListener('click',e=>{const q=e.target.closest('[data-quick]');if(!q)return;const t=q.dataset.quick;const on=F.topics.size===1&&F.topics.has(t);F.topics.clear();if(!on)F.topics.add(t);syncInputs();page=1;render();writeHash();$$('[data-quick]').forEach(x=>x.setAttribute('aria-pressed',F.topics.size===1&&F.topics.has(x.dataset.quick)));});
+
+const HEALTH_RE=/health insurance|health benefit|health plan|health coverage|group insurance|group health|insurance program|\bTRIP\b|\bTHIS\b|\bCIP\b|premium|prescription|pharmac|medicare|medicaid|dental|vision|retiree health|insurance/i;
+function topicOptions(sel){return `<option value="">All topics</option><option value="health-insurance"${sel==='health-insurance'?' selected':''}>🩺 Health insurance</option>`+Object.keys(TL).filter(t=>t!=='health-insurance').map(t=>`<option value="${t}"${sel===t?' selected':''}>${esc(TL[t])}</option>`).join('');}
+function hasTopic(b,t){return !t||(b&&(b.topics||[]).includes(t))||(t==='health-insurance'&&b&&HEALTH_RE.test((b.title||'')+' '+(b.summary||'')));}
+
+document.addEventListener('change',e=>{if(e.target.id==='ltopic'){window._lt=e.target.value;renderLaws(true);}if(e.target.id==='mtopic'&&MY){showMine(MY);}});
 
 // ---------- back to main page ----------
 function goHome(){Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();openSet.clear();syncInputs();$$('.stat').forEach(x=>x.classList.remove('on'));page=1;render();history.replaceState(null,'',location.pathname+location.search);tab('bills');window.scrollTo({top:0,behavior:'smooth'});updHome();}

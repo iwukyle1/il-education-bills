@@ -56,7 +56,7 @@ TOPICS = {
     "funding": r"evidence-based funding|school funding|school finance|\btitle i\b|appropriat|state board of education|property tax|school district.*(levy|tax|bond)|\bEBF\b|education funding|labor, health and human services, and education",
     "workforce": r"teacher|educator|licens|endorsement|evaluation|substitute|tenure|dismissal|reduction in force|principal|faculty|professional development|teacher shortage",
     "support-staff": r"paraprofessional|education support|support staff|\bPSRP|custodi|bus driver|school bus|transportation employee|food service|cafeteria|school nurse|social worker|counselor|psycholog|secretar|classroom assistant",
-    "health-insurance": r"health insurance|health benefit|affordable care act|premium tax credit|\bTRIP\b|\bTHIS fund|retiree health|group health",
+    "health-insurance": r"health insurance|health benefit|health plan|health care coverage|health coverage|accident and health|group health|group insurance|affordable care act|premium tax credit|\bTRIP\b|\bTHIS fund|teachers'? health insurance|teacher health insurance security|retiree health|college insurance program|\bCIP\b|state employees group insurance|prescription drug|pharmacy benefit|\bPBM|insulin|medicare|dental|vision care|mental health parity|cobra|out-of-pocket|deductible|copay|health savings|ins cd|insurance code|\bHMO\b",
     "medicaid": r"medicaid|medical assistance|all kids|children'?s health insurance|\bCHIP\b|family ?care",
     "nutrition": r"supplemental nutrition|\bSNAP\b|school meal|school lunch|school breakfast|child nutrition|free lunch|\bWIC\b|food insecurity|food assistance|hunger",
     "students": r"student|pupil|child(ren)?|youth|minor|school safety|bullying|discipline|mental health|chronic absen|homeless|immigra|english learner|attendance",
@@ -71,7 +71,7 @@ TOPICS = {
 TOPIC_LABELS = {
     "pensions": "Pensions & retirement", "labor": "Union & bargaining rights", "pay": "Pay & wages",
     "funding": "School funding & budget", "workforce": "Educator workforce & licensure",
-    "support-staff": "PSRPs & support staff", "health-insurance": "Health insurance & benefits",
+    "support-staff": "PSRPs & support staff", "health-insurance": "Health insurance",
     "medicaid": "Medicaid & children's health", "nutrition": "SNAP & school meals",
     "students": "Students & school safety", "special-ed": "Special education & disability",
     "higher-ed": "Higher education", "privatization": "Vouchers & privatization",
@@ -98,6 +98,8 @@ IL_QUERIES = [
     "school meal", "All Kids", "child care", "early childhood", "collective bargaining",
     "special education", "school bus", "scholarship tax credit", "artificial intelligence",
     "State Employees Group Insurance", "Teachers' Retirement Insurance",
+    "Teacher Health Insurance Security", "College Insurance Program", "group health insurance",
+    "health insurance", "prescription drug", "pharmacy benefit manager", "retiree health",
 ]
 # Pension bills only count if they touch an education system.
 IL_PENSION_ED = re.compile(r"article (7|15|16|17)\b|teachers'? retirement|state universities|municipal retirement|\bIMRF\b|tier 2|all (5|five) state|five state-funded|each retirement system|chicago teachers|\bTRS\b|\bSURS\b|\bCTPF\b", re.I)
@@ -112,7 +114,9 @@ US_TITLE = re.compile(
     r"social security fairness|windfall elimination|government pension offset|public pension|"
     r"\bpell\b|student loan|loan forgiveness|higher education|college|universit|"
     r"individuals with disabilities|\bIDEA\b|voucher|school choice|educational choice|"
-    r"labor, health and human services|department of education|less bureaucracy", re.I)
+    r"labor, health and human services|department of education|less bureaucracy|"
+    r"health insurance|health coverage|health benefits|prescription drug|pharmacy benefit|medicare|"
+    r"employer-sponsored|group health plan|health savings|retiree health|out-of-pocket", re.I)
 US_TYPES = {"HR", "S", "HJRES", "SJRES"}
 
 # --------------------------------------------------------------------------
@@ -389,6 +393,8 @@ def il_normalize(b, session):
 
 
 def il_relevant(text, title):
+    if re.search(r"Insurance Code", text, re.I) and not re.search(r"School Code|Pension Code|Higher Education", text, re.I):
+        return bool(re.search(r"health|accident|group|prescription|pharmac|medical|dental|vision|mental", text, re.I))
     if re.search(r"-TECH$|TECHNICAL", title or "") and not re.search(r"Amendment No|Passed", text):
         return False
     if re.search(r"Pension Code", text, re.I) and not re.search(r"School Code|Higher Education", text, re.I):
