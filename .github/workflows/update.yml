@@ -56,4 +56,6 @@ jobs:
           git add -A data feed.xml
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Nightly bill update $(date -u +%Y-%m-%d)"
+          # pick up any edits made while this run was working (e.g. curated.json)
+          git pull --rebase -X theirs origin main
           git push
