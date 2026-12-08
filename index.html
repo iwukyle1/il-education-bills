@@ -712,7 +712,8 @@ async function showMine(my){
 // ---------- ISBE / Title 23 rules ----------
 let RULES=null,RULES_BY_BILL={};
 const RSTAGE={comment:'Open for public comment',review:'Comment closed — ISBE finalizing',jcar:'Under JCAR review',done:'Finished (adopted or withdrawn)'};
-function loadRules(){if(RULES)return Promise.resolve(RULES);return get('data/rules.json',1).then(r=>{RULES=r||{items:[]};
+let JCAR=null,RPOS={};
+function loadRules(){if(RULES)return Promise.resolve(RULES);return Promise.all([get('data/rules.json',1),get('data/jcar.json',1),get('data/rule_positions.json',1)]).then(([r,j,rp])=>{JCAR=j;RPOS=(rp&&rp.rules)||{};RULES=r||{items:[]};
   const pa={};BILLS.forEach(b=>{const m=(b.law||'').match(/(\d{2,3})-0*(\d{1,4})/);if(b.level==='IL'&&m)pa[`${+m[1]}-${+m[2]}`]=b.id;});
   RULES_BY_BILL={};RULES.items.forEach(r=>{const ids=new Set([...(r.bills||[]),...(r.public_acts||[]).map(x=>pa[x]).filter(Boolean)]);r._bills=[...ids];ids.forEach(id=>(RULES_BY_BILL[id]=RULES_BY_BILL[id]||[]).push(r));});
   return RULES;});}
@@ -724,6 +725,35 @@ function rsteps(r){
     return `<li class="${c}"><span class="dot">${c==='done'?'✓':k+1}</span>${esc(t)}</li>`;}).join('')}</ol>`;
 }
 function dleft(d){if(!d)return'';const days=Math.ceil((new Date(d+'T23:59:59')-Date.now())/864e5);return days<0?'':days===0?' (today)':` (${days} day${days===1?'':'s'} left)`;}
+function jcarBox(r){
+  if(r.stage!=='jcar'||!JCAR)return '';
+  const rp=(RPOS[r.id]||{}).ift;const rc=rp?pcode(rp):'';
+  const law=(r._bills||[]).map(id=>BYID[id]).find(b=>b&&['S','O'].includes(pcode(pos(b,'ift'))));
+  const lp=law?pos(law,'ift'):null;
+  const parts=(r.parts||[]).map(p=>p.num).join(', ');
+  const cite=`${parts?`23 Ill. Adm. Code ${parts.length>3?'Parts ':'Part '}${parts}`:(r.other_code||'')}${r.jcar&&r.jcar.register?`, second notice ${r.jcar.register}`:''}`;
+  let head,ask;
+  if(rc==='S'||rc==='O'){head=`IFT ${rc==='S'?'supports':'opposes'} this rule change: tell JCAR`;ask=rc==='S'?'I urge JCAR to allow this rule to take effect without objection.':'I urge JCAR to object to this rule and ask the agency to revise it.';}
+  else if(lp){head=`This rule carries out ${law.number}, which IFT ${pcode(lp)==='S'?'supported':'opposed'}: tell JCAR`;ask=`This rule carries out ${law.number}${law.law?` (${law.law})`:''}, which IFT ${pcode(lp)==='S'?'supported':'opposed'}${lp.why&&!/not published|filed in support/i.test(lp.why)?` (${lp.why.replace(/\.$/,'')})`:''}. I urge JCAR to make sure the final rule faithfully carries out the law as the General Assembly passed it.`;}
+  else{head='Tell JCAR what you think of this rule change';ask='[Your position: I support this rule change / I have concerns about this rule change because ...]';}
+  const s=(r.short||'').replace(/\.$/,'');
+  const msgFor=to=>`Dear ${to},\n\nI am ${ROLE_TXT} in [your school district] and live in [your city]. I am writing about the ${r.agency||'ISBE'} rulemaking "${r.title}" (${cite}), now before the Joint Committee on Administrative Rules.\n\n${s?`In short: ${s}.\n\n`:''}${ask}\n\n[One or two sentences on how this rule affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
+  const subj=`Comment on ${r.agency||'ISBE'} rulemaking: ${cite}`;
+  const staffId=`jc-${r.id}-staff`;
+  let rows=`<div class="legrow"><b>JCAR staff</b> <span class="rmeta">receives public comments for the committee</span><div class="cbtns"><a href="mailto:${esc(JCAR.staff.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msgFor('Members of the Joint Committee on Administrative Rules'))}">✉️ Email JCAR (${esc(JCAR.staff.email)})</a><a href="tel:+1${JCAR.staff.phone.replace(/\D/g,'')}">📞 Call ${esc(JCAR.staff.phone)}</a><button type="button" class="btn sec copybtn" data-copy="${esc(staffId)}">📋 Copy message to JCAR</button></div><details class="msgprev"><summary>See the message to JCAR</summary><div class="slipbox" id="${esc(staffId)}">${esc(msgFor('Members of the Joint Committee on Administrative Rules'))}</div></details></div>`;
+  rows+=JCAR.members.map(([ch,d,name,party,role,office],i)=>{
+    // use roster contacts only if the roster still lists this member for the district (seats can change hands)
+    const ros0=(ch==='House'?HR:SR).find(x=>x[0]===d);const ros=ros0&&lastName(ros0[1]).toLowerCase()===lastName(name).toLowerCase()?ros0:null;const ct=ros&&ros[6]||{};
+    const leaving=!ros&&ros0;
+    const t=ch==='House'?'Rep.':'Sen.',T=ch==='House'?'Representative':'Senator',ln=lastName(name);
+    const em=(ct.e||[])[0];const ph=[...(ct.s||[])].find(l=>/^\(?\d{3}\)?[ -.]?\d{3}[-.]\d{4}/.test(l)&&!/fax/i.test(l))||office;
+    const mid=`jc-${r.id}-${i}`;const greet=`${T} ${ln}`;
+    const mail=em?`<a href="mailto:${esc(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msgFor(greet))}">✉️ Email ${t} ${esc(ln)}</a>`:ct.w?`<a href="${esc(ct.w)}" target="_blank" rel="noopener">✉️ Contact form / website</a>`:'';
+    const mine=MY&&((ch==='House'&&(MY.house||[]).includes(d))||(ch==='Senate'&&(MY.senate||[]).includes(d)));
+    return `<div class="legrow${mine?' mine':''}"><b>${t} ${esc(name)}</b>${role?` <span class="rmeta">(${esc(role)})</span>`:''} <span class="party p-${esc(party)}">${esc(pname(party))}</span> <span class="rmeta">${ch} District ${d}${leaving?' · serving until Jan. 13, 2027':''}${mine&&!leaving?' · <b>your legislator</b>':''}</span><div class="cbtns">${mail}${ph?`<a href="tel:+1${ph.replace(/\D/g,'').slice(0,10)}">📞 Call ${esc(ph)}</a>`:''}<button type="button" class="btn sec copybtn" data-copy="${esc(mid)}">📋 Copy message to ${t} ${esc(ln)}</button></div><details class="msgprev"><summary>See the message to ${t} ${esc(ln)}</summary><div class="slipbox" id="${esc(mid)}">${esc(msgFor(greet))}</div></details></div>`;}).join('');
+  return `<div class="legbox"><h4>📣 ${esc(head)}</h4><p class="rmeta" style="margin:0 0 8px">This rule change is at JCAR, the 12-member legislative committee that reviews rules before they take effect. JCAR can object to or block a rule, so comments to the committee staff and its members matter now. ${rp&&rp.source?`IFT position: <a href="${esc(rp.source)}" target="_blank" rel="noopener">${esc(rp.source_label||'source')}</a>. `:''}${lp?`IFT's position on ${esc(law.number)}: <a href="${esc(lp.source||law.url)}" target="_blank" rel="noopener">${esc(lp.source_label||'source')}</a>. `:''}</p>
+  <details><summary><b>Contact JCAR and its 12 members</b></summary>${rows}<p class="rmeta" style="margin-top:6px">JCAR members as of ${fmtD(JCAR.as_of)}. Members are reappointed after each new General Assembly.</p></details></div>`;
+}
 function ruleCard(r){
   const parts=(r.parts||[]).map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener">Part ${esc(p.num)}${p.name?' – '+esc(p.name):''}</a>`).join(' · ');
   const laws=(r._bills||[]).map(id=>{const b=BYID[id];return b?`<a class="rlaw" href="#bill=${esc(id)}" data-bill="${esc(id)}">${esc(b.number)}${b.law?' ('+esc(b.law)+')':''}</a>`:'';}).join('');
@@ -736,7 +766,7 @@ function ruleCard(r){
   <p class="rmeta">${[r.status_text?esc(r.status_text):'',r.jcar&&r.jcar.register?`JCAR second notice (${esc(r.jcar.register)})`:'',r.stage==='done'&&r.finished?`Left the active list ${fmtD(r.finished)}`:'',r.posted?`Posted ${fmtD(r.posted)}`:''].filter(Boolean).join(' · ')}</p>
   <div class="textbtns">${r.text_url?`<a class="main" href="${esc(r.text_url)}" target="_blank" rel="noopener">📄 Read the proposed rule text</a>`:''}${r.jcar&&r.jcar.pdf&&r.jcar.pdf!==r.text_url?`<a class="main" href="${esc(r.jcar.pdf)}" target="_blank" rel="noopener">📄 Version under JCAR review</a>`:''}</div>
   ${parts?`<p class="rmeta">Current rules in effect: ${parts}${r.other_code?' · '+esc(r.other_code):''}</p>`:r.other_code?`<p class="rmeta">Rule: ${esc(r.other_code)}</p>`:''}
-  ${comment}</article>`;
+  ${comment}${jcarBox(r)}</article>`;
 }
 function renderRules(){
   loadRules().then(R=>{

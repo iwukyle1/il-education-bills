@@ -1,0 +1,4 @@
+{
+ "note": "IFT/AFT positions on specific rule changes (ISBE and other Title 23 rulemakings), kept by hand. Key: the rule id shown in data/rules.json (e.g. isbe-186). Value: {\"ift\": {\"position\": \"Supports\" or \"Opposes\", \"why\": \"one-line reason\", \"source\": \"link\", \"source_label\": \"what the link is\"}}.",
+ "rules": {}
+}
