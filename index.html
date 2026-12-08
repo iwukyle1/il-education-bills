@@ -382,14 +382,16 @@ function textHTML(b){
   return `<div class="textbtns"><a class="main" href="${esc(latest.url)}" target="_blank" rel="noopener">📄 Read the bill text</a><span class="vers">${esc(latest.label)}${older.length?' · Other versions: '+older.map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.label)}</a>`).join(' · '):''}${b.level==='IL'?` · <a href="${esc(ilgaStatus(b))}" target="_blank" rel="noopener">amendments on ilga.gov</a>`:''}</span></div>`;
 }
 function govHelp(b){
-  if(b.level!=='IL'||!['passed-both','to-executive'].includes(b.status))return '';
+  // only bills that passed both chambers, are not yet law (or vetoed), and IFT clearly supports or opposes
+  if(b.level!=='IL'||!['passed-both','to-executive'].includes(b.status)||b.law||b.law_date)return '';
   const p=pos(b,'ift'),c=pcode(p);
-  const ask=c==='S'?'sign':c==='O'?'veto':'[sign / veto]';
+  if(c!=='S'&&c!=='O')return '';
+  const ask=c==='S'?'sign':'veto';
   const why=p&&p.why?` ${p.why.replace(/^IFT (initiative|filed[^:.]*)[:.]?\s*/i,'')}`:'';
-  const msg=`Dear Governor,\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and a constituent in [your city]. I urge you to ${ask} ${b.number}, ${b.title}.${why?`\n\n${why.trim()}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
+  const msg=`Dear Governor,\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and a constituent in [your city]. I urge you to ${c==='S'?'support and sign':'veto'} ${b.number}, ${b.title}.${why?`\n\n${why.trim()}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
   const id='gm-'+b.id;
-  return `<div class="govbox"><h4>🏛️ ${b.status==='to-executive'?'On the governor\'s desk':'Passed both chambers'} — tell the governor to ${c==='S'?'sign':c==='O'?'veto':'sign or veto'} ${esc(b.number)}</h4>
-  <p class="rmeta" style="margin:0 0 8px">${b.status==='to-executive'?'The governor has 60 calendar days after receiving a bill to sign it, veto it, or let it become law without a signature.':'The legislature has 30 days to send a passed bill to the governor, who then has 60 days to act on it.'}${p&&c!=='M'?` IFT ${c==='S'?'supports':'opposes'} this bill.`:''}</p>
+  return `<div class="govbox"><h4>🏛️ ${b.status==='to-executive'?'On the governor\'s desk':'Passed both chambers'} — ${c==='S'?'IFT supports this bill: ask the governor to sign':'IFT opposes this bill: ask the governor to veto'} ${esc(b.number)}</h4>
+  <p class="rmeta" style="margin:0 0 8px">${b.status==='to-executive'?'The governor has 60 calendar days after receiving a bill to sign it, veto it, or let it become law without a signature.':'The legislature has 30 days to send a passed bill to the governor, who then has 60 days to act on it.'}</p>
   <div class="cbtns"><a href="https://gov.illinois.gov/contact-us/voice-an-opinion.html" target="_blank" rel="noopener">✉️ Email the governor (official form)</a><a href="tel:+12177820244">📞 Call 217-782-0244</a></div>
   <p class="rmeta" style="margin:6px 0 4px">The governor's office takes email through its official "Voice An Opinion" form, not a public email address. Copy this message, open the form, choose the bill topic, and paste it in:</p>
   <div class="slipbox" id="${esc(id)}">${esc(msg)}</div>

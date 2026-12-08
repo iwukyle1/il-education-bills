@@ -1039,7 +1039,12 @@ def main():
         old = prev_bills.get(bid)
         if old is None:
             continue  # brand-new bills are not "changes" (avoids a flood on first run)
-        if old.get("status") != b.get("status") and b.get("status") in ("law", "vetoed", "passed-one", "passed-both", "to-executive"):
+        recent_cut = (NOW - dt.timedelta(days=14)).date().isoformat()
+        stale_law = b.get("status") in ("law", "vetoed") and (
+            (b.get("law_date") and b["law_date"] < recent_cut) or
+            (not b.get("law_date") and (b.get("last_action_date") or "") and b["last_action_date"] < recent_cut))
+        if old.get("status") != b.get("status") and b.get("status") in ("law", "vetoed", "passed-one", "passed-both", "to-executive") \
+                and not stale_law:
             ch = {"date": TODAY, "id": bid, "number": b.get("number"), "title": b.get("title"),
                   "level": b.get("level"), "status": b["status"], "status_label": b["status_label"],
                   "law": b.get("law"), "url": b.get("url")}
