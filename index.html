@@ -117,6 +117,9 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .copybtn{min-height:40px;padding:6px 12px;font-size:14px}
 .msgprev{margin-top:4px;font-size:13px}.msgprev summary{cursor:pointer;color:var(--blue)}
 .impact{margin:4px 0 8px;padding:6px 10px;background:#f4f8f1;border-left:4px solid var(--green);border-radius:4px;font-size:14px;color:var(--ink2)}
+.morebar[hidden]{display:none}
+.morebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0 18px}
+.morebtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .lookup .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -174,7 +177,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
   <div class="quick"><span class="note">Quick view:</span> <button type="button" class="chip hi" data-quick="health-insurance" aria-pressed="false">🩺 Health insurance</button> <button type="button" class="chip" data-quick="pensions" aria-pressed="false">Pensions</button> <button type="button" class="chip" data-quick="support-staff" aria-pressed="false">PSRPs</button></div>
   <div class="bar"><span id="count"></span><span><button class="btn sec" id="reset" type="button">Clear filters</button></span></div>
   <div id="list"></div>
-  <div style="text-align:center"><button class="btn sec" id="morebtn" type="button" hidden>Show more bills</button></div>
+  <div class="morebar" id="morebar" hidden><span id="moreinfo" class="note"></span><span class="morebtns"><button class="btn sec" type="button" data-more="5">Show 5 more</button><button class="btn sec" type="button" data-more="10">Show 10 more</button><button class="btn sec" type="button" data-more="25">Show 25 more</button><button class="btn" type="button" data-more="all" id="moreall">Show all</button></span></div>
 </section>
 
 <section class="panel" id="p-mine" hidden>
@@ -291,7 +294,7 @@ function initFilters(){
   ['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).addEventListener('change',e=>{F[k]=e.target.value;page=1;render();writeHash();}));
   let tmo;$('#q').addEventListener('input',e=>{clearTimeout(tmo);tmo=setTimeout(()=>{F.q=e.target.value.trim();page=1;render();writeHash();},150);});
   $('#reset').addEventListener('click',()=>{$$('.stat').forEach(x=>x.classList.remove('on'));Object.assign(F,{mode:F.mode,q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();syncInputs();page=1;render();writeHash();});
-  $('#morebtn').addEventListener('click',()=>{page++;render(true);});
+  $('#morebar').addEventListener('click',e=>{const bt=e.target.closest('[data-more]');if(!bt)return;const before=Math.min(shown,LAST.length);shown=bt.dataset.more==='all'?LAST.length:shown+(+bt.dataset.more);page=2;render(before);});
 }
 function syncInputs(){$('#q').value=F.q;['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).value=F[k]);$$('#topics .chip').forEach(c=>c.setAttribute('aria-pressed',F.topics.has(c.dataset.t)));}
 function writeHash(){const p=new URLSearchParams();if(F.mode==='law')p.set('view','law');['q','level','chamber','sector','group','pos','status'].forEach(k=>F[k]&&p.set(k,F[k]));if(F.sort!=='recent')p.set('sort',F.sort);if(F.topics.size)p.set('topics',[...F.topics].join(','));const h=p.toString();history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}
@@ -319,14 +322,20 @@ function sorter(a,b){
   const da=d(a),db=d(b);if(!da!==!db)return da?-1:1;
   return db.localeCompare(da)||(b.introduced||'').localeCompare(a.introduced||'');
 }
-let page=1;const PER=30,openSet=new Set();
+// page = how many bills are showing; starts at 5 and resets when filters change
+const FIRST=5;let page=1,shown=FIRST,LAST=[];const openSet=new Set();
 function render(append){
-  const list=BILLS.filter(matches).sort(sorter);
+  if(!append&&page===1)shown=FIRST;
+  const list=BILLS.filter(matches).sort(sorter);LAST=list;
   $('#count').textContent=F.mode==='law'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that became law, newest first`:`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in progress, most recently updated first`;
-  const slice=list.slice(append?(page-1)*PER:0,page*PER);
-  const html=slice.map(card).join('')||'<div class="empty">No bills match these filters.</div>';
+  const from=append?append:0;
+  const slice=list.slice(from,shown);
+  const html=slice.map(card).join('')||(from?'':'<div class="empty">No bills match these filters.</div>');
   if(append)$('#list').insertAdjacentHTML('beforeend',html);else $('#list').innerHTML=html;
-  $('#morebtn').hidden=page*PER>=list.length;
+  const left=list.length-Math.min(shown,list.length);
+  $('#morebar').hidden=left<=0;
+  if(left>0){$('#moreinfo').textContent=`Showing ${Math.min(shown,list.length)} of ${list.length}. ${left} more:`;
+    $$('[data-more]').forEach(btn=>{const n=btn.dataset.more;btn.style.display=(n!=='all'&&n!=='5'&&+n>=left)?'none':'';});$('#moreall').textContent=`Show all ${list.length}`;}
 }
 function renderStats(){
   const n=f=>BILLS.filter(f).length;
