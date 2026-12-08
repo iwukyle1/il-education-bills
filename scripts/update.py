@@ -694,6 +694,60 @@ def legmap_bills(current_ga):
 
 
 # --------------------------------------------------------------------------
+# Direct witness-slip links: when a bill is posted for a committee hearing,
+# its ilga.gov status page lists the hearing with a "create witness slip" icon.
+# --------------------------------------------------------------------------
+SLIP_MAX = int(os.environ.get("SLIP_MAX", "400"))
+
+
+def il_status_page(bid):
+    m = re.match(r"IL-(\d+)-(HB|SB)(\d+)$", bid)
+    if not m:
+        return None
+    return f"https://www.ilga.gov/Legislation/BillStatus?DocNum={m.group(3)}&GAID={int(m.group(1)) - 86}&DocTypeID={m.group(2)}"
+
+
+def il_slip_links(bid):
+    """[{url, committee, date}] for hearings currently posted for this bill."""
+    page = get_text(il_status_page(bid), sleep=0.5)
+    if not page:
+        return None
+    out, seen = [], set()
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S | re.I):
+        for href in re.findall(r'href="([^"]*slip[^"]*)"', row, re.I):
+            h = html.unescape(href)
+            if re.search(r"BillStatus/WitnessSlips|ExportWitnessSlips|\.pdf", h, re.I):
+                continue  # pages listing slips already filed, not the form
+            url = h if h.startswith("http") else urllib.parse.urljoin("https://www.ilga.gov/", h)
+            if url in seen:
+                continue
+            seen.add(url)
+            cells = [strip_html(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S | re.I)]
+            date = next((c for c in cells if re.search(r"\d{1,2}/\d{1,2}/\d{4}", c)), "")
+            committee = next((c for c in cells if re.search(r"[A-Za-z]{4}", c) and c != date), "")
+            out.append({"url": url, "committee": committee[:80], "date": date[:40]})
+    return out
+
+
+def refresh_slip_links(bills, ga):
+    sess = f"{ga}th"
+    todo = [b for b in bills.values() if b.get("level") == "IL" and b.get("session") == sess
+            and b.get("status") in ("introduced", "committee", "passed-one", "passed-both")
+            and re.match(r"(HB|SB) ", b.get("number", ""))]
+    # bills IFT cares about and recently active bills first
+    todo.sort(key=lambda b: (not (b.get("ift") or b.get("from_legmap")), -(int(re.sub(r"\D", "", b.get("last_action_date") or "0") or 0))))
+    for b in bills.values():
+        b.pop("slip_links", None)
+    n = 0
+    for b in todo[:SLIP_MAX]:
+        links = il_slip_links(b["id"])
+        if links:
+            b["slip_links"] = links
+            n += 1
+    log(f"Witness slip forms: checked {min(len(todo), SLIP_MAX)} bills, {n} have a hearing posted")
+
+
+# --------------------------------------------------------------------------
 # merge, change log, feed
 # --------------------------------------------------------------------------
 def load(path, default):
@@ -794,6 +848,12 @@ def main():
                 and b.get("status") != "law":
             b["status"], b["status_label"] = "dead", STATUS_LABEL["dead"]
         b["level"] = b.get("level") or ("IL" if b["id"].startswith("IL") else "US")
+
+    if os.environ.get("SKIP_SLIPS") != "1":
+        try:
+            refresh_slip_links(bills, ga)
+        except Exception as e:
+            log(f"witness slip check failed: {e}")
 
     # change detection
     changes = load(os.path.join(DATA, "changes.json"), [])
