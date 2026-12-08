@@ -106,6 +106,8 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .rulebox{margin-top:10px;border:1px solid #d9cfee;background:#f8f5fd;border-radius:8px;padding:10px 12px;font-size:14px}
 .rulebox h4{margin:0 0 6px;font:700 14px Georgia,serif}
 .rulebox ul{margin:0;padding-left:18px}
+.govbox{margin-top:10px;border:1px solid #f0d9a8;background:#fffaf0;border-radius:8px;padding:10px 12px;font-size:14px}
+.govbox h4{margin:0 0 6px;font:700 15px Georgia,serif;color:var(--ink)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .lookup .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -361,7 +363,7 @@ function slipHelp(b){
   <p class="note">Deadline: slips are accepted until the end of the hearing day. Witness slips are public records, so your name and position will be visible. Tip: create a free account on the <a href="https://my.ilga.gov/" target="_blank" rel="noopener">ILGA Dashboard</a> to save your info and see the slips you've filed. <a href="https://my.ilga.gov/Documents/ILGA%20Dashboard%20User%20Guide.pdf" target="_blank" rel="noopener">ILGA's official witness slip guide (PDF)</a>.</p>
   </details>`;
 }
-document.addEventListener('click',e=>{const bt=e.target.closest('[data-copy]');if(!bt)return;const t=document.getElementById(bt.dataset.copy).innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{bt.textContent='Copied ✓';setTimeout(()=>bt.textContent='Copy these answers',2000);}).catch(()=>{});});
+document.addEventListener('click',e=>{const bt=e.target.closest('[data-copy]');if(!bt)return;const t=document.getElementById(bt.dataset.copy).innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const t0=bt.textContent;bt.textContent='Copied ✓';setTimeout(()=>bt.textContent=t0,2000);}).catch(()=>{});});
 function textLinks(b){
   if(b.text&&b.text.length)return b.text;
   const m=b.id.match(/^IL-(\d+)-(HB|SB)(\d+)$/);
@@ -378,6 +380,21 @@ function textHTML(b){
   const t=textLinks(b);if(!t.length)return '';
   const latest=t[t.length-1],older=t.slice(0,-1);
   return `<div class="textbtns"><a class="main" href="${esc(latest.url)}" target="_blank" rel="noopener">📄 Read the bill text</a><span class="vers">${esc(latest.label)}${older.length?' · Other versions: '+older.map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.label)}</a>`).join(' · '):''}${b.level==='IL'?` · <a href="${esc(ilgaStatus(b))}" target="_blank" rel="noopener">amendments on ilga.gov</a>`:''}</span></div>`;
+}
+function govHelp(b){
+  if(b.level!=='IL'||!['passed-both','to-executive'].includes(b.status))return '';
+  const p=pos(b,'ift'),c=pcode(p);
+  const ask=c==='S'?'sign':c==='O'?'veto':'[sign / veto]';
+  const why=p&&p.why?` ${p.why.replace(/^IFT (initiative|filed[^:.]*)[:.]?\s*/i,'')}`:'';
+  const msg=`Dear Governor,\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and a constituent in [your city]. I urge you to ${ask} ${b.number}, ${b.title}.${why?`\n\n${why.trim()}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
+  const id='gm-'+b.id;
+  return `<div class="govbox"><h4>🏛️ ${b.status==='to-executive'?'On the governor\'s desk':'Passed both chambers'} — tell the governor to ${c==='S'?'sign':c==='O'?'veto':'sign or veto'} ${esc(b.number)}</h4>
+  <p class="rmeta" style="margin:0 0 8px">${b.status==='to-executive'?'The governor has 60 calendar days after receiving a bill to sign it, veto it, or let it become law without a signature.':'The legislature has 30 days to send a passed bill to the governor, who then has 60 days to act on it.'}${p&&c!=='M'?` IFT ${c==='S'?'supports':'opposes'} this bill.`:''}</p>
+  <div class="cbtns"><a href="https://gov.illinois.gov/contact-us/voice-an-opinion.html" target="_blank" rel="noopener">✉️ Email the governor (official form)</a><a href="tel:+12177820244">📞 Call 217-782-0244</a></div>
+  <p class="rmeta" style="margin:6px 0 4px">The governor's office takes email through its official "Voice An Opinion" form, not a public email address. Copy this message, open the form, choose the bill topic, and paste it in:</p>
+  <div class="slipbox" id="${esc(id)}">${esc(msg)}</div>
+  <button type="button" class="btn sec" data-copy="${esc(id)}">Copy this message</button>
+  <p class="rmeta" style="margin-top:6px">Mail: Office of the Governor, 207 State House, Springfield, IL 62706.</p></div>`;
 }
 function card(b){
   const lvl=b.level==='IL'?'<span class="tag t-il">ILLINOIS</span>':'<span class="tag t-us">FEDERAL</span>';
@@ -397,6 +414,7 @@ function card(b){
   ${ruleBoxHTML(b)}
   <div class="pos">${b.level==='IL'||ift?pbox('IFT',ift):''}${pbox('AFT',aft)}</div>
   ${slipHelp(b)}
+  ${govHelp(b)}
   <details class="more" data-id="${esc(b.id)}" ${openSet.has(b.id)?'open':''}><summary>Votes, sponsors &amp; full history</summary><div class="dbody"><div class="spin">Loading…</div></div></details>
   </article>`;
 }
