@@ -65,6 +65,7 @@ TOPICS = {
     "privatization": r"voucher|tax credit scholarship|scholarship tax credit|invest in kids|school choice|educational choice|charter school|education savings account|education freedom",
     "early-childhood": r"early childhood|preschool|pre-k|prekindergarten|head start|child care|childcare|early intervention",
     "federal-ed-dept": r"department of education|interagency agreement|less bureaucracy",
+    "unemployment": r"unemployment|jobless|reasonable assurance|between (academic )?terms|layoff|laid off|reduction in force",
     "ai-tech": r"artificial intelligence|\bAI\b|cell ?phone|social media|technology in schools|screen time|data privacy|student data",
     "curriculum": r"curricul|literacy|reading|instruction|assessment|testing|graduation requirement|civics|history",
 }
@@ -76,13 +77,14 @@ TOPIC_LABELS = {
     "students": "Students & school safety", "special-ed": "Special education & disability",
     "higher-ed": "Higher education", "privatization": "Vouchers & privatization",
     "early-childhood": "Early childhood & child care", "federal-ed-dept": "U.S. Dept. of Education",
+    "unemployment": "Unemployment benefits",
     "ai-tech": "AI, tech & student privacy", "curriculum": "Curriculum, literacy & testing",
 }
 GROUPS = {
     "teachers": {"pensions", "labor", "pay", "workforce", "health-insurance", "funding", "curriculum", "ai-tech", "special-ed"},
-    "psrps": {"support-staff", "pensions", "labor", "pay", "health-insurance"},
+    "psrps": {"support-staff", "pensions", "labor", "pay", "health-insurance", "unemployment"},
     "students": {"students", "special-ed", "nutrition", "medicaid", "funding", "privatization", "early-childhood", "curriculum", "ai-tech", "federal-ed-dept"},
-    "higher-ed": {"higher-ed"},
+    "higher-ed": {"higher-ed", "unemployment"},
     "retirees": {"pensions", "health-insurance"},
 }
 
@@ -100,6 +102,7 @@ IL_QUERIES = [
     "State Employees Group Insurance", "Teachers' Retirement Insurance",
     "Teacher Health Insurance Security", "College Insurance Program", "group health insurance",
     "health insurance", "prescription drug", "pharmacy benefit manager", "retiree health",
+    "Unemployment Insurance Act", "unemployment benefits",
 ]
 # Pension bills only count if they touch an education system.
 IL_PENSION_ED = re.compile(r"article (7|15|16|17)\b|teachers'? retirement|state universities|municipal retirement|\bIMRF\b|tier 2|all (5|five) state|five state-funded|each retirement system|chicago teachers|\bTRS\b|\bSURS\b|\bCTPF\b", re.I)
@@ -116,7 +119,8 @@ US_TITLE = re.compile(
     r"individuals with disabilities|\bIDEA\b|voucher|school choice|educational choice|"
     r"labor, health and human services|department of education|less bureaucracy|"
     r"health insurance|health coverage|health benefits|prescription drug|pharmacy benefit|medicare|"
-    r"employer-sponsored|group health plan|health savings|retiree health|out-of-pocket", re.I)
+    r"employer-sponsored|group health plan|health savings|retiree health|out-of-pocket|"
+    r"unemployment (insurance|compensation|benefits)", re.I)
 US_TYPES = {"HR", "S", "HJRES", "SJRES"}
 
 # --------------------------------------------------------------------------
