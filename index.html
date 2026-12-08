@@ -110,6 +110,10 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .govbox h4{margin:0 0 6px;font:700 15px Georgia,serif;color:var(--ink)}
 .quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px}
 .chip.hi{border-color:#1e6b3a;color:#1e6b3a;font-weight:700}.chip.hi[aria-pressed=true]{background:#1e6b3a;color:#fff}
+.legbox{margin-top:10px;border:1px solid #c9d6e8;background:#f3f7fc;border-radius:8px;padding:10px 12px;font-size:14px}
+.legbox h4{margin:0 0 6px;font:700 15px Georgia,serif}
+.legrow{padding:6px 0;border-top:1px solid #dbe4ef}.legrow:first-of-type{border-top:0}
+.legrow .cbtns{margin-top:4px}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .lookup .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -262,7 +266,7 @@ Promise.all([
 ]).then(([B,S,R,A,hr,sr,cr,lm])=>{
   META=B.meta||{};BILLS=B.bills||[];Object.assign(TL,META.topic_labels||{});
   SLIPS=(S&&S.b)||{};REASONS=(R&&R.bills)||{};AFTP=(A&&A.bills)||{};HR=hr||[];SR=sr||[];CR=cr||[];LMETA=lm||{};
-  BILLS.forEach(b=>{BYID[b.id]=b;b._s=[b.number,b.title,b.summary,b.sponsor,b.last_action,(b.topics||[]).map(t=>TL[t]).join(' ')].join(' ').toLowerCase();});
+  BILLS.forEach(b=>{b.number=b.number||b.id;b.title=b.title||b.number;b.summary=b.summary||'';b.chamber=b.chamber||'';b.session=b.session||'';BYID[b.id]=b;b._s=[b.number,b.title,b.summary,b.sponsor,b.last_action,(b.topics||[]).map(t=>TL[t]).join(' ')].join(' ').toLowerCase();});
   $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
   initFilters();readHash();render();renderStats();renderLaws();if(MY)renderMyBanner();
   loadRules().then(()=>render());
@@ -396,11 +400,44 @@ function plainWhat(b){
   s=s.split(/(?<=\.)\s/)[0].replace(/\.$/,'');
   return `, which ${s.charAt(0).toLowerCase()+s.slice(1)}`;
 }
+function legHelp(b){
+  // bills still moving in the legislature (not yet passed both chambers), with a clear IFT or AFT position
+  if(!['introduced','committee','passed-one'].includes(b.status)||b.law)return '';
+  const orgs=b.level==='IL'?['ift','aft']:['aft','ift'];
+  const hit=orgs.map(o=>[o,pos(b,o)]).find(([o,p])=>p&&p.basis!=='aligned'&&['S','O'].includes(pcode(p)));
+  if(!hit)return '';
+  const [org,p]=hit,c=pcode(p),verb=c==='S'?'support':'oppose',ORG=org.toUpperCase();
+  const passed=new Set(b.passed||[]);
+  const head=`📣 ${ORG} ${c==='S'?'supports':'opposes'} this bill: ask your ${b.level==='IL'?'state legislators':'members of Congress'} to ${c==='S'?'vote YES':'vote NO'}`;
+  if(!MY)return `<div class="legbox"><h4>${head}</h4><p class="rmeta" style="margin:0 0 8px">Find out who represents you, then email them in one click with a ready-made message.</p><div class="cbtns"><a href="#" data-go="mine">Find my legislators (address or school district)</a></div></div>`;
+  const why=p.why?p.why.replace(/^IFT (initiative|filed[^:.]*)[:.]?\s*/i,'').trim():'';
+  const who=[];
+  if(b.level==='IL'){
+    if(!passed.has('House'))(MY.house||[]).forEach(d=>{const r=HR.find(x=>x[0]===d);if(r)who.push({t:'Rep.',name:r[1],party:r[2],dist:'House District '+d,em:(r[6]&&r[6].e)||[],web:r[6]&&r[6].w,page:r[4],ph:((r[6]&&[...(r[6].s||[]),...((r[6].d||[]).flat())])||[]).find(l=>/^\(?\d{3}\)?[ -.]?\d{3}[-.]\d{4}/.test(l)&&!/fax/i.test(l)),isNew:r[3]==='new'});});
+    if(!passed.has('Senate'))(MY.senate||[]).forEach(d=>{const r=SR.find(x=>x[0]===d);if(r)who.push({t:'Sen.',name:r[1],party:r[2],dist:'Senate District '+d,em:(r[6]&&r[6].e)||[],web:r[6]&&r[6].w,page:r[4],ph:((r[6]&&[...(r[6].s||[]),...((r[6].d||[]).flat())])||[]).find(l=>/^\(?\d{3}\)?[ -.]?\d{3}[-.]\d{4}/.test(l)&&!/fax/i.test(l)),isNew:r[3]==='new'});});
+  } else {
+    const fed=[...(MY.congress||[]).map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean);
+    const needH=/^U\.S\. House/.test(b.chamber)?!passed.has('House'):!passed.has('House'),needS=!passed.has('Senate');
+    fed.forEach(r=>{if((r.c==='C'&&needH)||(r.c==='U'&&needS))who.push({t:r.c==='U'?'Sen.':'Rep.',name:r.name,party:r.p,dist:r.c==='U'?'Illinois':'IL District '+r.n,em:[],form:r.ct&&r.ct.form,web:r.ct&&r.ct.web,ph:r.ct&&r.ct.phone,isNew:r.st==='new'});});
+  }
+  if(!who.length)return '';
+  const what=b.level==='IL'?plainWhat(b):`, ${b.title}`;
+  const msgFor=w=>`Dear ${w.t} ${w.name.split(' ').slice(-1)[0]},\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and your constituent in [your city]. I urge you to ${verb} ${b.number}${what}${c==='S'?' and to vote YES':' and to vote NO'} when it comes before you.${why?`\n\n${why}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
+  const subj=`Please ${verb} ${b.number}`;
+  const id='lm-'+b.id;
+  const rows=who.map(w=>{const mail=w.em&&w.em.length?`<a href="mailto:${esc(w.em[0])}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msgFor(w))}">✉️ Email ${esc(w.t)} ${esc(w.name.split(' ').slice(-1)[0])}</a>`:w.form?`<a href="${esc(w.form)}" target="_blank" rel="noopener">✉️ Email ${esc(w.t)} ${esc(w.name.split(' ').slice(-1)[0])} (contact form)</a>`:w.web?`<a href="${esc(w.web)}" target="_blank" rel="noopener">✉️ Contact form / website</a>`:'';
+    const call=w.ph?`<a href="tel:+1${String(w.ph).replace(/\D/g,'').slice(0,10)}">📞 Call ${esc(w.ph)}</a>`:'';
+    return `<div class="legrow"><b>${esc(w.t)} ${esc(w.name)}</b> <span class="party p-${esc(String(w.party||'').toUpperCase())}">${esc(pname(w.party))}</span> <span class="rmeta">${esc(w.dist)}${w.isNew?' · takes office in January':''}</span><div class="cbtns">${mail}${call}${!mail&&!call&&w.page?`<a href="${esc(w.page)}" target="_blank" rel="noopener">More about ${esc(w.name)}</a>`:''}</div></div>`;}).join('');
+  const needNote=b.level==='IL'?(passed.size?` It already passed the ${[...passed].join(' and ')}, so it now needs your ${!passed.has('House')?'representative':'senator'}'s vote.`:''):'';
+  return `<div class="legbox"><h4>${head}</h4><p class="rmeta" style="margin:0 0 8px">Your legislators for ${esc(myLabel(MY))}.${needNote} "Email" opens your email app with the message below already filled in; just fill in the brackets and send.${who.some(w=>!(w.em&&w.em.length))?' Legislators without a public email address get their contact form; paste the message there.':''}</p>${rows}
+  <details><summary>See or copy the message</summary><div class="slipbox" id="${esc(id)}">${esc(msgFor({t:who[0].t,name:who[0].name}))}</div><button type="button" class="btn sec" data-copy="${esc(id)}">Copy this message</button></details>
+  <p class="rmeta" style="margin-top:6px">Based on the ${ORG} position${p.source?`: <a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.source_label||'source')}</a>`:''}. <a href="#" data-go="mine">Change my location</a></p></div>`;
+}
 function govHelp(b){
   // only bills that passed both chambers, are not yet law (or vetoed), and IFT clearly supports or opposes
   if(b.level!=='IL'||!['passed-both','to-executive'].includes(b.status)||b.law||b.law_date)return '';
   const p=pos(b,'ift'),c=pcode(p);
-  if(c!=='S'&&c!=='O')return '';
+  if((c!=='S'&&c!=='O')||p.basis==='aligned')return '';
   const ask=c==='S'?'sign':'veto';
   const why=p&&p.why?` ${p.why.replace(/^IFT (initiative|filed[^:.]*)[:.]?\s*/i,'')}`:'';
   const msg=`Dear Governor,\n\nI am a [teacher / paraprofessional / school employee / parent] in [your school district] and a constituent in [your city]. I urge you to ${c==='S'?'support and sign':'veto'} ${b.number}${plainWhat(b)}.${why?`\n\n${why.trim()}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
@@ -432,6 +469,7 @@ function card(b){
   <div class="pos">${b.level==='IL'||ift?pbox('IFT',ift):''}${pbox('AFT',aft)}</div>
   ${slipHelp(b)}
   ${govHelp(b)}
+  ${legHelp(b)}
   <details class="more" data-id="${esc(b.id)}" ${openSet.has(b.id)?'open':''}><summary>Votes, sponsors &amp; full history</summary><div class="dbody"><div class="spin">Loading…</div></div></details>
   </article>`;
 }
@@ -545,8 +583,8 @@ $('#sdbtn').addEventListener('click',async()=>{await loadSchools();const v=$('#s
   const house=r[6].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const senate=[...new Set(house.map(d=>Math.ceil(d/2)))];const congress=(SDC[r[0]]||[]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   const my={kind:'sd',label:r[1],house,senate,congress,shares:{h:Object.fromEntries(r[6].map(x=>[x[0],x[1]])),pop:r[5]}};saveMy(my);showMine(my);});
 $('#sd').addEventListener('keydown',e=>{if(e.key==='Enter')$('#sdbtn').click();});
-$('#forget').addEventListener('click',e=>{e.preventDefault();MY=null;store.del('myDistricts');$('#mineout').innerHTML='<p class="note">Forgotten.</p>';$('#mybanner').innerHTML='';});
-function saveMy(m){MY=m;store.set('myDistricts',m);renderMyBanner();}
+$('#forget').addEventListener('click',e=>{e.preventDefault();MY=null;store.del('myDistricts');$('#mineout').innerHTML='<p class="note">Forgotten.</p>';$('#mybanner').innerHTML='';render();});
+function saveMy(m){MY=m;store.set('myDistricts',m);renderMyBanner();render();}
 function renderMyBanner(){if(!MY)return;$('#mybanner').innerHTML=`<p class="note" style="margin:0 0 10px">Highlighting votes by your legislators: <b>${esc(myLabel(MY))}</b> · <a href="#" data-go="mine">change</a></p>`;}
 
 function phoneLinks(lines){return lines.map(l=>{const m=String(l).match(/^\(?(\d{3})\)?[ -.]?(\d{3})[-.](\d{4})(.*)$/);return m&&!/fax/i.test(l)?`<a href="tel:+1${m[1]}${m[2]}${m[3]}">${esc(l)}</a>`:esc(l);}).join('<br>');}

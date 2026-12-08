@@ -990,6 +990,22 @@ def main():
     # derived fields
     il_ended = []
     for b in bills.values():
+        # fill basic fields for hand-added bills that only have an id
+        mm = re.match(r"(IL|US)-(\d+)-([A-Z]+)(\d+)$", b["id"])
+        if mm:
+            lvl, sess, typ, num = mm.groups()
+            b.setdefault("level", lvl)
+            if lvl == "IL":
+                b.setdefault("number", f"{typ} {num}")
+                b.setdefault("chamber", "IL Senate" if typ.startswith("S") else "IL House")
+                b.setdefault("session", f"{sess}th")
+                b.setdefault("url", il_bill_url(sess, f"{typ}{num}"))
+            else:
+                b.setdefault("number", f"{NUM_PREFIX.get(typ, typ)} {num}")
+                b.setdefault("chamber", "U.S. Senate" if typ.startswith("S") else "U.S. House")
+                b.setdefault("session", f"{sess}th Congress")
+        b.setdefault("title", b.get("number", b["id"]))
+        b.setdefault("summary", "")
         b["topics"] = b.get("topics") or tag_topics(f"{b.get('title', '')} {b.get('summary', '')}")
         b["groups"] = groups_for(b["topics"])
         b["sectors"] = curated.get(b["id"], {}).get("sectors") or sectors_for(
