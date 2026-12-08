@@ -155,7 +155,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <div class="row"><input type="text" id="addr" placeholder="Home address, e.g. 7329 W 63rd St, Summit, IL" autocomplete="street-address"><button class="btn" id="addrbtn" type="button">Find by address</button><button class="btn sec" id="geobtn" type="button">Use my location</button></div>
     <div class="or">— or —</div>
     <div class="row"><input type="text" id="sd" list="sdlist" placeholder="School district, e.g. Argo Community High School District 217"><datalist id="sdlist"></datalist><button class="btn" id="sdbtn" type="button">Find by school district</button></div>
-    <p class="note" style="margin-top:10px">Your address is sent only to the U.S. Census Bureau's geocoder to find its location; it is not stored. Only your district numbers are remembered on this device so bill pages can highlight your legislators. <a href="#" id="forget">Forget my districts</a></p>
+    <p class="note" style="margin-top:10px">Your address is sent only to the U.S. Census Bureau's geocoder to find its location. It is never saved or shown on this site. Only your district numbers are remembered, on this device, so bill pages can highlight your legislators. <a href="#" id="forget">Forget my districts</a></p>
   </div>
   <div id="mineout"></div>
 </section>
@@ -187,6 +187,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){ret
 let META={},BILLS=[],BYID={},SLIPS={},REASONS={},AFTP={},HR=[],SR=[],CR=[],LMETA={};
 let VOTES=null,CVOTES=null,GEO=null,SCHOOLS=null,SDC=null;
 let MY=store.get('myDistricts');
+if(MY&&MY.kind!=='sd'){delete MY.label;MY.kind='addr';store.set('myDistricts',MY);}
+function myLabel(m){if(!m)return'';if(m.kind==='sd'&&m.label)return m.label;const p=[];if((m.house||[]).length)p.push('House District '+m.house.join(', '));if((m.senate||[]).length)p.push('Senate District '+m.senate.join(', '));if((m.congress||[]).length)p.push('Congressional District '+m.congress.join(', '));return p.join(' · ')||'your districts';}
 const TL={};
 const GLAB={teachers:'Teachers',psrps:'PSRPs & support staff',students:'Students & families','higher-ed':'Higher ed',retirees:'Retirees'};
 const VLAB={Y:'Yes',N:'No',P:'Present',V:'Not voting',E:'Excused',A:'Absent'};
@@ -436,26 +438,26 @@ async function geocode(a){
   if(r&&r[0])return {lon:+r[0].lon,lat:+r[0].lat,label:r[0].display_name};
   return null;
 }
-async function byPoint(lon,lat,label){
+async function byPoint(lon,lat){
   $('#mineout').innerHTML='<div class="spin">Finding your districts…</div>';
   await loadGeo();
   const h=findDist(GEO.h,lon,lat),s=findDist(GEO.s,lon,lat),c=findDist(GEO.c,lon,lat);
   if(!h&&!s&&!c){$('#mineout').innerHTML='<div class="empty">That location is not inside an Illinois legislative district. Check the address and include the city and "IL".</div>';return;}
-  const my={label,house:h?[h]:[],senate:s?[s]:[],congress:c?[c]:[]};saveMy(my);showMine(my);
+  const my={kind:'addr',house:h?[h]:[],senate:s?[s]:[],congress:c?[c]:[]};saveMy(my);showMine(my);
 }
-$('#addrbtn').addEventListener('click',async()=>{const a=$('#addr').value.trim();if(!a)return;$('#mineout').innerHTML='<div class="spin">Looking up that address…</div>';const g=await geocode(/\bil\b|illinois/i.test(a)?a:a+', IL');if(!g){$('#mineout').innerHTML='<div class="empty">Could not find that address. Try adding the city and ZIP code.</div>';return;}byPoint(g.lon,g.lat,g.label);});
+$('#addrbtn').addEventListener('click',async()=>{const a=$('#addr').value.trim();if(!a)return;$('#mineout').innerHTML='<div class="spin">Looking up that address…</div>';const g=await geocode(/\bil\b|illinois/i.test(a)?a:a+', IL');if(!g){$('#mineout').innerHTML='<div class="empty">Could not find that address. Try adding the city and ZIP code.</div>';return;}byPoint(g.lon,g.lat);$('#addr').value='';});
 $('#addr').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addrbtn').click();});
-$('#geobtn').addEventListener('click',()=>{if(!navigator.geolocation)return;$('#mineout').innerHTML='<div class="spin">Getting your location…</div>';navigator.geolocation.getCurrentPosition(p=>byPoint(p.coords.longitude,p.coords.latitude,'your current location'),()=>{$('#mineout').innerHTML='<div class="empty">Location permission was denied. Enter an address instead.</div>';},{timeout:15000});});
+$('#geobtn').addEventListener('click',()=>{if(!navigator.geolocation)return;$('#mineout').innerHTML='<div class="spin">Getting your location…</div>';navigator.geolocation.getCurrentPosition(p=>byPoint(p.coords.longitude,p.coords.latitude),()=>{$('#mineout').innerHTML='<div class="empty">Location permission was denied. Enter an address instead.</div>';},{timeout:15000});});
 $('#sdbtn').addEventListener('click',async()=>{await loadSchools();const v=$('#sd').value.trim().toLowerCase();if(!v)return;
   const r=SCHOOLS.find(x=>x[1].toLowerCase()===v)||SCHOOLS.find(x=>x[1].toLowerCase().includes(v));
   if(!r){$('#mineout').innerHTML='<div class="empty">No school district matches that name. Pick one from the list as you type.</div>';return;}
   $('#sd').value=r[1];
   const house=r[6].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const senate=[...new Set(house.map(d=>Math.ceil(d/2)))];const congress=(SDC[r[0]]||[]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-  const my={label:r[1],house,senate,congress,shares:{h:Object.fromEntries(r[6].map(x=>[x[0],x[1]])),pop:r[5]}};saveMy(my);showMine(my);});
+  const my={kind:'sd',label:r[1],house,senate,congress,shares:{h:Object.fromEntries(r[6].map(x=>[x[0],x[1]])),pop:r[5]}};saveMy(my);showMine(my);});
 $('#sd').addEventListener('keydown',e=>{if(e.key==='Enter')$('#sdbtn').click();});
 $('#forget').addEventListener('click',e=>{e.preventDefault();MY=null;store.del('myDistricts');$('#mineout').innerHTML='<p class="note">Forgotten.</p>';$('#mybanner').innerHTML='';});
 function saveMy(m){MY=m;store.set('myDistricts',m);renderMyBanner();}
-function renderMyBanner(){if(!MY)return;$('#mybanner').innerHTML=`<p class="note" style="margin:0 0 10px">Highlighting votes by your legislators for <b>${esc(MY.label)}</b> · <a href="#" data-go="mine">change</a></p>`;}
+function renderMyBanner(){if(!MY)return;$('#mybanner').innerHTML=`<p class="note" style="margin:0 0 10px">Highlighting votes by your legislators: <b>${esc(myLabel(MY))}</b> · <a href="#" data-go="mine">change</a></p>`;}
 
 function phoneLinks(lines){return lines.map(l=>{const m=String(l).match(/^\(?(\d{3})\)?[ -.]?(\d{3})[-.](\d{4})(.*)$/);return m&&!/fax/i.test(l)?`<a href="tel:+1${m[1]}${m[2]}${m[3]}">${esc(l)}</a>`:esc(l);}).join('<br>');}
 function ilContact(r,ch){
@@ -494,7 +496,7 @@ function recordHTML(rec,orgs){
 async function showMine(my){
   $('#mineout').innerHTML='<div class="spin">Loading legislators and votes…</div>';
   await Promise.all([loadVotes(),loadCVotes()]);
-  let h=`<h2 style="font-size:22px;margin:4px 0 4px">Legislators for ${esc(my.label)}</h2>`;
+  let h=`<h2 style="font-size:22px;margin:4px 0 4px">${my.kind==='sd'?'Legislators for '+esc(my.label):'Your legislators'}</h2><p class="note" style="margin:0 0 8px">${esc(myLabel(my.kind==='sd'?{...my,kind:'x'}:my))}</p>`;
   if(my.shares&&my.house.length>1)h+=`<p class="note">This school district is split among ${my.house.length} Illinois House districts; the largest share of residents is listed first.</p>`;
   h+='<div class="reps">';
   const pop=my.shares&&my.shares.pop;
