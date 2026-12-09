@@ -799,14 +799,28 @@ function record(kind,key){
   else{if(!CVOTES||!CVOTES.m[key])return out;for(const [ei,code] of dec(CVOTES.m[key])){const E=CVOTES.e[ei];const bx=CVOTES.b[E[0]];const m=(bx[2]||'').match(/\/(\d+)th-congress\/([a-z-]+)\/(\d+)/);const id=m&&`US-${m[1]}-${USTYPE[m[2]]||m[2]}${m[3]}`;const b=BYID[id];if(!b)continue;out.push({b,E,code,committee:false,where:E[3]==='S'?'Senate floor':'House floor'});}}
   return out.sort((a,b)=>b.E[1].localeCompare(a.E[1]));
 }
+// Scorecard rules: Illinois legislators are scored on third-reading (final passage) floor votes on bills
+// where the IFT took a position; members of Congress on final-passage floor votes where the AFT took one.
+// Only the union's own positions count (official statements and IFT witness slips), not "policy" or affiliate ones.
+function scoredVote(r,kind){
+  if(r.committee||!['Y','N'].includes(r.code))return false;
+  const m=String(r.E[2]||'');
+  if(kind==='IL')return /third reading/i.test(m)&&!/recommit|table|reconsider/i.test(m);
+  const h=m.split(':')[0];// the motion itself, without the bill title that follows the colon
+  return /\bpassage\b|suspend the rules and pass|\bconcur|conference report|objections of the president|on the resolution|on the joint resolution|on the concurrent resolution|agreeing to the resolution/i.test(h)&&!/cloture|recommit|table|reconsider|motion to proceed|discharge|adjourn|previous question|amendment/i.test(h);}
 function recordHTML(rec,orgs){
+  const kind=orgs[0]==='ift'?'IL':'US',ORG=orgs[0].toUpperCase();
   const mt=($('#mtopic')||{}).value||'';rec=rec.filter(r=>hasTopic(r.b,mt));
-  if(!rec.length)return `<p class="note">No recorded votes on ${($('#mtopic')||{}).value?'these':''} bills in this tracker yet.</p>`;
+  if(!rec.length)return `<p class="note">No recorded votes on ${mt?'these':''} bills in this tracker yet.</p>`;
   let w=0,a=0;
-  const rows=rec.map(r=>{const p=orgs.map(o=>[o,pos(r.b,o)]).find(x=>x[1]&&['S','O'].includes(pcode(x[1])));let agree='';
-    if(p&&['Y','N'].includes(r.code)&&!/recommit|table|reconsider|adjourn/i.test(r.E[2])){const ok=(pcode(p[1])==='S')===(r.code==='Y');ok?w++:a++;agree=ok?`<span class="vy">✓ with ${p[0].toUpperCase()}</span>`:`<span class="vn">✗ against ${p[0].toUpperCase()}</span>`;}
+  const rows=rec.map(r=>{const p=pos(r.b,orgs[0]);const has=p&&['official','slip'].includes(p.basis)&&['S','O'].includes(pcode(p));let agree='';
+    if(has&&scoredVote(r,kind)){const ok=(pcode(p)==='S')===(r.code==='Y');ok?w++:a++;agree=ok?`<span class="vy">✓ with ${ORG}</span>`:`<span class="vn">✗ against ${ORG}</span>`;}
+    else if(has)agree=`<span class="note">${ORG} ${pcode(p)==='S'?'supports':'opposes'} · not scored (${r.committee?'committee vote':!['Y','N'].includes(r.code)?'did not vote Yes or No':kind==='IL'?'not a third-reading vote':'not a final-passage vote'})</span>`;
+    else agree=`<span class="note">No ${ORG} position</span>`;
     return `<tr><td>${fmtD(r.E[1])}</td><td><a href="#bill=${esc(r.b.id)}" data-bill="${esc(r.b.id)}">${esc(r.b.number)}</a> ${esc(r.b.title)}</td><td>${esc(r.where)}: ${esc(r.E[2])}</td><td class="${r.code==='Y'?'vy':r.code==='N'?'vn':'vo'}">${VLAB[r.code]||r.code}</td><td>${agree}</td></tr>`;}).join('');
-  return `${w+a?`<div class="score">Voted with the IFT/AFT position <b>${w}</b> time${w===1?'':'s'} and against it <b>${a}</b> time${a===1?'':'s'} on tracked bills (Yes/No votes on bills where the union took a position; procedural motions not counted).</div>`:''}<details><summary>${rec.length} vote${rec.length===1?'':'s'} on tracked bills (${rec.filter(r=>r.committee).length} in committee)</summary><div class="tbl"><table><thead><tr><th>Date</th><th>Bill</th><th>Vote on</th><th>Voted</th><th>Union position</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+  const rule=kind==='IL'?`third-reading (final passage) votes in the House or Senate on bills the IFT supported or opposed`:`final-passage votes in the U.S. House or Senate on bills the AFT supported or opposed`;
+  const score=w+a?`<div class="score">Voted with the ${ORG} <b>${w}</b> time${w===1?'':'s'} and against the ${ORG} <b>${a}</b> time${a===1?'':'s'}${w+a?` (<b>${Math.round(100*w/(w+a))}%</b> with ${ORG})`:''}. Counts only ${rule}.</div>`:`<p class="note">No scored votes yet. The score counts only ${rule}.</p>`;
+  return `${score}<details><summary>All ${rec.length} vote${rec.length===1?'':'s'} on tracked bills (${rec.filter(r=>r.committee).length} in committee)</summary><div class="tbl"><table><thead><tr><th>Date</th><th>Bill</th><th>Vote on</th><th>Voted</th><th>${ORG} position</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 // ---------- propose a bill idea to your legislators ----------
 let IDEA_WHO=[];
@@ -834,9 +848,9 @@ async function showMine(my){
     h+=`<div class="rep"><div class="who"><div><div class="meta">State Senator · Senate District ${d}</div><h3>${esc(r[1])}</h3>${pbadge(r[2])}${r[3]==='new'?'<div class="note">Elected Nov. 2026; takes office Jan. 13, 2027</div>':''}</div></div><div class="contact">${ilContact(r)}</div><div class="sec-h">Record on tracked bills</div>${recordHTML(record('IL','S'+d),['ift'])}</div>`;}
   const fed=[...my.congress.map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean);
   for(const r of fed){
-    h+=`<div class="rep"><div class="who">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}<div><div class="meta">${r.c==='U'?'U.S. Senator for Illinois':'U.S. Representative · Illinois District '+r.n}</div><h3>${esc(r.name)}</h3>${pbadge(r.p)}${r.st==='new'?`<div class="note">Takes office Jan. 3, 2027${r.replaces?' · replacing '+esc(r.replaces):''}</div>`:''}</div></div><div class="contact">${usContact(r)}</div><div class="sec-h">Record on tracked bills</div>${r.bg?recordHTML(record('US',r.bg),['aft','ift']):'<p class="note">No votes yet.</p>'}</div>`;}
+    h+=`<div class="rep"><div class="who">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}<div><div class="meta">${r.c==='U'?'U.S. Senator for Illinois':'U.S. Representative · Illinois District '+r.n}</div><h3>${esc(r.name)}</h3>${pbadge(r.p)}${r.st==='new'?`<div class="note">Takes office Jan. 3, 2027${r.replaces?' · replacing '+esc(r.replaces):''}</div>`:''}</div></div><div class="contact">${usContact(r)}</div><div class="sec-h">Record on tracked bills</div>${r.bg?recordHTML(record('US',r.bg),['aft']):'<p class="note">No votes yet.</p>'}</div>`;}
   ideaBox(my);
-  h+='</div><p class="note" style="margin-top:12px">Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
+  h+='</div><p class="note" style="margin-top:12px">Scores: Illinois legislators are scored on third-reading votes on bills the IFT supported or opposed; members of Congress on final-passage votes on bills the AFT supported or opposed. Only the unions&rsquo; own positions count (statements and IFT witness slips), not general policy matches. Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
   $('#mineout').innerHTML=h;
 }
 
