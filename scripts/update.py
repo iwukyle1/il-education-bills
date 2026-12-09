@@ -49,6 +49,13 @@ TODAY = NOW.date().isoformat()
 # --------------------------------------------------------------------------
 # Relevance + topic tagging
 # --------------------------------------------------------------------------
+# Mental health: students' and school employees' mental and behavioral health, school counselors,
+# psychologists and social workers, suicide prevention, crisis care and mental health coverage.
+MENTAL_HEALTH = (r"mental (health|illness|wellness)|behavioral health|emotional (health|wellness|well-?being)|"
+                 r"social[- ]emotional|suicid|\b988\b|crisis (line|lifeline|response|intervention|stabilization|services)|"
+                 r"psychiatr|psycholog|school counsel|counseling services|guidance counsel|social work|"
+                 r"substance use|trauma-(informed|responsive)|childhood trauma|anxiety|depression|eating disorder|"
+                 r"self-harm|well-?being|employee assistance program")
 TOPICS = {
     "pensions": r"\bpensions?\b|retirement|annuit|tier 2|tier ii|teachers'? retirement|\bTRS\b|\bSURS\b|\bIMRF\b|\bCTPF\b|municipal retirement|state universities retirement|social security|windfall elimination|government pension offset",
     "labor": r"collective bargaining|labor relations|\bunion|right to organize|freedom to negotiate|\bstrike|dues|bargain|prevailing wage|unemployment insurance|workers'? compensation",
@@ -61,6 +68,7 @@ TOPICS = {
     "nutrition": r"supplemental nutrition|\bSNAP\b|school meal|school lunch|school breakfast|child nutrition|free lunch|\bWIC\b|food insecurity|food assistance|hunger",
     "students": r"student|pupil|child(ren)?|youth|minor|school safety|bullying|discipline|mental health|chronic absen|homeless|immigra|english learner|attendance",
     "special-ed": r"special education|individuals with disabilities|\bIDEA\b|disabilit|504|individualized education|IEP\b|dyslexia",
+    "mental-health": MENTAL_HEALTH,
     "higher-ed": r"higher education|community college|universit|college|student loan|\bpell\b|financial aid|monetary award|\bMAP grant|loan forgiveness|adjunct|non-tenure",
     "privatization": r"voucher|tax credit scholarship|scholarship tax credit|invest in kids|school choice|educational choice|charter school|education savings account|education freedom",
     "early-childhood": r"early childhood|preschool|pre-k|prekindergarten|head start|child care|childcare|early intervention",
@@ -76,6 +84,7 @@ TOPIC_LABELS = {
     "support-staff": "PSRPs & support staff", "health-insurance": "Health insurance",
     "medicaid": "Medicaid & children's health", "nutrition": "SNAP & school meals",
     "students": "Students & school safety", "special-ed": "Special education & disability",
+    "mental-health": "Mental health",
     "higher-ed": "Higher education", "privatization": "Vouchers & privatization",
     "early-childhood": "Early childhood & child care", "federal-ed-dept": "U.S. Dept. of Education",
     "unemployment": "Unemployment benefits",
@@ -83,12 +92,24 @@ TOPIC_LABELS = {
     "ai-tech": "Tech & student privacy", "curriculum": "Curriculum, literacy & testing",
 }
 GROUPS = {
-    "teachers": {"pensions", "labor", "pay", "workforce", "health-insurance", "funding", "curriculum", "ai", "ai-tech", "special-ed"},
-    "psrps": {"support-staff", "pensions", "labor", "pay", "health-insurance", "unemployment"},
-    "students": {"students", "special-ed", "nutrition", "medicaid", "funding", "privatization", "early-childhood", "curriculum", "ai", "ai-tech", "federal-ed-dept"},
+    "teachers": {"pensions", "labor", "pay", "workforce", "health-insurance", "funding", "curriculum", "ai", "ai-tech", "special-ed", "mental-health"},
+    "psrps": {"support-staff", "pensions", "labor", "pay", "health-insurance", "unemployment", "mental-health"},
+    "students": {"students", "special-ed", "mental-health", "nutrition", "medicaid", "funding", "privatization", "early-childhood", "curriculum", "ai", "ai-tech", "federal-ed-dept"},
     "higher-ed": {"higher-ed", "unemployment"},
     "retirees": {"pensions", "health-insurance"},
 }
+
+# Mental health searches. A bill they find is kept only if it touches students, schools, school or
+# public employees, health coverage or crisis care (MH_AFFECTS), so unrelated bills stay out.
+IL_MH_QUERIES = ["mental health", "behavioral health", "suicide prevention", "school counselor",
+                 "school social worker", "school psychologist"]
+MH_AFFECTS = re.compile(r"school|student|pupil|child|youth|minor|adolescen|teen|young adult|teacher|educator|"
+                        r"paraprofessional|employee|worker|workforce|college|universit|campus|insurance|health plan|"
+                        r"coverage|medicaid|medical assistance|all kids|\b988\b|crisis|parity|community mental health|"
+                        r"early childhood|early intervention|disabilit", re.I)
+# The first time a search is added it looks back over the whole session (newest bills first, up to
+# this many pages) instead of only bills updated since the last run.
+IL_NEW_QUERY_PAGES = int(os.environ.get("IL_NEW_QUERY_PAGES", "10"))
 
 # Illinois: Open States full-text queries (title + synopsis). Kept specific to
 # keep noise down; tagging below decides topics.
@@ -106,7 +127,7 @@ IL_QUERIES = [
     "health insurance", "prescription drug", "pharmacy benefit manager", "retiree health",
     "elementary and secondary education", "appropriations relating to", "Illinois Community College Board",
     "Unemployment Insurance Act", "unemployment benefits", "labor dispute", "striking workers", "lockout",
-]
+] + IL_MH_QUERIES
 # Pension bills only count if they touch an education system.
 IL_PENSION_ED = re.compile(r"article (7|15|16|17)\b|teachers'? retirement|state universities|municipal retirement|\bIMRF\b|tier 2|all (5|five) state|five state-funded|each retirement system|chicago teachers|\bTRS\b|\bSURS\b|\bCTPF\b", re.I)
 
@@ -126,6 +147,23 @@ US_TITLE = re.compile(
     r"artificial intelligence|\bA\.I\.|machine learning|"
     r"unemployment (insurance|compensation|benefits)|striking workers|\bstrikers?\b|labor dispute|lockout|work stoppage", re.I)
 US_TYPES = {"HR", "S", "HJRES", "SJRES"}
+# Federal mental health bills: kept when the title ties them to young people, schools, workers,
+# coverage or crisis care. Bills only about veterans or the military are left out.
+US_MH = re.compile(r"(mental|behavioral) health|suicide|\b988\b|substance use disorder|eating disorder", re.I)
+US_MH_AFFECTS = re.compile(r"youth|child|kid|adolescent|teen|young|student|school|campus|college|educator|teacher|"
+                           r"worker|employee|workplace|workforce|parity|coverage|insurance|medicaid|medicare|access|"
+                           r"crisis|988|lifeline|community|famil|parent|social media|online", re.I)
+US_MH_EXCLUDE = re.compile(r"veteran|armed forces|military|servicemember|service member|national guard|\bVA\b|"
+                           r"department of defense|first responder|law enforcement|police|incarcerat|prison", re.I)
+# Bump when the federal relevance rules change: the next run then rescans the whole Congress once.
+US_RELEVANCE_VERSION = "2026-12-mental-health"
+
+
+def us_relevant(title):
+    if US_TITLE.search(title or ""):
+        return True
+    return bool(US_MH.search(title or "") and US_MH_AFFECTS.search(title or "")
+                and not US_MH_EXCLUDE.search(title or ""))
 
 # --------------------------------------------------------------------------
 # helpers
@@ -411,17 +449,27 @@ def il_relevant(text, title):
     return True
 
 
+IL_QUERIES_RUN = set()  # searches that finished this run (saved in meta so new ones backfill once)
+
+
 def fetch_illinois(prev_meta):
     if not OS_KEY:
         log("OPENSTATES_API_KEY not set - skipping Illinois")
         return {}, {}, None
     session = il_current_session()
     log(f"Illinois session: {session}")
-    since = (prev_meta.get("il_last_run") or {}).get(session)
+    last_run = (prev_meta.get("il_last_run") or {}).get(session)
+    done = set((prev_meta.get("il_queries_run") or {}).get(session) or [])
+    if last_run and not done:  # runs before this list existed already covered the original searches
+        done = {q for q in IL_QUERIES if q not in IL_MH_QUERIES}
     out_i, out_d = {}, {}
     for q in IL_QUERIES:
+        since = last_run if q in done else None
+        max_pages = OS_MAX_PAGES_PER_QUERY if (since or not last_run) else min(OS_MAX_PAGES_PER_QUERY, IL_NEW_QUERY_PAGES)
+        if not since and last_run:
+            log(f"  new search '{q}': looking back over the whole session (up to {max_pages} pages)")
         page = 1
-        while page <= OS_MAX_PAGES_PER_QUERY:
+        while page <= max_pages:
             params = {"jurisdiction": "il", "session": session, "q": q, "classification": "bill",
                       "page": page, "per_page": 20, "sort": "latest_action_desc",
                       "include": ["abstracts", "actions", "sponsorships", "votes", "versions"]}
@@ -432,6 +480,8 @@ def fetch_illinois(prev_meta):
                 break
             for b in d.get("results", []):
                 idx, det, text = il_normalize(b, session)
+                if q in IL_MH_QUERIES and idx["id"] not in out_i and not MH_AFFECTS.search(text):
+                    continue
                 if il_relevant(text, b.get("title", "")):
                     out_i[idx["id"]], out_d[idx["id"]] = idx, det
             maxp = (d.get("pagination") or {}).get("max_page", 1)
@@ -439,6 +489,7 @@ def fetch_illinois(prev_meta):
             if page >= maxp:
                 break
             page += 1
+        IL_QUERIES_RUN.add(q)
     return out_i, out_d, session
 
 
@@ -593,6 +644,9 @@ def fetch_federal(prev_bills, prev_meta, extra_ids):
     congress = cur.get("number") or 119
     log(f"Congress: {congress}")
     since = (prev_meta.get("us_last_run") or {}).get(str(congress))
+    if prev_meta.get("us_relevance_version") != US_RELEVANCE_VERSION:
+        log("  federal relevance rules changed: rescanning the whole Congress once")
+        since = None
     candidates, offset = [], 0
     while True:
         params = {"limit": 250, "offset": offset, "sort": "updateDate+desc"}
@@ -604,7 +658,7 @@ def fetch_federal(prev_bills, prev_meta, extra_ids):
         bills = d.get("bills", [])
         for b in bills:
             bid = f"US-{congress}-{b['type']}{b['number']}"
-            if bid in extra_ids or (b.get("type") in US_TYPES and US_TITLE.search(b.get("title", ""))):
+            if bid in extra_ids or (b.get("type") in US_TYPES and us_relevant(b.get("title", ""))):
                 old = prev_bills.get(bid)
                 if old and old.get("update_date") == b.get("updateDate"):
                     continue
@@ -1220,6 +1274,8 @@ def main():
         b.setdefault("title", b.get("number", b["id"]))
         b.setdefault("summary", "")
         b["topics"] = b.get("topics") or tag_topics(f"{b.get('title', '')} {b.get('summary', '')}")
+        if "mental-health" not in b["topics"] and re.search(MENTAL_HEALTH, f"{b.get('title', '')} {b.get('summary', '')}", re.I):
+            b["topics"] = b["topics"] + ["mental-health"]  # also tags bills saved before this topic existed
         b["groups"] = groups_for(b["topics"])
         b["sectors"] = curated.get(b["id"], {}).get("sectors") or sectors_for(
             f"{b.get('title', '')} {b.get('summary', '')} {b.get('last_action', '')}", b.get("level"))
@@ -1323,10 +1379,15 @@ def main():
     if il_session:
         meta["il_session"] = il_session
         meta.setdefault("il_last_run", {})[il_session] = TODAY
+        prev_q = set((prev_meta.get("il_queries_run") or {}).get(il_session) or [])
+        if not prev_q and (prev_meta.get("il_last_run") or {}).get(il_session):
+            prev_q = {q for q in IL_QUERIES if q not in IL_MH_QUERIES}
+        meta.setdefault("il_queries_run", {})[il_session] = sorted(prev_q | IL_QUERIES_RUN)
     if us_info:
         meta["congress"] = us_info[0]
         if us_info[1]:  # only advance the cursor if every candidate was processed
             meta.setdefault("us_last_run", {})[str(us_info[0])] = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+            meta["us_relevance_version"] = US_RELEVANCE_VERSION
     meta["topic_labels"] = TOPIC_LABELS
     meta["sector_labels"] = SECTOR_LABELS
     meta["status_labels"] = STATUS_LABEL

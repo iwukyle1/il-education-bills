@@ -549,13 +549,13 @@ function rolesFor(b){
   if((T.has('funding')||T.has('federal-ed-dept'))&&k12)K12_STAFF.forEach(r=>R.add(r));
   if(T.has('pay')&&!['paras','custodians','bus','food','clerical','tech-staff','counselors','psychologists','social-workers','school-nurses','slp','ot-pt','librarians'].some(r=>R.has(r))&&k12)R.add('educators');
   if(T.has('special-ed'))['educators','psychologists','slp','ot-pt','social-workers','paras','school-nurses'].forEach(r=>R.add(r));
-  if(T.has('students')&&/mental|counsel|wellbeing|behavior/i.test(txt))['counselors','psychologists','social-workers','mental-health','school-nurses'].forEach(r=>R.add(r));
+  if(T.has('mental-health')||(T.has('students')&&/mental|counsel|wellbeing|behavior/i.test(txt)))['counselors','psychologists','social-workers','mental-health','school-nurses'].forEach(r=>R.add(r));
   if(T.has('nutrition'))R.add('food');
   if(T.has('support-staff'))['paras','custodians','bus','food','clerical','tech-staff'].forEach(r=>R.add(r));
   if(T.has('workforce')||T.has('curriculum')||T.has('ai')||T.has('ai-tech'))R.add('educators');
   if(T.has('early-childhood'))R.add('early-childhood-ed');
   if(T.has('higher-ed')||S.has('cc')||S.has('higher-ed'))R.add('higher-ed');
-  if(['students','nutrition','medicaid','special-ed','privatization','early-childhood','curriculum','funding','ai-tech','federal-ed-dept'].some(t=>T.has(t)))R.add('students');
+  if(['students','nutrition','medicaid','special-ed','mental-health','privatization','early-childhood','curriculum','funding','ai-tech','federal-ed-dept'].some(t=>T.has(t)))R.add('students');
   if(S.has('public-employees'))R.add('public-employees');
   if(['paras','custodians','bus','food','clerical','tech-staff'].some(r=>R.has(r)))R.add('psrps');
   return b._roles=R;
@@ -573,6 +573,7 @@ const IMPACT={
   'medicaid':'affects health care for students and their families, and the school services Medicaid helps pay for',
   'students':"affects students' safety, wellbeing or learning",
   'special-ed':'affects services and supports for students with disabilities',
+  'mental-health':"affects mental health care and supports for students and school staff, including counselors, psychologists and social workers",
   'higher-ed':'affects college students, faculty and staff',
   'privatization':'affects how public money flows to private school options instead of public schools',
   'early-childhood':'affects early childhood educators and our youngest learners',
@@ -581,7 +582,7 @@ const IMPACT={
   'ai':"affects how artificial intelligence is used in schools and workplaces, including educators' jobs, teaching and students' learning",
   'ai-tech':"affects technology in classrooms, like cell phones and social media, and the privacy of students' data",
   'curriculum':'affects what and how students are taught and tested'};
-const TOPIC_ORDER=['labor','pensions','health-insurance','unemployment','pay','support-staff','funding','privatization','special-ed','nutrition','medicaid','federal-ed-dept','workforce','early-childhood','higher-ed','ai','ai-tech','curriculum','students'];
+const TOPIC_ORDER=['labor','pensions','health-insurance','unemployment','pay','support-staff','funding','privatization','special-ed','mental-health','nutrition','medicaid','federal-ed-dept','workforce','early-childhood','higher-ed','ai','ai-tech','curriculum','students'];
 // ILGA short titles are abbreviated ("Sch Cd-Wireless Comm Device"); spell them out for a fallback synopsis
 const ABBR=[[/\bSch Cd\b/g,'School Code'],[/\bPen Cd\b/g,'Pension Code'],[/\bVeh Cd\b/g,'Vehicle Code'],[/\bCrim Cd\b/g,'Criminal Code'],[/\bIns Cd\b/g,'Insurance Code'],[/\bInc Tx\b/g,'Income Tax'],[/\bProp Tx\b/g,'Property Tax'],[/\bTrs\b/g,'Teachers\' Retirement System'],[/\bSurs\b/g,'State Universities Retirement System'],[/\bImrf\b/g,'IMRF'],[/\bCtpf\b/g,'Chicago Teachers\' Pension Fund'],[/\bIsbe\b/g,'ISBE'],[/\bIbhe\b/g,'IBHE'],[/\bIccb\b/g,'community college board'],
  [/\bSch\b/g,'school'],[/\bEduc\b/g,'education'],[/\bComm\b/g,'communication'],[/\bUni?v?\b/g,'university'],[/\bEmpl\b/g,'employee'],[/\bApprop\b/g,'appropriations'],[/\bLic\b/g,'license'],[/\bSchlrshp\b/g,'scholarship'],[/\bQlfd\b/g,'qualified'],[/\bDist\b/g,'district'],[/\bBd\b/g,'board'],[/\bDept\b/g,'department'],[/\bSvcs?\b/g,'services'],[/\bTchr\b/g,'teacher'],[/\bStdnt\b/g,'student'],[/\bReq\b/g,'requirements'],[/\bProg\b/g,'program'],[/\bTech\b/g,'technology'],[/\bAi\b/g,'AI'],[/\bSped\b/g,'special education'],[/\bCc\b/g,'community college'],[/\bGovt?\b/g,'government'],[/\bAdmin\b/g,'administration'],[/\bInfo\b/g,'information'],[/\bAsst\b/g,'assistance'],[/\bMgmt\b/g,'management'],[/\bSchlrs\b/g,'scholars']];
