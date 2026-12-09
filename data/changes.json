@@ -1,1 +1,24 @@
-[]
+[
+ {
+  "date": "2026-12-09",
+  "id": "isbe-189",
+  "number": "ISBE",
+  "title": "Proposed Amendments for Parts 1 (Public Schools Evaluation, Recognition And Supervision) & 120 (Pupil Transportation Reimbursement)",
+  "level": "RULE",
+  "status": "rule-review",
+  "status_label": "ISBE rule: comment period closed",
+  "url": "https://www.isbe.net/Documents/23-1RG-P-and-23-120RG-P.pdf",
+  "law": ""
+ },
+ {
+  "date": "2026-12-09",
+  "id": "isbe-186",
+  "number": "ISBE",
+  "title": "Proposed Amendments for Parts 1 (Public Schools Evaluation, Recognition and Supervision) & 50 (Evaluation of Educator Licensed Employees Under Articles 24a and 34 of the School Code)",
+  "level": "RULE",
+  "status": "rule-review",
+  "status_label": "ISBE rule: comment period closed",
+  "url": "https://www.isbe.net/Documents/23-1RG-P23-50RG-p.pdf",
+  "law": ""
+ }
+]

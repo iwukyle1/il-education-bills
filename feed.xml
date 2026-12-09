@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Illinois Education Bill Tracker - status changes</title>
-  <id>./feed.xml</id>
-  <updated>2026-12-08T17:23:43Z</updated>
-  <link href="./"/>
-
+  <id>https://iwukyle1.github.io/il-education-bills/feed.xml</id>
+  <updated>2026-12-09T10:48:26Z</updated>
+  <link href="https://iwukyle1.github.io/il-education-bills/"/>
+  <entry>
+    <title>ISBE: ISBE rule: comment period closed</title>
+    <id>isbe-189-rule-review-2026-12-09</id>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <link href="https://iwukyle1.github.io/il-education-bills/#bill=isbe-189"/>
+    <summary>Proposed Amendments for Parts 1 (Public Schools Evaluation, Recognition And Supervision) &amp; 120 (Pupil Transportation Reimbursement)</summary>
+  </entry>
+  <entry>
+    <title>ISBE: ISBE rule: comment period closed</title>
+    <id>isbe-186-rule-review-2026-12-09</id>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <link href="https://iwukyle1.github.io/il-education-bills/#bill=isbe-186"/>
+    <summary>Proposed Amendments for Parts 1 (Public Schools Evaluation, Recognition and Supervision) &amp; 50 (Evaluation of Educator Licensed Employees Under Articles 24a and 34 of the School Code)</summary>
+  </entry>
 </feed>

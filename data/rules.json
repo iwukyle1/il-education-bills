@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T19:45+00:00",
+ "updated": "2026-12-09T10:48+00:00",
  "parts": {
   "1": "Public Schools Evaluation, Recognition And Supervision",
   "50": "Evaluation Of Educator Licensed Employees Under Articles 24A And 34 Of The School Code",
@@ -35,12 +35,9 @@
    "posted": "2026-04-06",
    "modified": "2026-06-22",
    "first_seen": "2026-12-08",
-   "last_seen": "2026-12-08",
-   "jcar": {
-    "register": "26 Ill. Reg. 8477",
-    "pdf": "https://ilga.gov/documents/commission/jcar/SecondNotices/230001-2608477r02.pdf"
-   },
-   "stage": "jcar",
+   "last_seen": "2026-12-09",
+   "jcar": null,
+   "stage": "review",
    "bills": [
     "IL-104-SB28"
    ]
@@ -72,12 +69,9 @@
    "posted": "2026-06-22",
    "modified": "2026-06-22",
    "first_seen": "2026-12-08",
-   "last_seen": "2026-12-08",
-   "jcar": {
-    "register": "26 Ill. Reg. 8477",
-    "pdf": "https://ilga.gov/documents/commission/jcar/SecondNotices/230001-2608477r02.pdf"
-   },
-   "stage": "jcar",
+   "last_seen": "2026-12-09",
+   "jcar": null,
+   "stage": "review",
    "bills": []
   },
   {
@@ -104,10 +98,12 @@
    "posted": "2026-11-17",
    "modified": "2026-11-17",
    "first_seen": "2026-12-08",
-   "last_seen": "2026-12-08",
+   "last_seen": "2026-12-09",
    "jcar": null,
    "stage": "comment",
-   "bills": []
+   "bills": [
+    "IL-104-SB1560"
+   ]
   },
   {
    "id": "isbe-191",
@@ -127,7 +123,7 @@
    "posted": "2026-12-07",
    "modified": "2026-12-07",
    "first_seen": "2026-12-08",
-   "last_seen": "2026-12-08",
+   "last_seen": "2026-12-09",
    "jcar": null,
    "stage": "comment",
    "bills": []
