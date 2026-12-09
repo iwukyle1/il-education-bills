@@ -390,7 +390,7 @@ function matches(b){
   if(F.sector&&!(b.sectors||[]).includes(F.sector))return false;
   if(F.group&&!rolesFor(b).has(F.group))return false;
   if(F.topics.size&&!(b.topics||[]).some(t=>F.topics.has(t)))return false;
-  if(F.status){if(F.status==='hearing'){if(!(b.slip_links||[]).length&&!(b.hearing&&b.hearing.date>=chiToday()))return false;}else if(F.status==='slip'){if(b.level!=='IL'||['law','vetoed','dead','to-executive'].includes(b.status))return false;}else if(F.status==='active'){if(['law','vetoed','dead'].includes(b.status))return false;}else if(F.status==='passed-any'){if(!(b.passed||[]).length&&!['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))return false;}else if(F.status==='committee'){if(!['introduced','committee'].includes(b.status))return false;}else if(b.status!==F.status)return false;}
+  if(F.status){if(F.status==='hearing'){if(!(b.slip_links||[]).length&&!(b.hearing&&b.hearing.date>=chiToday()))return false;}else if(F.status==='slip'){if(!slipSoon(b))return false;}else if(F.status==='active'){if(['law','vetoed','dead'].includes(b.status))return false;}else if(F.status==='passed-any'){if(!(b.passed||[]).length&&!['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))return false;}else if(F.status==='committee'){if(!['introduced','committee'].includes(b.status))return false;}else if(b.status!==F.status)return false;}
   if(F.pos){const i=pcode(pos(b,'ift')),a=pcode(pos(b,'aft'));
     if(F.pos==='any'&&!i&&!a)return false;if(F.pos==='S'&&i!=='S'&&a!=='S')return false;if(F.pos==='O'&&i!=='O'&&a!=='O')return false;
     if(F.pos==='IS'&&i!=='S')return false;if(F.pos==='IO'&&i!=='O')return false;if(F.pos==='AS'&&a!=='S')return false;if(F.pos==='AO'&&a!=='O')return false;}
@@ -452,8 +452,19 @@ function steps(b){
   return `<ol class="steps" aria-label="Progress">${li}${dead}</ol>`;
 }
 function ilgaStatus(b){const m=b.id.match(/^IL-(\d+)-([A-Z]+)(\d+)$/);return m?`https://www.ilga.gov/Legislation/BillStatus?DocNum=${m[3]}&GAID=${+m[1]-86}&DocTypeID=${m[2]}`:b.url;}
+// Can someone file a witness slip on this bill soon? Slips are taken only at committee hearings, so:
+// yes if a hearing is posted; yes if the bill is still waiting for a committee in its current chamber;
+// no once it has passed both chambers or gone to the governor, or is already on the floor calendar.
+function slipSoon(b){
+  if(b.level!=='IL'||!/^(HB|SB)/.test(b.number))return false;
+  if(['law','vetoed','dead','to-executive'].includes(b.status))return false;
+  if(META.ga_session&&b.session&&b.session!==META.ga_session)return false;
+  if((b.slip_links||[]).length||(b.hearing&&b.hearing.date>=chiToday()))return true;
+  if(b.status==='passed-both')return false;
+  if(/(2nd|3rd|second|third) reading|order of concurrence|calendar order|passed both|sent to the governor|to the governor/i.test(b.last_action||''))return false;
+  return ['introduced','committee','passed-one'].includes(b.status);}
 function slipHelp(b){
-  if(b.level!=='IL'||['law','vetoed','dead','to-executive'].includes(b.status)||!/^(HB|SB)/.test(b.number))return '';
+  if(!slipSoon(b))return '';
   const p=pos(b,'ift'),c=pcode(p),role=c==='S'?'Proponent':c==='O'?'Opponent':'';
   const txt=`Firm/Business or Agency: Self\nTitle: (your job title, e.g. Teacher, Paraprofessional, Custodian)\nRepresentation: Self\nPosition: ${role||'Proponent or Opponent — your choice'}\nTestimony: Record of Appearance Only`;
   return `<details class="slip"><summary>📝 File a witness slip on ${esc(b.number)}${role?` — IFT is a ${role.toLowerCase()}`:''}${(b.slip_links||[]).length?' · <span class="hearing">Hearing posted</span>':''}</summary>
