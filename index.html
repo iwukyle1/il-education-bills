@@ -35,6 +35,9 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .wk .pc.S{background:#e6f2ea;color:#1d6b3a}.wk .pc.O{background:#fbe9e7;color:#a32a1a}
 .wk .cnl{color:#a32a1a;font-weight:700}
 .wk.quiet{border-width:1px;padding:10px 14px}.wk.quiet h2{font-size:17px}
+.res{margin:8px 0 0;border-left:4px solid #8a5a00;background:#fdf8ee;border-radius:6px;padding:6px 10px;font-size:.92rem}
+.res summary{cursor:pointer;font-weight:600;color:#6b4700}
+.res ul{margin:6px 0 2px;padding-left:20px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .stat:hover,.stat:focus-visible{border-color:var(--navy);box-shadow:0 2px 8px rgba(29,53,87,.12);outline:none}
@@ -208,7 +211,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
 <optgroup label="Higher education"><option value="higher-ed">Community college &amp; university faculty and staff</option><option value="adjuncts">Adjunct &amp; non-tenure-track faculty</option></optgroup>
 <optgroup label="Other members"><option value="healthcare">Nurses &amp; healthcare workers</option><option value="public-employees">State &amp; public employees</option><option value="retirees">Retirees</option></optgroup>
 <optgroup label="Families"><option value="students">Students &amp; parents</option></optgroup></select></label>
-    <label class="f">Union position<select id="pos"><option value="">Any</option><option value="any">IFT or AFT took a position</option><option value="S">IFT or AFT supports</option><option value="O">IFT or AFT opposes</option><option value="IS">IFT supports</option><option value="IO">IFT opposes</option><option value="AS">AFT supports</option><option value="AO">AFT opposes</option></select></label>
+    <label class="f">Union position<select id="pos"><option value="">Any</option><option value="any">IFT or AFT took a position</option><option value="res">Related to an IFT or AFT resolution</option><option value="S">IFT or AFT supports</option><option value="O">IFT or AFT opposes</option><option value="IS">IFT supports</option><option value="IO">IFT opposes</option><option value="AS">AFT supports</option><option value="AO">AFT opposes</option></select></label>
     <label class="f">Status<select id="status"><option value="">Any status</option><option value="active">Still moving (not law, not dead)</option><option value="hearing">Hearing posted: file a witness slip now</option><option value="slip">Can file a witness slip (active Illinois bills)</option><option value="committee">Introduced / in committee</option><option value="passed-any">Passed at least one chamber</option><option value="passed-one">Passed one chamber only</option><option value="passed-both">Passed both chambers</option><option value="to-executive">Sent to governor/president</option><option value="law">Became law</option><option value="vetoed">Vetoed</option></select></label>
     <label class="f">Sort<select id="sort"><option value="recent">Latest action first</option><option value="position">Union position first</option><option value="introduced">Newest introduced</option><option value="number">Bill number</option></select></label>
     <div class="full"><div class="chips" id="topics" aria-label="Topics"></div></div>
@@ -317,11 +320,11 @@ Promise.all([
   get('data/bills.json'),
   get(LEG+'data/slips.json',1),get(LEG+'data/state_reasons.json',1),get(LEG+'data/aft_positions.json',1),
   get(LEG+'data/house_reps.json',1),get(LEG+'data/senate_reps.json',1),get(LEG+'data/congress_reps.json',1),get(LEG+'data/meta.json',1),
-  get('data/hearings.json',1)
-]).then(([B,S,R,A,hr,sr,cr,lm,HG])=>{HEAR=HG||{hearings:[]};
+  get('data/hearings.json',1),get('data/ift_resolutions.json',1),get('data/aft_resolutions.json',1)
+]).then(([B,S,R,A,hr,sr,cr,lm,HG,RS,RA])=>{HEAR=HG||{hearings:[]};RES=[RS,RA].filter(Boolean);RES.forEach(f=>f.resolutions.forEach(r=>{r.org=f.org;r.conv=f.convention;r.src=f.source;r._m=new RegExp(r.match,'i');r._a=r.against?new RegExp(r.against,'i'):null;}));
   META=B.meta||{};BILLS=B.bills||[];Object.assign(TL,META.topic_labels||{});
   SLIPS=(S&&S.b)||{};REASONS=(R&&R.bills)||{};AFTP=(A&&A.bills)||{};HR=hr||[];SR=sr||[];CR=cr||[];LMETA=lm||{};
-  BILLS.forEach(b=>{b.number=b.number||b.id;b.title=b.title||b.number;b.summary=b.summary||'';b.chamber=b.chamber||'';b.session=b.session||'';BYID[b.id]=b;b._s=normSearch([b.number,b.number.replace(/[\s.]/g,''),b.title,b.summary,b.sponsor,b.cosponsors||'',b.last_action,b.chamber,b.session,b.law||'',(b.topics||[]).map(t=>TL[t]).join(' '),(b.sectors||[]).join(' '),(pos(b,'ift')||{}).why||'',(pos(b,'aft')||{}).why||''].join(' '));});
+  BILLS.forEach(b=>{b.number=b.number||b.id;b.title=b.title||b.number;b.summary=b.summary||'';b.chamber=b.chamber||'';b.session=b.session||'';BYID[b.id]=b;b._res=resFor(b);b._s=normSearch([b._res.map(r=>r.org+' resolution '+r.title).join(' '),b.number,b.number.replace(/[\s.]/g,''),b.title,b.summary,b.sponsor,b.cosponsors||'',b.last_action,b.chamber,b.session,b.law||'',(b.topics||[]).map(t=>TL[t]).join(' '),(b.sectors||[]).join(' '),(pos(b,'ift')||{}).why||'',(pos(b,'aft')||{}).why||''].join(' '));});
   $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
   (HEAR.hearings||[]).forEach(h=>{if(h.cancelled)return;h.bills.forEach(id=>{const b=BYID[id];if(b&&(!b.hearing||b.hearing.date<chiToday()||h.date<b.hearing.date))b.hearing={date:h.date,time:h.time,committee:h.chamber+' '+h.committee,location:h.location,url:h.url};});});
   initFilters();readHash();render();renderStats();renderWeek();renderLaws();if(MY)renderMyBanner();
@@ -330,6 +333,12 @@ Promise.all([
   if(location.hash.startsWith('#bill='))openBill(decodeURIComponent(location.hash.slice(6)));
 }).catch(e=>{$('#list').innerHTML=`<div class="empty">Could not load the bill list (${esc(e.message)}). If you opened this file directly from your computer, view it on the published GitHub Pages site instead.</div>`;});
 
+// ---------- IFT convention resolutions ----------
+let RES=[];
+function resFor(b){const t=(b.title||'')+' '+(b.summary||'');return RES.flatMap(f=>f.resolutions).filter(r=>(!r.level||r.level===b.level)&&(r._m.test(t)||(r._a&&r._a.test(t))));}
+function resHTML(b){const L=b._res||[];if(!L.length)return '';
+  const orgs=[...new Set(L.map(r=>r.org))];
+  return `<details class="res"><summary>📜 Related to ${orgs.join(' and ')} convention resolution${L.length===1?'':'s'}: ${L.map(r=>esc(r.title)).join('; ')}</summary><ul>${L.map(r=>`<li><b>${esc(r.org)}${r.n?' Resolution '+esc(r.n):''}: <a href="${esc(r.url||r.src)}" target="_blank" rel="noopener">${esc(r.title)}</a>.</b> ${esc(r.summary)} <span class="note">(${esc(r.conv)})</span></li>`).join('')}</ul><p class="note" style="margin:4px 0 0">These resolutions set union priorities. This bill touches the same issue; that is not an IFT or AFT position on this specific bill unless one is shown above.</p></details>`;}
 // ---------- this week in Springfield ----------
 let HEAR={hearings:[]};
 const chiToday=(off=0)=>new Date(Date.now()+off*864e5).toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
@@ -392,7 +401,7 @@ function matches(b){
   if(F.topics.size&&!(b.topics||[]).some(t=>F.topics.has(t)))return false;
   if(F.status){if(F.status==='hearing'){if(!(b.slip_links||[]).length&&!(b.hearing&&b.hearing.date>=chiToday()))return false;}else if(F.status==='slip'){if(!slipSoon(b))return false;}else if(F.status==='active'){if(['law','vetoed','dead'].includes(b.status))return false;}else if(F.status==='passed-any'){if(!(b.passed||[]).length&&!['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))return false;}else if(F.status==='committee'){if(!['introduced','committee'].includes(b.status))return false;}else if(b.status!==F.status)return false;}
   if(F.pos){const i=pcode(pos(b,'ift')),a=pcode(pos(b,'aft'));
-    if(F.pos==='any'&&!i&&!a)return false;if(F.pos==='S'&&i!=='S'&&a!=='S')return false;if(F.pos==='O'&&i!=='O'&&a!=='O')return false;
+    if(F.pos==='res'&&!(b._res||[]).length)return false;    if(F.pos==='any'&&!i&&!a)return false;if(F.pos==='S'&&i!=='S'&&a!=='S')return false;if(F.pos==='O'&&i!=='O'&&a!=='O')return false;
     if(F.pos==='IS'&&i!=='S')return false;if(F.pos==='IO'&&i!=='O')return false;if(F.pos==='AS'&&a!=='S')return false;if(F.pos==='AO'&&a!=='O')return false;}
   if(F.q){const q=normSearch(F.q).replace(/\b(hb|sb|hr|s|hres|sres|hjres|sjres|sr|hjr|sjr)\s+(\d)/g,'$1$2');const words=q.split(' ').filter(Boolean);if(!words.every(w=>b._s.includes(w)))return false;}
   return true;
@@ -689,6 +698,7 @@ function card(b){
   ${textHTML(b)}
   ${ruleBoxHTML(b)}
   <div class="pos">${b.level==='IL'||ift?pbox('IFT',ift):''}${pbox('AFT',aft)}</div>
+  ${resHTML(b)}
   ${slipHelp(b)}
   ${govHelp(b)}
   ${legHelp(b)}

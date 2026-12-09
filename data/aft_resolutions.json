@@ -1,0 +1,241 @@
+{
+ "org": "AFT",
+ "source": "https://www.aft.org/resolutions-adopted-convention-2026",
+ "convention": "2026 AFT Convention",
+ "note": "Summaries are drawn from each resolution's title; follow the link for the full text. Bills are linked by keywords in their title and summary, so a match means the bill touches that issue, not that AFT has taken a position on the bill.",
+ "resolutions": [
+  {
+   "n": "",
+   "title": "Protecting the Right to Vote",
+   "summary": "AFT backs protecting the right to vote.",
+   "url": "https://www.aft.org/resolution/protecting-right-vote",
+   "match": "voting rights|right to vote|voter (registration|ID|purge)|election (law|integrity)|John Lewis|SAVE Act",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Preparing for the Age of AI",
+   "summary": "AFT wants AI policy that protects democracy, workers, students and the planet.",
+   "url": "https://www.aft.org/resolution/preparing-age-artificial-intelligence-protecting-democracy-workers-students-and-planet",
+   "match": "artificial intelligence|\\bAI\\b|generative|algorithm|automated decision",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Fight for Affordability",
+   "summary": "AFT is fighting for affordability and a better quality of life for working families.",
+   "url": "https://www.aft.org/resolution/fight-affordability-and-improved-quality-life",
+   "match": "affordab|cost of living|child tax credit|minimum wage|housing cost",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Defense of Public Education",
+   "summary": "AFT calls for civic action in defense of public education.",
+   "url": "https://www.aft.org/resolution/may-1-day-civic-action-and-defense-public-education",
+   "match": "department of education|title i\\b|public education|education funding",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "No Withholding of Teacher Salaries",
+   "summary": "AFT opposes governments withholding teachers' pay as a weapon.",
+   "url": "https://www.aft.org/resolution/governments-must-not-use-withholding-salaries-weapon-against-teachers",
+   "match": "withh\\w* .{0,30}(salar|pay|wage)|back pay|furlough|shutdown",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Federal Collective Bargaining Rights",
+   "summary": "AFT will defend collective bargaining rights for federal employees, including overseas federal educators.",
+   "url": "https://www.aft.org/resolution/protecting-federal-collective-bargaining-rights-and-supporting-overseas-federal",
+   "match": "federal (employee|workforce|worker)|collective bargaining|schedule f|civil service|DoDEA|PRO Act|right to organize",
+   "against": "",
+   "level": "US"
+  },
+  {
+   "n": "",
+   "title": "Supporting the LGBTQIA+ Community",
+   "summary": "AFT supports LGBTQIA+ students, members and communities.",
+   "url": "https://www.aft.org/resolution/supporting-lgbtqia-community",
+   "match": "LGBTQ|transgender|gender identity|sexual orientation|title ix",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Immigrant Families and ICE",
+   "summary": "AFT stands with immigrant families and wants ICE kept out of schools and communities.",
+   "url": "https://www.aft.org/resolution/aft-stands-solidarity-immigrant-families-demands-action-get-ice-out-communities",
+   "match": "immigra|\\bICE\\b|immigration and customs enforcement|undocumented|deport|DACA|sanctuary|plyler",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Child Labor",
+   "summary": "AFT opposes child labor and U.S. violations of international labor standards.",
+   "url": "https://www.aft.org/resolution/us-violations-ilo-convention-child-labor",
+   "match": "child labor|youth employment|minors? .{0,20}work",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Due Process for Contingent Faculty",
+   "summary": "AFT backs due-process rights and model legislation for contingent (adjunct and non-tenure-track) faculty.",
+   "url": "https://www.aft.org/resolution/support-due-process-rights-contingent-faculty-and-create-model-legislation-and-contract",
+   "match": "non.tenure|adjunct|contingent faculty|part.time faculty",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Expand Pell and Support Minority-Serving Institutions",
+   "summary": "AFT supports expanding Pell Grants and strengthening minority-serving institutions.",
+   "url": "https://www.aft.org/resolution/strengthening-minority-serving-institutions-expanding-pell-and-creating-educational",
+   "match": "\\bPell\\b|HBCU|minority.serving|hispanic.serving|tribal college|TRIO|student aid|student loan|college affordab|public service loan forgiveness|PSLF",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Pre-Contract Unionism in Higher Ed",
+   "summary": "AFT supports organizing in higher education before a first contract.",
+   "url": "https://www.aft.org/resolution/supporting-pre-contract-unionism-higher-ed",
+   "match": "graduate (student|worker|assistant)|higher education .{0,30}(union|bargain)|union .{0,30}(faculty|universit)",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Show Up for PSRPs",
+   "summary": "AFT calls for better pay, respect and support for paraprofessionals and school-related personnel.",
+   "url": "https://www.aft.org/resolution/time-show-psrps-they-show-our-schools-students-and-communities",
+   "match": "paraprofessional|educational support personnel|support staff|\\bPSRP|school.related personnel|custodian|bus driver|food service",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Minimum Starting Wage for PSRPs",
+   "summary": "AFT supports a minimum starting wage and wage bargaining for PSRPs.",
+   "url": "https://www.aft.org/resolution/establishing-minimum-starting-rate-and-supporting-universal-wage-bargaining-psrps",
+   "match": "paraprofessional|support staff|\\bPSRP|minimum (wage|salary)",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Safe Staffing Ratios",
+   "summary": "AFT wants national safe staffing ratios for nurses and health professionals.",
+   "url": "https://www.aft.org/resolution/escalating-code-red-campaign-mandate-national-safe-staffing-ratios",
+   "match": "staffing ratio|nurse staffing|safe staffing|school nurse",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Student and Educator Well-Being",
+   "summary": "AFT supports student and educator well-being, including mental health, to strengthen teaching and learning.",
+   "url": "https://www.aft.org/resolution/supporting-student-and-educator-well-being-strengthen-teaching-and-learning",
+   "match": "mental health|well.being|social.emotional|counselor|social worker|psycholog|behavioral health",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Tax Justice",
+   "summary": "AFT backs tax justice for workers and closing the tax gap.",
+   "url": "https://www.aft.org/resolution/fighting-tax-justice-american-workers-addressing-tax-gap",
+   "match": "\\btax (gap|cut|loophole|justice)|\\bIRS\\b|reconciliation|wealth tax|corporate tax",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Violence Is Not Part of the Job",
+   "summary": "AFT wants protections against workplace violence for members.",
+   "url": "https://www.aft.org/resolution/aft-members-refuse-accept-violence-part-job",
+   "match": "workplace violence|assault\\w* .{0,30}(teacher|educator|staff|employee)|violence against",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Housing for Public-Sector Members",
+   "summary": "AFT supports union-backed housing models for public-sector workers.",
+   "url": "https://www.aft.org/resolution/advancing-union-backed-housing-models-aft-public-sector-members",
+   "match": "educator housing|workforce housing|teacher housing|affordable housing",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Early Reading",
+   "summary": "AFT recommits to strong early reading instruction and support.",
+   "url": "https://www.aft.org/resolution/recommitting-early-reading-instruction-and-support",
+   "match": "literacy|reading instruction|science of reading|dyslexi",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Oppose Vouchers",
+   "summary": "AFT opposes vouchers and wants public money kept in public schools.",
+   "url": "https://www.aft.org/resolution/keep-public-funds-public-schools-oppose-vouchers",
+   "match": "voucher|tax.credit scholarship|education savings account|educational choice for children|school choice|education freedom",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Organizing Retirees",
+   "summary": "AFT will organize retirees to build union power.",
+   "url": "https://www.aft.org/resolution/organizing-retirees-build-power",
+   "match": "retiree|social security|windfall elimination|government pension offset|\\bWEP\\b|\\bGPO\\b|medicare",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Responsible Pension Investing",
+   "summary": "AFT supports pension and retirement investments that benefit workers.",
+   "url": "https://www.aft.org/resolution/fighting-responsible-capital-stewardship-benefit-american-workers",
+   "match": "pension (fund|invest)|fiduciary|\\bESG\\b|retirement (plan|savings) invest",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Health Care as a Human Right",
+   "summary": "AFT affirms health care as a human right and opposes the financialization of health care.",
+   "url": "https://www.aft.org/resolution/affirming-health-global-human-right-and-opposing-financialization-healthcare",
+   "match": "medicaid|medicare|affordable care act|\\bACA\\b|health insurance|health care|private equity .{0,30}(hospital|health)|premium",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Gun Violence in Schools",
+   "summary": "AFT wants secure firearm storage and action on gun violence as a school safety and public health issue.",
+   "url": "https://www.aft.org/resolution/address-secure-firearms-storage-and-fight-gun-violence-school-communities-workplace",
+   "match": "firearm|\\bguns?\\b|safe storage|school shooting|arming teachers",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Health Equity for LGBTQIA+ People",
+   "summary": "AFT backs medical research, health care access and health equity for LGBTQIA+ communities.",
+   "url": "https://www.aft.org/resolution/protecting-medical-research-healthcare-access-and-health-equity-lgbtqia-communities",
+   "match": "NIH|medical research|gender.affirming|LGBTQ .{0,30}health",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Reproductive Health and Gender-Affirming Care",
+   "summary": "AFT defends access to reproductive health care and gender-affirming care.",
+   "url": "https://www.aft.org/resolution/defending-bodily-autonomy-shielding-reproductive-health-and-gender-affirming-care",
+   "match": "reproductive|abortion|contracepti|gender.affirming|IVF",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Quality Child Care",
+   "summary": "AFT supports making quality, affordable child care a reality.",
+   "url": "https://www.aft.org/resolution/making-quality-childcare-reality",
+   "match": "child ?care|early (childhood|learning)|head start|pre.?k\\b|preschool",
+   "against": ""
+  },
+  {
+   "n": "",
+   "title": "Veterans and Military Families",
+   "summary": "AFT supports veterans, active-duty service members and their families.",
+   "url": "https://www.aft.org/resolution/supporting-veterans-active-duty-service-members-and-their-families",
+   "match": "veteran|military (famil|child|connected)|impact aid|service member",
+   "against": ""
+  }
+ ]
+}

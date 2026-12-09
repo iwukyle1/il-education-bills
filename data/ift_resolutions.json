@@ -1,0 +1,176 @@
+{
+ "source": "https://www.ift-aft.org/resolutions",
+ "convention": "2025 IFT Convention",
+ "note": "Resolutions adopted by IFT convention delegates. Bills are linked to a resolution by keywords in their title and summary, so a match means the bill touches that issue, not that IFT has taken a position on the bill.",
+ "resolutions": [
+  {
+   "n": "02",
+   "title": "Defending Public Education",
+   "summary": "IFT will lobby for full school funding and fair pay, support underserved students, and oppose privatization such as charter and voucher expansion.",
+   "match": "evidence.based funding|\\bEBF\\b|school funding|education funding|supplemental (appropriation|budget)|mandated categorical|title i\\b|appropriat\\w* .{0,40}(school|education|ISBE)",
+   "against": "voucher|tax.credit scholarship|invest in kids|education savings account|\\bcharter school|school choice|privatiz",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "03",
+   "title": "Investing in Public Good: Sustainable Revenue",
+   "summary": "IFT supports a progressive income tax amendment and closing corporate loopholes, and rejects austerity cuts.",
+   "match": "progressive (income )?tax|graduated income tax|fair tax|corporate (tax )?loophole|millionaire|revenue",
+   "against": "austerity|across.the.board cut|spending cap|tax cap|property tax freeze",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "04",
+   "title": "Equitable Public University Funding Formula",
+   "summary": "IFT backs more higher-education funding, distributed by each university's need as recommended by the state's equitable funding commission.",
+   "match": "adequacy.target|equitable (public )?university funding|university funding formula|higher education funding|appropriat\\w* .{0,40}(universit|higher education)|MAP grant|monetary award program",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "05",
+   "title": "AI in Our Schools and Workplaces",
+   "summary": "IFT wants workers consulted before AI is adopted, opposes untested or unnecessary AI, and wants key education decisions kept with people.",
+   "match": "artificial intelligence|\\bAI\\b|generative|algorithm|automated decision",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "06",
+   "title": "Rural Matters",
+   "summary": "IFT supports rural access to education, health care, utilities and public services.",
+   "match": "\\brural\\b",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "08",
+   "title": "Neurodiversity Initiative",
+   "summary": "IFT will push for state and campus policy changes that support neurodivergent students.",
+   "match": "neurodiver|autis|dyslexi|\\bADHD\\b|learning disabilit",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "09",
+   "title": "Retiring with Dignity: Retiree Engagement",
+   "summary": "IFT supports retirees' ability to retire with dignity and stay engaged in the union.",
+   "match": "retiree|\\bTRIP\\b|\\bCIP\\b|retired teacher|annuitant",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "10",
+   "title": "Teacher Preparation Program Revisions",
+   "summary": "IFT seeks legislation making ILTS content tests a co-requisite (not a prerequisite) for student teaching, and alternatives to the testing framework.",
+   "match": "student teach|content.area test|\\bILTS\\b|edTPA|educator preparation|teacher preparation|licensure test",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "12",
+   "title": "Fortifying Our Union Against Anticipated Attacks",
+   "summary": "IFT will protect union strength and back legislation protecting vulnerable students (including immigrant and LGBTQ+ students) and reproductive rights.",
+   "match": "immigra|undocumented|LGBTQ|transgender|reproductive|abortion|union (dues|membership) protect|worker freedom",
+   "against": "right.to.work|paycheck protection|dues deduction (ban|prohibit)",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "13",
+   "title": "Safeguarding Academic Freedom",
+   "summary": "IFT defends academic freedom and opposes mandates that infringe on it or on diversity, equity and inclusion work.",
+   "match": "academic freedom|book ban|freedom to read|tenure",
+   "against": "(ban|prohibit|eliminat)\\w* .{0,30}(diversity|DEI|equity|divisive concept|critical race)|divisive concept",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "14",
+   "title": "Equity and Faculty Voice in Dual Credit",
+   "summary": "IFT supports quality dual credit with accountability, qualified instructors and faculty protections, and opposes centralized credentialing.",
+   "match": "dual credit|dual enrollment",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "15",
+   "title": "Unemployment Benefits for Striking Workers",
+   "summary": "IFT will push for an Illinois law letting workers on strike apply for unemployment insurance.",
+   "match": "(strik\\w*|labor dispute).{0,80}unemployment|unemployment.{0,80}(strik|labor dispute)",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "16",
+   "title": "Financial Transparency at Public Universities",
+   "summary": "IFT supports requiring audited financial statements for each public university and sending new money to individual universities rather than systems.",
+   "match": "universit\\w* .{0,40}(audit|financial statement|transparen)|(audit|financial statement|transparen)\\w* .{0,40}universit",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "18",
+   "title": "People Over Pentagon",
+   "summary": "IFT asks members of Congress to co-sponsor H.R. 1134 to move military spending toward human needs.",
+   "match": "people over pentagon|pentagon",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "19",
+   "title": "Retiring with Dignity: Tier 2 Pension Fix",
+   "summary": "IFT will work with the We Are One coalition for Tier 2 pension reform and sustainable pension funding.",
+   "match": "tier (2|ii)\\b|pension|\\bTRS\\b|\\bSURS\\b|\\bIMRF\\b|retirement system|safe harbor",
+   "against": "pension (cut|reduc)|reduce\\w* .{0,30}(annuit|pension|COLA|benefit)|cost.of.living .{0,20}(reduc|eliminat|freez)",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "21",
+   "title": "Staff Shortages and Filling Vacancies",
+   "summary": "IFT opposes privatization and headcount cuts and wants state money and faster hiring to fill public-employee vacancies.",
+   "match": "shortage|vacanc|recruit\\w* .{0,30}(educator|teacher|staff)|retention|substitute teacher|grow your own",
+   "against": "outsourc|contract\\w* out|privatiz",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "22",
+   "title": "Safe and Culturally Responsive Schools",
+   "summary": "IFT supports trauma-informed training, restorative practices, de-escalation training, safety and re-entry plans, and mental health funding.",
+   "match": "trauma.informed|restorative|de.escalation|school safety|mental health|social.emotional|counselor|social worker|psycholog|behavioral health|violence",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "23",
+   "title": "$22 Minimum Starting Wage for PSRPs",
+   "summary": "IFT supports a $22-an-hour minimum starting wage for school support staff, indexed to inflation, and wage bargaining for PSRPs.",
+   "match": "paraprofessional|educational support personnel|support staff|\\bPSRP|minimum (wage|salary)|custodian|bus driver|food service",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "24",
+   "title": "Non-Tenure-Track Faculty Bill of Rights",
+   "summary": "IFT backs a bill of rights for non-tenure-track faculty and a state commission on their working conditions.",
+   "match": "non.tenure|adjunct|contingent faculty|part.time faculty",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "26",
+   "title": "Special Educator Caseload and Workload",
+   "summary": "IFT wants statewide caseload and class-size limits for special educators, stable special-ed funding and a state workload tool.",
+   "match": "special education|caseload|class size|\\bIEP\\b|students with disabilit|\\bIDEA\\b|individuals with disabilities education",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  },
+  {
+   "n": "27",
+   "title": "Decarbonizing Public School Buildings",
+   "summary": "IFT supports using clean-energy funds and no-interest loans to decarbonize school and public buildings, prioritizing low-income communities.",
+   "match": "decarboni|clean energy|solar|geothermal|energy efficien|school building .{0,30}(energy|emission)|electric (school )?bus",
+   "against": "",
+   "url": "https://www.ift-aft.org/resolutions"
+  }
+ ],
+ "org": "IFT"
+}
