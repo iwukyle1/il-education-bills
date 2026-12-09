@@ -975,7 +975,14 @@
    "higher-ed"
   ],
   "featured": true,
-  "note": "Companion: SB 4248 (Guzman)."
+  "note": "Companion: SB 4248 (Guzman).",
+  "ift": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "IFT led the fall 2026 push for a supplemental education budget, calling for exactly what this bill provides: $400 million more for Evidence-Based Funding and $100 million for mandated categoricals such as special education and transportation. IFT leaders urged lawmakers to pass it to head off school layoffs and cuts across Illinois.",
+   "source": "https://chicago.suntimes.com/education/2026/12/02/some-illinois-lawmakers-are-pushing-to-increase-funding-for-schools-during-veto-session-what-to-know",
+   "source_label": "Chicago Sun-Times, Dec. 2, 2026"
+  }
  },
  {
   "id": "IL-104-SB4248",
@@ -1001,6 +1008,13 @@
    "cc",
    "higher-ed"
   ],
-  "featured": true
+  "featured": true,
+  "ift": {
+   "position": "Supports",
+   "basis": "official",
+   "why": "IFT led the fall 2026 push for a supplemental education budget, calling for exactly what this bill provides: $400 million more for Evidence-Based Funding and $100 million for mandated categoricals such as special education and transportation. IFT leaders urged lawmakers to pass it to head off school layoffs and cuts across Illinois.",
+   "source": "https://chicago.suntimes.com/education/2026/12/02/some-illinois-lawmakers-are-pushing-to-increase-funding-for-schools-during-veto-session-what-to-know",
+   "source_label": "Chicago Sun-Times, Dec. 2, 2026"
+  }
  }
 ]
