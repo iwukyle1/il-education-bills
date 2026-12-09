@@ -67,6 +67,13 @@ input[type=search],input[type=text],select{width:100%;padding:10px 11px;border:1
 .card h3 a{color:var(--ink);text-decoration:none}
 .card h3 a:hover{text-decoration:underline}
 .sum{margin:0 0 8px;color:var(--ink2)}
+.tag.shell{background:#efe7fb;color:#4b2a85;font-weight:700}
+.shellnote{margin:6px 0 2px;font-size:14px}.shellnote summary{cursor:pointer;color:#4b2a85;font-weight:600}
+.syn{margin:4px 0 10px;padding:8px 12px;background:#f6f8fb;border-left:4px solid var(--navy);border-radius:6px;font-size:15px}
+.syn p{margin:2px 0}
+.syn .imp{margin-top:6px}
+.syn .note{font-size:13px}
+details.fullsum{margin:0 0 8px}details.fullsum>summary{cursor:pointer;color:var(--blue);font-size:14px}
 .meta{font-size:13px;color:var(--mute);margin:2px 0}
 .topics{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .topics span{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink2)}
@@ -212,7 +219,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
 <optgroup label="Other members"><option value="healthcare">Nurses &amp; healthcare workers</option><option value="public-employees">State &amp; public employees</option><option value="retirees">Retirees</option></optgroup>
 <optgroup label="Families"><option value="students">Students &amp; parents</option></optgroup></select></label>
     <label class="f">Union position<select id="pos"><option value="">Any</option><option value="any">IFT or AFT took a position</option><option value="res">Related to an IFT or AFT resolution</option><option value="S">IFT or AFT supports</option><option value="O">IFT or AFT opposes</option><option value="IS">IFT supports</option><option value="IO">IFT opposes</option><option value="AS">AFT supports</option><option value="AO">AFT opposes</option></select></label>
-    <label class="f">Status<select id="status"><option value="">Any status</option><option value="active">Still moving (not law, not dead)</option><option value="hearing">Hearing posted: file a witness slip now</option><option value="slip">Can file a witness slip (active Illinois bills)</option><option value="committee">Introduced / in committee</option><option value="passed-any">Passed at least one chamber</option><option value="passed-one">Passed one chamber only</option><option value="passed-both">Passed both chambers</option><option value="to-executive">Sent to governor/president</option><option value="law">Became law</option><option value="vetoed">Vetoed</option></select></label>
+    <label class="f">Status<select id="status"><option value="">Any status</option><option value="active">Still moving (not law, not dead)</option><option value="hearing">Hearing posted: file a witness slip now</option><option value="slip">Can file a witness slip (active Illinois bills)</option><option value="committee">Introduced / in committee</option><option value="shell">Shell bills (placeholders and former shells)</option><option value="passed-any">Passed at least one chamber</option><option value="passed-one">Passed one chamber only</option><option value="passed-both">Passed both chambers</option><option value="to-executive">Sent to governor/president</option><option value="law">Became law</option><option value="vetoed">Vetoed</option></select></label>
     <label class="f">Sort<select id="sort"><option value="recent">Latest action first</option><option value="position">Union position first</option><option value="introduced">Newest introduced</option><option value="number">Bill number</option></select></label>
     <div class="full"><div class="chips" id="topics" aria-label="Topics"></div></div>
   </div>
@@ -399,7 +406,7 @@ function matches(b){
   if(F.sector&&!(b.sectors||[]).includes(F.sector))return false;
   if(F.group&&!rolesFor(b).has(F.group))return false;
   if(F.topics.size&&!(b.topics||[]).some(t=>F.topics.has(t)))return false;
-  if(F.status){if(F.status==='hearing'){if(!(b.slip_links||[]).length&&!(b.hearing&&b.hearing.date>=chiToday()))return false;}else if(F.status==='slip'){if(!slipSoon(b))return false;}else if(F.status==='active'){if(['law','vetoed','dead'].includes(b.status))return false;}else if(F.status==='passed-any'){if(!(b.passed||[]).length&&!['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))return false;}else if(F.status==='committee'){if(!['introduced','committee'].includes(b.status))return false;}else if(b.status!==F.status)return false;}
+  if(F.status){if(F.status==='hearing'){if(!(b.slip_links||[]).length&&!(b.hearing&&b.hearing.date>=chiToday()))return false;}else if(F.status==='slip'){if(!slipSoon(b))return false;}else if(F.status==='active'){if(['law','vetoed','dead'].includes(b.status))return false;}else if(F.status==='passed-any'){if(!(b.passed||[]).length&&!['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))return false;}else if(F.status==='shell'){if(!shellKind(b))return false;}else if(F.status==='committee'){if(!['introduced','committee'].includes(b.status))return false;}else if(b.status!==F.status)return false;}
   if(F.pos){const i=pcode(pos(b,'ift')),a=pcode(pos(b,'aft'));
     if(F.pos==='res'&&!(b._res||[]).length)return false;    if(F.pos==='any'&&!i&&!a)return false;if(F.pos==='S'&&i!=='S'&&a!=='S')return false;if(F.pos==='O'&&i!=='O'&&a!=='O')return false;
     if(F.pos==='IS'&&i!=='S')return false;if(F.pos==='IO'&&i!=='O')return false;if(F.pos==='AS'&&a!=='S')return false;if(F.pos==='AO'&&a!=='O')return false;}
@@ -575,10 +582,21 @@ const IMPACT={
   'ai-tech':"affects technology in classrooms, like cell phones and social media, and the privacy of students' data",
   'curriculum':'affects what and how students are taught and tested'};
 const TOPIC_ORDER=['labor','pensions','health-insurance','unemployment','pay','support-staff','funding','privatization','special-ed','nutrition','medicaid','federal-ed-dept','workforce','early-childhood','higher-ed','ai','ai-tech','curriculum','students'];
+// ILGA short titles are abbreviated ("Sch Cd-Wireless Comm Device"); spell them out for a fallback synopsis
+const ABBR=[[/\bSch Cd\b/g,'School Code'],[/\bPen Cd\b/g,'Pension Code'],[/\bVeh Cd\b/g,'Vehicle Code'],[/\bCrim Cd\b/g,'Criminal Code'],[/\bIns Cd\b/g,'Insurance Code'],[/\bInc Tx\b/g,'Income Tax'],[/\bProp Tx\b/g,'Property Tax'],[/\bTrs\b/g,'Teachers\' Retirement System'],[/\bSurs\b/g,'State Universities Retirement System'],[/\bImrf\b/g,'IMRF'],[/\bCtpf\b/g,'Chicago Teachers\' Pension Fund'],[/\bIsbe\b/g,'ISBE'],[/\bIbhe\b/g,'IBHE'],[/\bIccb\b/g,'community college board'],
+ [/\bSch\b/g,'school'],[/\bEduc\b/g,'education'],[/\bComm\b/g,'communication'],[/\bUni?v?\b/g,'university'],[/\bEmpl\b/g,'employee'],[/\bApprop\b/g,'appropriations'],[/\bLic\b/g,'license'],[/\bSchlrshp\b/g,'scholarship'],[/\bQlfd\b/g,'qualified'],[/\bDist\b/g,'district'],[/\bBd\b/g,'board'],[/\bDept\b/g,'department'],[/\bSvcs?\b/g,'services'],[/\bTchr\b/g,'teacher'],[/\bStdnt\b/g,'student'],[/\bReq\b/g,'requirements'],[/\bProg\b/g,'program'],[/\bTech\b/g,'technology'],[/\bAi\b/g,'AI'],[/\bSped\b/g,'special education'],[/\bCc\b/g,'community college'],[/\bGovt?\b/g,'government'],[/\bAdmin\b/g,'administration'],[/\bInfo\b/g,'information'],[/\bAsst\b/g,'assistance'],[/\bMgmt\b/g,'management'],[/\bSchlrs\b/g,'scholars']];
+function titleTopic(b){
+  const t=b.title||'';if(!/^[A-Z][a-z]{1,6}( [A-Z][a-z]{0,5})?[- ]|\b(Sch|Cd|Educ|Pen)\b/.test(t))return '';
+  let x=t.replace(/\b(Sch|Pen|Veh|Crim|Ins)-Cd\b/g,'$1 Cd');for(const [re,v] of ABBR)x=x.replace(re,v);
+  const parts=x.split('-').map(z=>z.trim()).filter(Boolean);
+  if(parts.length<2)return parts[0]||'';
+  const law=parts[0],rest=parts.slice(1).join(', ').replace(/\b([A-Z][a-z]+)\b/g,w=>/^(Illinois|Chicago|ISBE|IMRF|Teachers|Retirement|System|State|Universities|Fund|Pension)$/.test(w)?w:w.toLowerCase());
+  const L=law.charAt(0).toUpperCase()+law.slice(1);
+  return /code|act$/i.test(law)?`Changes the ${L} on ${rest}`:`${L}: ${rest}`;}
 function synopsis(b){
   let t=(b.summary||'').replace(/\s*IFT filed slips[^.]*\.?/i,'').trim();
   if(!t||t===b.title)return '';
-  const first=t.split(/(?<=[.;])\s+(?=[A-Z(])/)[0].replace(/[.;]$/,'');
+  const first=t.split(/(?<!\b(?:Reps?|Sens?|Gov|Dr|Mr|Ms|Mrs|St|U\.S|No|Vol|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|Inc|Co|vs|etc|e\.g|i\.e)\.)(?<=[.;])\s+(?=[A-Z(])/)[0].replace(/[.;]$/,'');
   return first.length>260?first.slice(0,257).replace(/\s+\S*$/,'')+'…':first;
 }
 function impact(b){
@@ -587,7 +605,26 @@ function impact(b){
   const p=[pos(b,'ift'),pos(b,'aft')].find(x=>x&&x.why&&x.basis!=='aligned'&&!/not published|filed in support|filed a witness/i.test(x.why));
   return p?p.why.replace(/^IFT (initiative)[:.]?\s*/i,'').replace(/\.$/,''):'';
 }
+function impactFallback(b){const S={'prek12':'Pre-K–12 schools, their staff and students','cc':'community colleges and their faculty, staff and students','higher-ed':'universities and their faculty, staff and students','public-employees':'Illinois public employees'};const L=(b.sectors||[]).map(x=>S[x]).filter(Boolean);return L.length?`It affects ${L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]}; how much depends on the details in the bill text`:'';}
 function impactLine(b){const i=impact(b);if(!i)return '';return `<p class="impact"><b>What it means for members &amp; students:</b> ${esc(i.charAt(0).toUpperCase()+i.slice(1))}.</p>`;}
+// Shell bills: placeholder bills that make only a "technical change" (ILGA titles end in "-Tech"),
+// or budget shells that appropriate $1 or $2. They are filed so real language can be added later by amendment.
+function shellKind(b){
+  if(b.level!=='IL')return '';
+  const t=b.title||'',sm=b.summary||'';
+  const shell=/-\s?Tech$/i.test(t)||/makes? (a )?technical changes?|technical change in a section/i.test(sm)||/appropriates? \$[12](\.00)?\b/i.test(sm);
+  if(!shell)return '';
+  const amended=['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status)||/amendment[^;]*(adopted|concurrence|concur)|concurrence/i.test(b.last_action||'');
+  return amended?'former':'shell';}
+const SHELL_HELP=`A <b>shell bill</b> is a placeholder. It is filed with a tiny "technical change" (like fixing a word in a law's short title) or, for budgets, a $1 or $2 appropriation, so it does nothing on its own. Leaders keep shells in reserve so that later, often near a deadline or at the end of session, they can amend one to replace the entire text with a real proposal and move it quickly. That means a shell's title and summary can tell you nothing about what it will finally do. Watch for amendments, especially ones that "replace everything after the enacting clause."`;
+function shellNote(b){const k=shellKind(b);if(!k)return '';
+  return `<details class="shellnote"><summary>🐚 ${k==='shell'?'This is a shell bill: a placeholder with no real content yet':'This started as a shell bill: amendments replaced its text with a real proposal'}</summary><p class="note" style="margin:4px 0">${SHELL_HELP}${k==='former'?' For this bill, read the latest amendment or enrolled text to see what it actually does now; the original summary may describe only the placeholder.':' If this bill is amended, its real content will appear in the amendments on the bill status page.'} <a href="${esc(b.url)}" target="_blank" rel="noopener">Bill status and amendments</a>.</p></details>`;}
+function synBlock(b){
+  const s=synopsis(b),tt=s?'':titleTopic(b),i=impact(b)||impactFallback(b);
+  const full=(b.summary||'').trim();
+  const what=s?esc(s.charAt(0).toUpperCase()+s.slice(1))+'.':tt?esc(tt)+`. <span class="note">(From the bill's official short title; a fuller summary appears after the next nightly update. <a href="${esc(b.text_url||b.url)}" target="_blank" rel="noopener">Read the bill</a>.)</span>`:`<span class="note">Summary not posted yet. <a href="${esc(b.text_url||b.url)}" target="_blank" rel="noopener">Read the bill</a>.</span>`;
+  if(shellKind(b)==='shell')return `<div class="syn"><p><b>What it does:</b> Nothing yet. This is a shell bill, a placeholder that can later be amended into a real proposal.</p>${shellNote(b)}</div>`;
+  return `<div class="syn"><p><b>What it does:</b> ${what}</p>${shellNote(b)}${i?`<p class="imp"><b>What it means for members &amp; students:</b> ${esc(i.charAt(0).toUpperCase()+i.slice(1))}.</p>`:''}</div>${s&&full.length>s.length+20?`<details class="fullsum"><summary>Full summary</summary><p class="sum">${esc(full)}</p></details>`:''}`;}
 function msgSynopsis(b){
   const s=synopsis(b),i=impact(b);
   const a=s?`In short: ${s}.`:'';
@@ -684,13 +721,12 @@ function card(b){
   const intro=b.introduced?`Introduced ${fmtD(b.introduced)}`:'';
   const ift=pos(b,'ift'),aft=pos(b,'aft');
   return `<article class="card ${b.status==='law'?'law':b.status==='dead'?'dead':''}" id="c-${esc(b.id)}">
-  <div class="top">${lvl}<span>${esc(b.chamber||'')} · ${esc(b.session||'')}</span>${st}${(b.sectors||[]).map(x=>`<span class="tag sec">${esc((META.sector_labels||{})[x]||x)}</span>`).join('')}</div>
+  <div class="top">${lvl}<span>${esc(b.chamber||'')} · ${esc(b.session||'')}</span>${st}${shellKind(b)==='shell'?'<span class="tag shell" title="Placeholder bill with no real content yet">🐚 Shell bill</span>':shellKind(b)==='former'?'<span class="tag shell" title="Started as a placeholder; amended to carry a real proposal">🐚 Former shell bill</span>':''}${(b.sectors||[]).map(x=>`<span class="tag sec">${esc((META.sector_labels||{})[x]||x)}</span>`).join('')}</div>
   <h3><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.number)}</a> — ${esc(b.title)}</h3>
   ${b.status==='dead'?`<div class="deadflag"><span class="big">✕</span><span>DID NOT PASS${b.died_reason?' — '+esc(b.died_reason):''}${b.died_date?' · '+fmtD(b.died_date):''}</span></div>`:''}
   ${b.status==='law'?`<div class="lawflag"><span class="big">✓</span><span>SIGNED INTO LAW${b.law?' — '+esc(b.law):''}${b.law_date?' · '+fmtD(b.law_date):''}</span></div>`:''}
+  ${synBlock(b)}
   ${b.number==='Discussion draft'?'':steps(b)}
-  ${b.summary&&b.summary!==b.title?`<p class="sum">${esc(b.summary)}</p>`:''}
-  ${impactLine(b)}
   ${b.sponsor?`<p class="meta">Sponsor: ${esc(b.sponsor)}${b.sponsor_count>1?` + ${b.sponsor_count-1} more`:''}</p>`:''}
   ${b.hearing&&b.hearing.date>=chiToday()?`<p class="meta"><b>📅 Committee hearing ${esc(dayName(b.hearing.date))}${b.hearing.time?', '+esc(b.hearing.time):''}</b> · ${esc(b.hearing.committee)}${b.hearing.location?' · '+esc(b.hearing.location):''} · <a href="${esc(b.hearing.url)}" target="_blank" rel="noopener">hearing page</a></p>`:''}
   <p class="meta">${[intro,b.last_action?`Latest: ${esc(b.last_action)}${b.last_action_date?' ('+fmtD(b.last_action_date)+')':''}`:'',b.law_date?`Law since ${fmtD(b.law_date)}`:''].filter(Boolean).join(' · ')}</p>
