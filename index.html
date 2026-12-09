@@ -146,6 +146,12 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 .contact{margin-top:10px;font-size:14px}
 .contact .off{margin:6px 0;padding-left:10px;border-left:3px solid var(--line)}
 .cbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cbtns.spask a{border-color:var(--green);color:var(--green)}
+.idea{margin-top:16px;border:1px solid #c9d6e8;background:#f3f7fc;border-radius:10px;padding:14px 16px}
+.idea h3{margin:0 0 6px;font:700 19px Georgia,serif}
+.idea label{display:block;font-weight:600;font-size:14px;margin:8px 0 4px}
+.idea input,.idea textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px 10px;border:1px solid #b7c3d4;border-radius:8px}
+.idea textarea{min-height:110px}
 .cbtns a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--navy);border-radius:8px;text-decoration:none;color:var(--navy);font-weight:600;font-size:14px}
 .score{font-size:14px;margin:8px 0;padding:8px 10px;background:#f2f5f9;border-radius:8px}
 .note{font-size:13px;color:var(--mute)}
@@ -203,7 +209,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
 <section class="panel" id="p-mine" hidden>
   <div class="lookup">
     <h2 style="font-size:20px">Find your legislators</h2>
-    <p class="note">Enter your home address to find the state representative, state senator and member of Congress who represent you — or enter your school district to see everyone who represents it. Then see how each of them voted on the bills in this tracker, and how to reach them.</p>
+    <p class="note">Enter your home address to find the state representative, state senator and member of Congress who represent you — or enter your school district to see everyone who represents it. Then see how each of them voted on the bills in this tracker, how to reach them, and send them your own idea for a bill.</p>
     <div class="row"><input type="text" id="addr" placeholder="Home address, e.g. 7329 W 63rd St, Summit, IL" autocomplete="street-address"><button class="btn" id="addrbtn" type="button">Find by address</button><button class="btn sec" id="geobtn" type="button">Use my location</button></div>
     <div class="or">— or —</div>
     <div class="row"><input type="text" id="sd" list="sdlist" placeholder="School district, e.g. Argo Community High School District 217"><datalist id="sdlist"></datalist><button class="btn" id="sdbtn" type="button">Find by school district</button></div>
@@ -534,6 +540,13 @@ function lastName(full){
   if(w.length>=3&&/^(Du|La|Le|De|Del|Della|Di|Da|Van|Von|Santa|St\.?|Mac)$/.test(prev))return prev+' '+last;
   return last;
 }
+const phoneOf=r=>((r[6]&&[...(r[6].s||[]),...((r[6].d||[]).flat())])||[]).find(l=>/^\(?\d{3}\)?[ -.]?\d{3}[-.]\d{4}/.test(l)&&!/fax/i.test(l));
+function ilWho(ch,d){const r=(ch==='H'?HR:SR).find(x=>x[0]===d);return r?{t:ch==='H'?'Rep.':'Sen.',name:r[1],party:r[2],dist:(ch==='H'?'House':'Senate')+' District '+d,em:(r[6]&&r[6].e)||[],web:r[6]&&r[6].w,page:r[4],ph:phoneOf(r),isNew:r[3]==='new'}:null;}
+function usWho(r){return {t:r.c==='U'?'Sen.':'Rep.',name:r.name,party:r.p,dist:r.c==='U'?'Illinois':'IL District '+r.n,em:[],form:r.ct&&r.ct.form,web:r.ct&&r.ct.web,ph:r.ct&&r.ct.phone,isNew:r.st==='new',fed:true};}
+const legTitle=w=>w.t==='Rep.'?'Representative':'Senator';
+// is this legislator already a sponsor or co-sponsor? needs first and last name to match
+function isSponsor(b,w){const hay=' '+normSearch((b.sponsor||'')+' '+(b.cosponsors||''))+' ';const ln=normSearch(lastName(w.name)),fn=normSearch(String(w.name).split(/\s+/)[0]);return !!ln&&hay.includes(' '+ln+' ')&&hay.includes(' '+fn+' ');}
+function mailLink(w,subj,body,label){return w.em&&w.em.length?`<a href="mailto:${esc(w.em[0])}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">${label}</a>`:w.form?`<a href="${esc(w.form)}" target="_blank" rel="noopener">${label} (contact form)</a>`:w.web?`<a href="${esc(w.web)}" target="_blank" rel="noopener">${label} (contact form / website)</a>`:'';}
 function legHelp(b){
   // bills still moving in the legislature (not yet passed both chambers), with a clear IFT or AFT position
   if(!['introduced','committee','passed-one'].includes(b.status)||b.law)return '';
@@ -542,27 +555,31 @@ function legHelp(b){
   if(!hit)return '';
   const [org,p]=hit,c=pcode(p),verb=c==='S'?'support':'oppose',ORG=org.toUpperCase();
   const passed=new Set(b.passed||[]);
-  const head=`📣 ${ORG} ${c==='S'?'supports':'opposes'} this bill: ask your ${b.level==='IL'?'state legislators':'members of Congress'} to ${c==='S'?'vote YES':'vote NO'}`;
-  if(!MY)return `<div class="legbox"><h4>${head}</h4><p class="rmeta" style="margin:0 0 8px">Find out who represents you, then email them in one click with a ready-made message.</p><div class="cbtns"><a href="#" data-go="mine">Find my legislators (address or school district)</a></div></div>`;
+  // filed but no committee or floor vote yet: ask legislators to sign on as co-sponsors
+  const askSp=c==='S'&&['introduced','committee'].includes(b.status)&&!rcKnown(b);
+  const head=`📣 ${ORG} ${c==='S'?'supports':'opposes'} this bill: ask your ${b.level==='IL'?'state legislators':'members of Congress'} to ${askSp?'co-sponsor it and vote YES':c==='S'?'vote YES':'vote NO'}`;
+  if(!MY)return `<div class="legbox"><h4>${head}</h4><p class="rmeta" style="margin:0 0 8px">Find out who represents you, then email them in one click with a ready-made message${askSp?', including a request to sign on as a co-sponsor':''}.</p><div class="cbtns"><a href="#" data-go="mine">Find my legislators (address or school district)</a></div></div>`;
   const why=p.why?p.why.replace(/^IFT (initiative|filed[^:.]*)[:.]?\s*/i,'').trim():'';
   const who=[];
   if(b.level==='IL'){
-    if(!passed.has('House'))(MY.house||[]).forEach(d=>{const r=HR.find(x=>x[0]===d);if(r)who.push({t:'Rep.',name:r[1],party:r[2],dist:'House District '+d,em:(r[6]&&r[6].e)||[],web:r[6]&&r[6].w,page:r[4],ph:((r[6]&&[...(r[6].s||[]),...((r[6].d||[]).flat())])||[]).find(l=>/^\(?\d{3}\)?[ -.]?\d{3}[-.]\d{4}/.test(l)&&!/fax/i.test(l)),isNew:r[3]==='new'});});
-    if(!passed.has('Senate'))(MY.senate||[]).forEach(d=>{const r=SR.find(x=>x[0]===d);if(r)who.push({t:'Sen.',name:r[1],party:r[2],dist:'Senate District '+d,em:(r[6]&&r[6].e)||[],web:r[6]&&r[6].w,page:r[4],ph:((r[6]&&[...(r[6].s||[]),...((r[6].d||[]).flat())])||[]).find(l=>/^\(?\d{3}\)?[ -.]?\d{3}[-.]\d{4}/.test(l)&&!/fax/i.test(l)),isNew:r[3]==='new'});});
+    if(!passed.has('House'))(MY.house||[]).forEach(d=>{const w=ilWho('H',d);if(w)who.push(w);});
+    if(!passed.has('Senate'))(MY.senate||[]).forEach(d=>{const w=ilWho('S',d);if(w)who.push(w);});
   } else {
     const fed=[...(MY.congress||[]).map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean);
     const needH=/^U\.S\. House/.test(b.chamber)?!passed.has('House'):!passed.has('House'),needS=!passed.has('Senate');
-    fed.forEach(r=>{if((r.c==='C'&&needH)||(r.c==='U'&&needS))who.push({t:r.c==='U'?'Sen.':'Rep.',name:r.name,party:r.p,dist:r.c==='U'?'Illinois':'IL District '+r.n,em:[],form:r.ct&&r.ct.form,web:r.ct&&r.ct.web,ph:r.ct&&r.ct.phone,isNew:r.st==='new'});});
+    fed.forEach(r=>{if((r.c==='C'&&needH)||(r.c==='U'&&needS))who.push(usWho(r));});
   }
   if(!who.length)return '';
   const what=b.level==='IL'?plainWhat(b):`, ${b.title}`;
-  const title=w=>w.t==='Rep.'?'Representative':'Senator';
+  const title=legTitle;
   const msgFor=w=>`Dear ${title(w)} ${lastName(w.name)},\n\nI am ${ROLE_TXT} in [your school district] and your constituent in [your city]. I urge you to ${verb} ${b.number}${what}${c==='S'?' and to vote YES':' and to vote NO'} when it comes before you.${msgSynopsis(b)?`\n\n${msgSynopsis(b)}`:''}\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
   const subj=`Please ${verb} ${b.number}`;
+  const spSubj=`Please co-sponsor ${b.number}`;
+  const spMsg=w=>`Dear ${title(w)} ${lastName(w.name)},\n\nI am ${ROLE_TXT} in [your school district] and your constituent in [your city]. I am asking you to sign on as a co-sponsor of ${b.number}${what}. ${ORG==='IFT'?'The Illinois Federation of Teachers':'The American Federation of Teachers'} supports this bill.${msgSynopsis(b)?`\n\n${msgSynopsis(b)}`:''}\n\nThe bill has been filed but has not had a vote yet. Adding your name as a co-sponsor shows your support and helps move it forward.\n\n[One or two sentences on how this bill affects you, your students or your coworkers.]\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`;
   const id='lm-'+b.id;
   const rows=who.map((w,i)=>{const mid=`lm-${b.id}-${i}`;const mail=w.em&&w.em.length?`<a href="mailto:${esc(w.em[0])}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msgFor(w))}">✉️ Email ${esc(w.t)} ${esc(lastName(w.name))}</a>`:w.form?`<a href="${esc(w.form)}" target="_blank" rel="noopener">✉️ Email ${esc(w.t)} ${esc(lastName(w.name))} (contact form)</a>`:w.web?`<a href="${esc(w.web)}" target="_blank" rel="noopener">✉️ Contact form / website</a>`:'';
     const call=w.ph?`<a href="tel:+1${String(w.ph).replace(/\D/g,'').slice(0,10)}">📞 Call ${esc(w.ph)}</a>`:'';
-    return `<div class="legrow"><b>${esc(w.t)} ${esc(w.name)}</b> <span class="party p-${esc(String(w.party||'').toUpperCase())}">${esc(pname(w.party))}</span> <span class="rmeta">${esc(w.dist)}${w.isNew?' · takes office in January':''}</span><div class="cbtns">${mail}${call}<button type="button" class="btn sec copybtn" data-copy="${esc(mid)}">📋 Copy message to ${esc(w.t)} ${esc(lastName(w.name))}</button>${!mail&&!call&&w.page?`<a href="${esc(w.page)}" target="_blank" rel="noopener">More about ${esc(w.name)}</a>`:''}</div><details class="msgprev"><summary>See the message to ${esc(w.t)} ${esc(lastName(w.name))}</summary><div class="slipbox" id="${esc(mid)}">${esc(msgFor(w))}</div></details></div>`;}).join('');
+    return `<div class="legrow"><b>${esc(w.t)} ${esc(w.name)}</b> <span class="party p-${esc(String(w.party||'').toUpperCase())}">${esc(pname(w.party))}</span> <span class="rmeta">${esc(w.dist)}${w.isNew?' · takes office in January':''}</span><div class="cbtns">${mail}${call}<button type="button" class="btn sec copybtn" data-copy="${esc(mid)}">📋 Copy message to ${esc(w.t)} ${esc(lastName(w.name))}</button>${!mail&&!call&&w.page?`<a href="${esc(w.page)}" target="_blank" rel="noopener">More about ${esc(w.name)}</a>`:''}</div><details class="msgprev"><summary>See the message to ${esc(w.t)} ${esc(lastName(w.name))}</summary><div class="slipbox" id="${esc(mid)}">${esc(msgFor(w))}</div></details>${askSp?(isSponsor(b,w)?`<p class="rmeta" style="margin:6px 0 0">✓ ${esc(w.t)} ${esc(lastName(w.name))} is already a sponsor of this bill. A quick thank-you helps.</p>`:`<div class="cbtns spask">${mailLink(w,spSubj,spMsg(w),`🤝 Ask ${esc(w.t)} ${esc(lastName(w.name))} to co-sponsor`)}<button type="button" class="btn sec copybtn" data-copy="${esc(mid)}-sp">📋 Copy co-sponsor request</button></div><details class="msgprev"><summary>See the co-sponsor request to ${esc(w.t)} ${esc(lastName(w.name))}</summary><div class="slipbox" id="${esc(mid)}-sp">${esc(spMsg(w))}</div></details>`):''}</div>`;}).join('');
   const needNote=b.level==='IL'?(passed.size?` It already passed the ${[...passed].join(' and ')}, so it now needs your ${!passed.has('House')?'representative':'senator'}'s vote.`:''):'';
   return `<div class="legbox"><h4>${head}</h4><p class="rmeta" style="margin:0 0 8px">Your legislators for ${esc(myLabel(MY))}.${needNote} "Email" opens your email app with a message to that legislator already filled in; fill in the brackets and send. Or use "Copy message" and paste it into an email or the legislator's contact form.</p>${rows}
   <p class="rmeta" style="margin-top:6px">Based on the ${ORG} position${p.source?`: <a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.source_label||'source')}</a>`:''}. <a href="#" data-go="mine">Change my location</a></p></div>`;
@@ -783,6 +800,24 @@ function recordHTML(rec,orgs){
     return `<tr><td>${fmtD(r.E[1])}</td><td><a href="#bill=${esc(r.b.id)}" data-bill="${esc(r.b.id)}">${esc(r.b.number)}</a> ${esc(r.b.title)}</td><td>${esc(r.where)}: ${esc(r.E[2])}</td><td class="${r.code==='Y'?'vy':r.code==='N'?'vn':'vo'}">${VLAB[r.code]||r.code}</td><td>${agree}</td></tr>`;}).join('');
   return `${w+a?`<div class="score">Voted with the IFT/AFT position <b>${w}</b> time${w===1?'':'s'} and against it <b>${a}</b> time${a===1?'':'s'} on tracked bills (Yes/No votes on bills where the union took a position; procedural motions not counted).</div>`:''}<details><summary>${rec.length} vote${rec.length===1?'':'s'} on tracked bills (${rec.filter(r=>r.committee).length} in committee)</summary><div class="tbl"><table><thead><tr><th>Date</th><th>Bill</th><th>Vote on</th><th>Voted</th><th>Union position</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
+// ---------- propose a bill idea to your legislators ----------
+let IDEA_WHO=[];
+function ideaBox(my){
+  IDEA_WHO=[...(my.house||[]).map(d=>ilWho('H',d)),...(my.senate||[]).map(d=>ilWho('S',d)),...[...(my.congress||[]).map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean).map(usWho)].filter(Boolean);
+  const rows=IDEA_WHO.map((w,i)=>`<div class="legrow"><b>${esc(w.t)} ${esc(w.name)}</b> <span class="party p-${esc(String(w.party||'').toUpperCase())}">${esc(pname(w.party))}</span> <span class="rmeta">${w.fed?'U.S. Congress · ':'Illinois General Assembly · '}${esc(w.dist)}${w.isNew?' · takes office in January':''}</span><div class="cbtns">${w.em&&w.em.length?`<a href="#" data-idea="${i}">✉️ Email ${esc(w.t)} ${esc(lastName(w.name))}</a>`:(w.form||w.web)?`<a href="${esc(w.form||w.web)}" target="_blank" rel="noopener" data-ideaform="${i}">✉️ ${esc(w.t)} ${esc(lastName(w.name))}'s contact form</a>`:''}<button type="button" class="btn sec" data-ideacopy="${i}" style="min-height:40px;padding:6px 12px;font-size:14px">📋 Copy message to ${esc(w.t)} ${esc(lastName(w.name))}</button></div></div>`).join('');
+  return `<div class="idea" id="ideabox"><h3>💡 Suggest a bill to your legislators</h3>
+  <p class="note" style="margin:0 0 4px">Have an idea for a new law that would help educators, school staff or students? Describe it below, then email it to your legislators with one click. What you type stays on this page; it isn't saved or sent anywhere else.</p>
+  <label for="ideatopic">What should the bill be about? (short)</label><input id="ideatopic" type="text" maxlength="120" placeholder="e.g. Raise the minimum salary for paraprofessionals">
+  <label for="ideatxt">Describe the problem and what the bill should do</label><textarea id="ideatxt" placeholder="What's the problem? Who does it affect? What should the law change?"></textarea>
+  ${rows}
+  <p class="rmeta" style="margin-top:8px">Tip: your idea goes further with your union behind it. Share it with your local union president too, so it can reach IFT's legislative team. State issues (school funding, pensions, licensure, bargaining) go to your state representative and senator; federal issues (Medicaid, SNAP, Title I, IDEA) go to Congress.</p></div>`;}
+function ideaMsg(w){const topic=($('#ideatopic')||{}).value?.trim(),txt=($('#ideatxt')||{}).value?.trim();
+  return {subj:`Bill idea from a constituent${topic?': '+topic:''}`,body:`Dear ${legTitle(w)} ${lastName(w.name)},\n\nI am ${ROLE_TXT} in [your school district] and your constituent in [your city]. I am writing to ask you to consider sponsoring legislation${topic?` to ${topic.charAt(0).toLowerCase()+topic.slice(1)}`:''}.\n\n${txt||'[Describe the problem and what the bill should do.]'}\n\n[One or two sentences on how this would help you, your students or your coworkers.]\n\nWould you be willing to introduce or co-sponsor a bill like this, or let me know if one has already been filed? I would be glad to talk with you or your staff about it.\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`};}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-idea]');if(a){e.preventDefault();const w=IDEA_WHO[+a.dataset.idea];const m=ideaMsg(w);location.href=`mailto:${w.em[0]}?subject=${encodeURIComponent(m.subj)}&body=${encodeURIComponent(m.body)}`;return;}
+  const c=e.target.closest('[data-ideacopy]');if(c){const w=IDEA_WHO[+c.dataset.ideacopy];const t=ideaMsg(w).body;const done=()=>{const o=c.textContent;c.textContent='✓ Copied';setTimeout(()=>c.textContent=o,1800);};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();});return;}
+  const f=e.target.closest('[data-ideaform]');if(f){const w=IDEA_WHO[+f.dataset.ideaform];const t=ideaMsg(w).body;if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{});}
+});
 async function showMine(my){
   $('#mineout').innerHTML='<div class="spin">Loading legislators and votes…</div>';
   await Promise.all([loadVotes(),loadCVotes()]);
@@ -797,7 +832,7 @@ async function showMine(my){
   const fed=[...my.congress.map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean);
   for(const r of fed){
     h+=`<div class="rep"><div class="who">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}<div><div class="meta">${r.c==='U'?'U.S. Senator for Illinois':'U.S. Representative · Illinois District '+r.n}</div><h3>${esc(r.name)}</h3>${pbadge(r.p)}${r.st==='new'?`<div class="note">Takes office Jan. 3, 2027${r.replaces?' · replacing '+esc(r.replaces):''}</div>`:''}</div></div><div class="contact">${usContact(r)}</div><div class="sec-h">Record on tracked bills</div>${r.bg?recordHTML(record('US',r.bg),['aft','ift']):'<p class="note">No votes yet.</p>'}</div>`;}
-  h+='</div><p class="note" style="margin-top:12px">Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
+  h+='</div>'+ideaBox(my)+'<p class="note" style="margin-top:12px">Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
   $('#mineout').innerHTML=h;
 }
 
