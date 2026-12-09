@@ -747,13 +747,103 @@ def il_slip_links(bid):
     return out
 
 
+# --------------------------------------------------------------------------
+# Upcoming committee hearings (ilga.gov). Each committee's "Hearings" page lists
+# its scheduled hearings; each hearing's details page lists the bills on it.
+# The schedule API is also checked in case it lists hearings the pages miss.
+# --------------------------------------------------------------------------
+HEARING_DAYS = 14
+HEARING_BILLS = set()
+
+
+def _hearing_details(ch, cid, hid, ga_of_page):
+    url = f"https://ilga.gov/{ch}/hearings/details/{cid}/{hid}"
+    page = get_text(url, sleep=0.3)
+    if not page:
+        return None
+    txt = strip_html(page)
+    m = re.search(r"(?:House|Senate)\s+(.{3,90}?)\s+(?:Committee\s+)?Hearing Details\s*-\s*\d+", txt)
+    committee = (m.group(1) if m else "").strip()
+    m = re.search(r"Date:\s*(\d{1,2})/(\d{1,2})/(\d{4})\s*(\d{1,2}:\d{2}\s*[AP]M)?", txt)
+    if not m:
+        return None
+    date = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+    time_ = (m.group(4) or "").replace("  ", " ")
+    m = re.search(r"Location:\s*(.+?)\s+(?:Posting Date|Subject Matter|Clerk of the|Secretary of the)", txt)
+    loc = re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
+    m = re.search(r"Subject Matter:\s*(.*?)\s+(?:More ▼|Clerk of the|Secretary of the|Additional Hearings)", txt)
+    subject = re.sub(r"\s*(More ▼|View Witness Slips)\s*", " ", m.group(1) if m else "").strip()[:300]
+    bills, seen = [], set()
+    for t, n, g in re.findall(r"DocTypeID=([A-Z]+)&(?:amp;)?DocNum=(\d+)&(?:amp;)?GAID=(\d+)", page, re.I):
+        bid = f"IL-{int(g) + 86}-{t.upper()}{int(n)}"
+        if bid not in seen:
+            seen.add(bid)
+            bills.append(bid)
+    # subject-matter hearings name bills in plain text ("Subject Matter On: SB 3752HB 5330")
+    for t, n in re.findall(r"(?<![A-Z])(HB|SB|HJR|SJR|HR|SR)\s?(\d{1,4})(?!\d)", subject):
+        bid = f"IL-{ga_of_page}-{t}{int(n)}"
+        if bid not in seen:
+            seen.add(bid)
+            bills.append(bid)
+    head = txt[:txt.find("Bills Assigned")] if "Bills Assigned" in txt else txt[:3000]
+    return {"id": f"{ch[0]}{hid}", "chamber": ch, "committee": committee, "date": date, "time": time_,
+            "location": loc, "subject": subject, "url": url, "bills": bills,
+            "cancelled": bool(re.search(r"\bcancell?ed\b", head, re.I))}
+
+
+def fetch_hearings(bills, ga):
+    today = NOW.date()
+    end = today + dt.timedelta(days=HEARING_DAYS)
+    gaid = int(ga) - 86
+    found = {}
+    for ch in ("House", "Senate"):
+        idx = get_text(f"https://www.ilga.gov/{ch}/Committees", sleep=0.3) or ""
+        cids = sorted(set(re.findall(rf"/{ch}/Committees/Members/(\d+)", idx, re.I)), key=int)
+        for cid in cids:
+            page = get_text(f"https://www.ilga.gov/{ch}/Committees/Hearings/{cid}", sleep=0.25) or ""
+            a = page.find('id="scheduled"')
+            b = page.find('id="previous"', a)
+            part = page[a:b] if a >= 0 else ""
+            for hid in re.findall(rf"hearings/details/{cid}/(\d+)", part, re.I):
+                found[(ch, cid, hid)] = 1
+        # the schedule API (returns only hearings that are still upcoming)
+        api = (f"https://www.ilga.gov/API/Hearings/GetHearingsListByRange?ChamberId={ch[0].lower()}&GaId={gaid}"
+               f"&BeginDate={today.month}/{today.day}/{today.year}&EndDate={end.month}/{end.day}/{end.year}")
+        try:
+            for h in get_json(api, tries=2) or []:
+                cid, hid = h.get("committeeID") or h.get("CommitteeID"), h.get("hearingID") or h.get("HearingID")
+                if cid and hid:
+                    found[(ch, str(cid), str(hid))] = 1
+        except Exception as e:
+            log(f"  hearing API ({ch}) failed: {e}")
+    out = []
+    for ch, cid, hid in found:
+        d = _hearing_details(ch, cid, hid, ga)
+        if d and today.isoformat() <= d["date"] <= end.isoformat():
+            out.append(d)
+    out.sort(key=lambda h: (h["date"], dt.datetime.strptime(h["time"], "%I:%M %p").time() if h["time"] else dt.time(0), h["chamber"], h["committee"]))
+    # remember each tracked bill's next hearing
+    for b in bills.values():
+        b.pop("hearing", None)
+    for h in out:
+        if h["cancelled"]:
+            continue
+        for bid in h["bills"]:
+            if bid in bills:
+                HEARING_BILLS.add(bid)
+                bills[bid].setdefault("hearing", {"date": h["date"], "time": h["time"], "committee": f'{h["chamber"]} {h["committee"]}', "location": h["location"], "url": h["url"]})
+    tracked = sum(1 for h in out for x in h["bills"] if x in bills)
+    log(f"Hearings: {len(out)} in the next {HEARING_DAYS} days, {tracked} tracked-bill slots")
+    return {"updated": TODAY, "days": HEARING_DAYS, "hearings": out}
+
+
 def refresh_slip_links(bills, ga):
     sess = f"{ga}th"
     todo = [b for b in bills.values() if b.get("level") == "IL" and b.get("session") == sess
             and b.get("status") in ("introduced", "committee", "passed-one", "passed-both")
             and re.match(r"(HB|SB) ", b.get("number", ""))]
     # bills IFT cares about and recently active bills first
-    todo.sort(key=lambda b: (not (b.get("ift") or b.get("from_legmap")), -(int(re.sub(r"\D", "", b.get("last_action_date") or "0") or 0))))
+    todo.sort(key=lambda b: (b["id"] not in HEARING_BILLS, not (b.get("ift") or b.get("from_legmap")), -(int(re.sub(r"\D", "", b.get("last_action_date") or "0") or 0))))
     for b in bills.values():
         b.pop("slip_links", None)
     n = 0
@@ -1178,6 +1268,12 @@ def main():
             refresh_jcar()
         except Exception as e:
             log(f"JCAR member refresh failed: {e}")
+
+    if os.environ.get("SKIP_HEARINGS") != "1":
+        try:
+            save(os.path.join(DATA, "hearings.json"), fetch_hearings(bills, ga))
+        except Exception as e:
+            log(f"hearing schedule failed: {e}")
 
     if os.environ.get("SKIP_SLIPS") != "1":
         try:

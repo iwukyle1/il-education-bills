@@ -23,6 +23,18 @@ nav.tabs button{background:transparent;border:0;color:#d6dde8;font:600 15px/1 in
 nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 main{max-width:1100px;margin:0 auto;padding:20px}
 .panel[hidden]{display:none}
+.wk{background:#fff;border:2px solid var(--navy);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px}
+.wk h2{margin:0 0 4px;font:700 20px Georgia,serif;color:var(--navy)}
+.wk .day{font-weight:700;margin:12px 0 4px;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:2px}
+.wk .hr{margin:8px 0 10px}
+.wk .hc{font-weight:700}
+.wk .hb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 6px 12px;padding:8px 10px;background:#f6f8fb;border-radius:8px}
+.wk .hb .bt{flex:1 1 260px}
+.wk .hb a.btn{min-height:40px;padding:7px 12px;font-size:14px}
+.wk .pc{font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:10px}
+.wk .pc.S{background:#e6f2ea;color:#1d6b3a}.wk .pc.O{background:#fbe9e7;color:#a32a1a}
+.wk .cnl{color:#a32a1a;font-weight:700}
+.wk.quiet{border-width:1px;padding:10px 14px}.wk.quiet h2{font-size:17px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .stat:hover,.stat:focus-visible{border-color:var(--navy);box-shadow:0 2px 8px rgba(29,53,87,.12);outline:none}
@@ -183,6 +195,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
 <main>
 <section class="panel" id="p-bills">
   <div class="stats" id="stats"></div>
+  <div id="week"></div>
   <div id="mybanner"></div>
   <div class="filters">
     <label class="f full">Search<input type="search" id="q" placeholder="Bill number, keyword or sponsor — e.g. Tier 2, SNAP, HB 4688, paraprofessional"></label>
@@ -303,21 +316,57 @@ const pcode=p=>!p?'':/^Supports/.test(p.position)?'S':/^Opposes/.test(p.position
 Promise.all([
   get('data/bills.json'),
   get(LEG+'data/slips.json',1),get(LEG+'data/state_reasons.json',1),get(LEG+'data/aft_positions.json',1),
-  get(LEG+'data/house_reps.json',1),get(LEG+'data/senate_reps.json',1),get(LEG+'data/congress_reps.json',1),get(LEG+'data/meta.json',1)
-]).then(([B,S,R,A,hr,sr,cr,lm])=>{
+  get(LEG+'data/house_reps.json',1),get(LEG+'data/senate_reps.json',1),get(LEG+'data/congress_reps.json',1),get(LEG+'data/meta.json',1),
+  get('data/hearings.json',1)
+]).then(([B,S,R,A,hr,sr,cr,lm,HG])=>{HEAR=HG||{hearings:[]};
   META=B.meta||{};BILLS=B.bills||[];Object.assign(TL,META.topic_labels||{});
   SLIPS=(S&&S.b)||{};REASONS=(R&&R.bills)||{};AFTP=(A&&A.bills)||{};HR=hr||[];SR=sr||[];CR=cr||[];LMETA=lm||{};
   BILLS.forEach(b=>{b.number=b.number||b.id;b.title=b.title||b.number;b.summary=b.summary||'';b.chamber=b.chamber||'';b.session=b.session||'';BYID[b.id]=b;b._s=normSearch([b.number,b.number.replace(/[\s.]/g,''),b.title,b.summary,b.sponsor,b.cosponsors||'',b.last_action,b.chamber,b.session,b.law||'',(b.topics||[]).map(t=>TL[t]).join(' '),(b.sectors||[]).join(' '),(pos(b,'ift')||{}).why||'',(pos(b,'aft')||{}).why||''].join(' '));});
   $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
-  initFilters();readHash();render();renderStats();renderLaws();if(MY)renderMyBanner();
+  (HEAR.hearings||[]).forEach(h=>{if(h.cancelled)return;h.bills.forEach(id=>{const b=BYID[id];if(b&&(!b.hearing||b.hearing.date<chiToday()||h.date<b.hearing.date))b.hearing={date:h.date,time:h.time,committee:h.chamber+' '+h.committee,location:h.location,url:h.url};});});
+  initFilters();readHash();render();renderStats();renderWeek();renderLaws();if(MY)renderMyBanner();
   loadRules().then(()=>render());
   $('#mtopic').innerHTML=topicOptions('');
   if(location.hash.startsWith('#bill='))openBill(decodeURIComponent(location.hash.slice(6)));
 }).catch(e=>{$('#list').innerHTML=`<div class="empty">Could not load the bill list (${esc(e.message)}). If you opened this file directly from your computer, view it on the published GitHub Pages site instead.</div>`;});
 
+// ---------- this week in Springfield ----------
+let HEAR={hearings:[]};
+const chiToday=(off=0)=>new Date(Date.now()+off*864e5).toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
+function dayName(iso){const t=chiToday(),tm=chiToday(1);if(iso===t)return 'Today';if(iso===tm)return 'Tomorrow';return new Date(iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});}
+function slipFor(b,h){const L=b.slip_links||[];if(!L.length)return null;const c=normSearch(h.committee);return L.find(l=>c&&normSearch(l.committee).includes(c.split(' ')[0]))||L[0];}
+function renderWeek(){
+  const box=$('#week');if(!box)return;
+  const t0=chiToday(),t7=chiToday(7);
+  const hs=(HEAR.hearings||[]).filter(h=>h.date>=t0&&h.date<=t7);
+  const withBills=hs.map(h=>({...h,tb:h.bills.map(id=>BYID[id]).filter(b=>b&&!['law','vetoed','dead'].includes(b.status))})).filter(h=>h.tb.length);
+  const others=hs.filter(h=>!withBills.some(x=>x.id===h.id)&&!h.cancelled).length;
+  // tracked Illinois bills waiting for a floor vote (recent calendar action)
+  const cut=chiToday(-21);
+  const floor=BILLS.filter(b=>b.level==='IL'&&['introduced','committee','passed-one','passed-both'].includes(b.status)&&/(2nd|3rd|second|third) reading|order of concurrence|calendar order/i.test(b.last_action||'')&&(b.last_action_date||'')>=cut)
+    .sort((a,b)=>(pcode(pos(b,'ift'))?1:0)-(pcode(pos(a,'ift'))?1:0)||(b.last_action_date||'').localeCompare(a.last_action_date||'')).slice(0,12);
+  const pchip=b=>{const p=pos(b,'ift')||pos(b,'aft');const c=pcode(p);const o=pos(b,'ift')?'IFT':'AFT';return c==='S'||c==='O'?`<span class="pc ${c}">${o} ${c==='S'?'supports':'opposes'}</span>`:'';};
+  const blink=b=>`<a href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}"><b>${esc(b.number)}</b></a> ${esc(b.title)}`;
+  if(!withBills.length&&!floor.length){
+    box.className='wk quiet';
+    box.innerHTML=`<h2>📅 This week in Springfield</h2><p class="note" style="margin:0">No committee hearings or floor votes are posted for bills on this site in the next 7 days${others?` (${others} other hearing${others===1?' is':'s are'} scheduled)`:''}. Committees usually post hearings about a week ahead; this box is updated every night. Full schedules: <a href="https://www.ilga.gov/House/Schedules" target="_blank" rel="noopener">House</a> · <a href="https://www.ilga.gov/Senate/Schedules" target="_blank" rel="noopener">Senate</a>.</p>`;return;}
+  box.className='wk';
+  let h=`<h2>📅 This week in Springfield</h2><p class="note" style="margin:0 0 4px">Committee hearings and floor votes coming up in the next 7 days on bills this site tracks. <b>Witness slips close when the hearing starts</b>, so file before then.</p>`;
+  let last='';
+  for(const x of withBills){
+    if(x.date!==last){h+=`<div class="day">${esc(dayName(x.date))}</div>`;last=x.date;}
+    h+=`<div class="hr"><div><span class="hc">${esc(x.chamber)} ${esc(x.committee)} Committee</span> · ${esc(x.time||'time TBA')}${x.location?` · ${esc(x.location)}`:''} · <a href="${esc(x.url)}" target="_blank" rel="noopener">hearing page</a>${x.cancelled?' · <span class="cnl">Canceled</span>':''}</div>`;
+    for(const b of x.tb){const sl=slipFor(b,x);
+      h+=`<div class="hb"><span class="bt">${blink(b)} ${pchip(b)}</span>${x.cancelled?'':sl?`<a class="btn" href="${esc(sl.url)}" target="_blank" rel="noopener">✍️ File a witness slip</a>`:`<a class="btn sec" href="${esc(x.url)}" target="_blank" rel="noopener">✍️ Witness slip (via hearing page)</a>`}<a class="btn sec" href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}">Details &amp; contact legislators</a></div>`;}
+    h+='</div>';}
+  if(others&&withBills.length)h+=`<p class="note" style="margin:4px 0 0">${others} other hearing${others===1?' has':'s have'} no bills tracked here. Full schedules: <a href="https://www.ilga.gov/House/Schedules" target="_blank" rel="noopener">House</a> · <a href="https://www.ilga.gov/Senate/Schedules" target="_blank" rel="noopener">Senate</a>.</p>`;
+  if(floor.length){h+=`<div class="day">Ready for a floor vote</div><p class="note" style="margin:0 0 4px">These bills are on the House or Senate calendar and could be called for a vote any day the chamber is in session. Now is the time to contact your legislators.</p>`;
+    for(const b of floor)h+=`<div class="hb"><span class="bt">${blink(b)} ${pchip(b)}<br><span class="note">${esc(b.last_action)} (${fmtD(b.last_action_date)})</span></span><a class="btn sec" href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}">📣 Contact my legislators</a></div>`;}
+  box.innerHTML=h;
+}
 // ---------- tabs ----------
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#week').hidden=t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
 
 // ---------- filters ----------
 const F={mode:'pending',q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
@@ -341,7 +390,7 @@ function matches(b){
   if(F.sector&&!(b.sectors||[]).includes(F.sector))return false;
   if(F.group&&!rolesFor(b).has(F.group))return false;
   if(F.topics.size&&!(b.topics||[]).some(t=>F.topics.has(t)))return false;
-  if(F.status){if(F.status==='hearing'){if(!(b.slip_links||[]).length)return false;}else if(F.status==='slip'){if(b.level!=='IL'||['law','vetoed','dead','to-executive'].includes(b.status))return false;}else if(F.status==='active'){if(['law','vetoed','dead'].includes(b.status))return false;}else if(F.status==='passed-any'){if(!(b.passed||[]).length&&!['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))return false;}else if(F.status==='committee'){if(!['introduced','committee'].includes(b.status))return false;}else if(b.status!==F.status)return false;}
+  if(F.status){if(F.status==='hearing'){if(!(b.slip_links||[]).length&&!(b.hearing&&b.hearing.date>=chiToday()))return false;}else if(F.status==='slip'){if(b.level!=='IL'||['law','vetoed','dead','to-executive'].includes(b.status))return false;}else if(F.status==='active'){if(['law','vetoed','dead'].includes(b.status))return false;}else if(F.status==='passed-any'){if(!(b.passed||[]).length&&!['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status))return false;}else if(F.status==='committee'){if(!['introduced','committee'].includes(b.status))return false;}else if(b.status!==F.status)return false;}
   if(F.pos){const i=pcode(pos(b,'ift')),a=pcode(pos(b,'aft'));
     if(F.pos==='any'&&!i&&!a)return false;if(F.pos==='S'&&i!=='S'&&a!=='S')return false;if(F.pos==='O'&&i!=='O'&&a!=='O')return false;
     if(F.pos==='IS'&&i!=='S')return false;if(F.pos==='IO'&&i!=='O')return false;if(F.pos==='AS'&&a!=='S')return false;if(F.pos==='AO'&&a!=='O')return false;}
@@ -623,6 +672,7 @@ function card(b){
   ${b.summary&&b.summary!==b.title?`<p class="sum">${esc(b.summary)}</p>`:''}
   ${impactLine(b)}
   ${b.sponsor?`<p class="meta">Sponsor: ${esc(b.sponsor)}${b.sponsor_count>1?` + ${b.sponsor_count-1} more`:''}</p>`:''}
+  ${b.hearing&&b.hearing.date>=chiToday()?`<p class="meta"><b>📅 Committee hearing ${esc(dayName(b.hearing.date))}${b.hearing.time?', '+esc(b.hearing.time):''}</b> · ${esc(b.hearing.committee)}${b.hearing.location?' · '+esc(b.hearing.location):''} · <a href="${esc(b.hearing.url)}" target="_blank" rel="noopener">hearing page</a></p>`:''}
   <p class="meta">${[intro,b.last_action?`Latest: ${esc(b.last_action)}${b.last_action_date?' ('+fmtD(b.last_action_date)+')':''}`:'',b.law_date?`Law since ${fmtD(b.law_date)}`:''].filter(Boolean).join(' · ')}</p>
   ${(b.topics||[]).length?`<div class="topics">${b.topics.map(t=>`<span>${esc(TL[t]||t)}</span>`).join('')}</div>`:''}
   ${textHTML(b)}
