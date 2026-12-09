@@ -2,7 +2,11 @@ name: Update bills
 
 on:
   schedule:
-    - cron: "17 9 * * *"   # every night, about 3:17 a.m. Chicago time
+    # GitHub sometimes delays or skips scheduled runs, so there are two: the main run just after
+    # midnight Chicago time and a backup at 3:37 a.m. that only runs if the first one didn't finish.
+    # Both finish well before the 6:43 a.m. daily email. (Times are UTC; Chicago is UTC-6 in winter.)
+    - cron: "7 6 * * *"
+    - cron: "37 9 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -19,15 +23,29 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - name: Skip the backup run if tonight's update already finished
+        id: chk
+        run: |
+          last=$(git log -1 --author="github-actions" --grep="Nightly bill update" --format=%ct || echo 0)
+          now=$(date +%s)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -n "$last" ] && [ $((now - last)) -lt 36000 ]; then
+            echo "Already updated $(( (now - last) / 60 )) minutes ago; skipping."; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-python@v5
+        if: steps.chk.outputs.skip != '1'
         with:
           python-version: "3.12"
 
       - name: Install PDF reader (for the JCAR member list)
+        if: steps.chk.outputs.skip != '1'
         run: sudo apt-get install -y -q poppler-utils || pip install pypdf
 
       - name: Pull bills, votes and statuses
+        if: steps.chk.outputs.skip != '1'
         env:
           OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
@@ -35,6 +53,7 @@ jobs:
         run: python scripts/update.py
 
       - name: Open a GitHub notice for each bill that became law
+        if: steps.chk.outputs.skip != '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
@@ -52,6 +71,7 @@ jobs:
           EOF
 
       - name: Save changes
+        if: steps.chk.outputs.skip != '1'
         run: |
           rm -f new_laws.json
           git config user.name "github-actions[bot]"
