@@ -215,6 +215,12 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <div class="row"><input type="text" id="sd" list="sdlist" placeholder="School district, e.g. Argo Community High School District 217"><datalist id="sdlist"></datalist><button class="btn" id="sdbtn" type="button">Find by school district</button></div>
     <p class="note" style="margin-top:10px">Your address is sent only to the U.S. Census Bureau's geocoder to find its location. It is never saved or shown on this site. Only your district numbers are remembered, on this device, so bill pages can highlight your legislators. <a href="#" id="forget">Forget my districts</a></p>
   </div>
+  <div class="idea" id="ideabox"><h3>💡 Propose a bill: suggest a new law to your legislators</h3>
+  <p class="note" style="margin:0 0 4px">Have an idea for a new law that would help educators, school staff or students? Describe it here, then email it to your legislators with one click. What you type stays on this page; it isn't saved or sent anywhere else.</p>
+  <label for="ideatopic">What should the bill be about? (short)</label><input id="ideatopic" type="text" maxlength="120" placeholder="e.g. Raise the minimum salary for paraprofessionals">
+  <label for="ideatxt">Describe the problem and what the bill should do</label><textarea id="ideatxt" placeholder="What's the problem? Who does it affect? What should the law change?"></textarea>
+  <div id="idearows"><p class="note" style="margin-top:10px">👆 Enter your home address or school district above to get one-click email buttons for each of your legislators.</p></div>
+  <p class="rmeta" style="margin-top:8px">Tip: your idea goes further with your union behind it. Share it with your local union president too, so it can reach IFT's legislative team. State issues (school funding, pensions, licensure, bargaining) go to your state representative and senator; federal issues (Medicaid, SNAP, Title I, IDEA) go to Congress.</p></div>
   <div class="row" style="margin:0 0 10px;align-items:center;gap:8px"><label class="f" style="flex:0 1 320px">Show votes on<select id="mtopic"></select></label></div>
   <div id="mineout"></div>
 </section>
@@ -761,7 +767,7 @@ $('#sdbtn').addEventListener('click',async()=>{await loadSchools();const v=$('#s
   const house=r[6].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const senate=[...new Set(house.map(d=>Math.ceil(d/2)))];const congress=(SDC[r[0]]||[]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   const my={kind:'sd',label:r[1],house,senate,congress,shares:{h:Object.fromEntries(r[6].map(x=>[x[0],x[1]])),pop:r[5]}};saveMy(my);showMine(my);});
 $('#sd').addEventListener('keydown',e=>{if(e.key==='Enter')$('#sdbtn').click();});
-$('#forget').addEventListener('click',e=>{e.preventDefault();MY=null;store.del('myDistricts');$('#mineout').innerHTML='<p class="note">Forgotten.</p>';$('#mybanner').innerHTML='';render();});
+$('#forget').addEventListener('click',e=>{e.preventDefault();MY=null;store.del('myDistricts');$('#mineout').innerHTML='<p class="note">Forgotten.</p>';$('#idearows').innerHTML='<p class="note" style="margin-top:10px">👆 Enter your home address or school district above to get one-click email buttons for each of your legislators.</p>';$('#mybanner').innerHTML='';render();});
 function saveMy(m){MY=m;store.set('myDistricts',m);renderMyBanner();render();}
 function renderMyBanner(){if(!MY)return;$('#mybanner').innerHTML=`<p class="note" style="margin:0 0 10px">Highlighting votes by your legislators: <b>${esc(myLabel(MY))}</b> · <a href="#" data-go="mine">change</a></p>`;}
 
@@ -805,12 +811,7 @@ let IDEA_WHO=[];
 function ideaBox(my){
   IDEA_WHO=[...(my.house||[]).map(d=>ilWho('H',d)),...(my.senate||[]).map(d=>ilWho('S',d)),...[...(my.congress||[]).map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean).map(usWho)].filter(Boolean);
   const rows=IDEA_WHO.map((w,i)=>`<div class="legrow"><b>${esc(w.t)} ${esc(w.name)}</b> <span class="party p-${esc(String(w.party||'').toUpperCase())}">${esc(pname(w.party))}</span> <span class="rmeta">${w.fed?'U.S. Congress · ':'Illinois General Assembly · '}${esc(w.dist)}${w.isNew?' · takes office in January':''}</span><div class="cbtns">${w.em&&w.em.length?`<a href="#" data-idea="${i}">✉️ Email ${esc(w.t)} ${esc(lastName(w.name))}</a>`:(w.form||w.web)?`<a href="${esc(w.form||w.web)}" target="_blank" rel="noopener" data-ideaform="${i}">✉️ ${esc(w.t)} ${esc(lastName(w.name))}'s contact form</a>`:''}<button type="button" class="btn sec" data-ideacopy="${i}" style="min-height:40px;padding:6px 12px;font-size:14px">📋 Copy message to ${esc(w.t)} ${esc(lastName(w.name))}</button></div></div>`).join('');
-  return `<div class="idea" id="ideabox"><h3>💡 Suggest a bill to your legislators</h3>
-  <p class="note" style="margin:0 0 4px">Have an idea for a new law that would help educators, school staff or students? Describe it below, then email it to your legislators with one click. What you type stays on this page; it isn't saved or sent anywhere else.</p>
-  <label for="ideatopic">What should the bill be about? (short)</label><input id="ideatopic" type="text" maxlength="120" placeholder="e.g. Raise the minimum salary for paraprofessionals">
-  <label for="ideatxt">Describe the problem and what the bill should do</label><textarea id="ideatxt" placeholder="What's the problem? Who does it affect? What should the law change?"></textarea>
-  ${rows}
-  <p class="rmeta" style="margin-top:8px">Tip: your idea goes further with your union behind it. Share it with your local union president too, so it can reach IFT's legislative team. State issues (school funding, pensions, licensure, bargaining) go to your state representative and senator; federal issues (Medicaid, SNAP, Title I, IDEA) go to Congress.</p></div>`;}
+  $('#idearows').innerHTML=`<p class="rmeta" style="margin:10px 0 2px">Send it to your legislators for ${esc(myLabel(my))}:</p>${rows}`;}
 function ideaMsg(w){const topic=($('#ideatopic')||{}).value?.trim(),txt=($('#ideatxt')||{}).value?.trim();
   return {subj:`Bill idea from a constituent${topic?': '+topic:''}`,body:`Dear ${legTitle(w)} ${lastName(w.name)},\n\nI am ${ROLE_TXT} in [your school district] and your constituent in [your city]. I am writing to ask you to consider sponsoring legislation${topic?` to ${topic.charAt(0).toLowerCase()+topic.slice(1)}`:''}.\n\n${txt||'[Describe the problem and what the bill should do.]'}\n\n[One or two sentences on how this would help you, your students or your coworkers.]\n\nWould you be willing to introduce or co-sponsor a bill like this, or let me know if one has already been filed? I would be glad to talk with you or your staff about it.\n\nThank you,\n[Your name]\n[Your address]\n[Your email or phone]`};}
 document.addEventListener('click',e=>{
@@ -832,7 +833,8 @@ async function showMine(my){
   const fed=[...my.congress.map(d=>CR.find(x=>x.c==='C'&&x.n===d)),...CR.filter(x=>x.c==='U')].filter(Boolean);
   for(const r of fed){
     h+=`<div class="rep"><div class="who">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}<div><div class="meta">${r.c==='U'?'U.S. Senator for Illinois':'U.S. Representative · Illinois District '+r.n}</div><h3>${esc(r.name)}</h3>${pbadge(r.p)}${r.st==='new'?`<div class="note">Takes office Jan. 3, 2027${r.replaces?' · replacing '+esc(r.replaces):''}</div>`:''}</div></div><div class="contact">${usContact(r)}</div><div class="sec-h">Record on tracked bills</div>${r.bg?recordHTML(record('US',r.bg),['aft','ift']):'<p class="note">No votes yet.</p>'}</div>`;}
-  h+='</div>'+ideaBox(my)+'<p class="note" style="margin-top:12px">Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
+  ideaBox(my);
+  h+='</div><p class="note" style="margin-top:12px">Votes shown are recorded floor and committee roll calls on bills in this tracker. Illinois roll calls come from ilga.gov via Open States; congressional roll calls are floor votes (Congress does not publish member-by-member committee votes). Members-elect have no votes until they take office.</p>';
   $('#mineout').innerHTML=h;
 }
 
