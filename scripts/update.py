@@ -56,6 +56,20 @@ MENTAL_HEALTH = (r"mental (health|illness|wellness)|behavioral health|emotional 
                  r"psychiatr|psycholog|school counsel|counseling services|guidance counsel|social work|"
                  r"substance use|trauma-(informed|responsive)|childhood trauma|anxiety|depression|eating disorder|"
                  r"self-harm|well-?being|employee assistance program")
+# Immigration: ICE and immigration enforcement, deportation and detention, visas (including the J-1 and
+# H-1B visas many teachers hold and student visas), DACA, asylum, refugees, TPS and immigrant rights.
+# "ICE" is matched in capitals only, so "ice" (rinks, weather) doesn't count.
+IMMIGRATION = (r"immigra|(?-i:\bICE\b)|customs enforcement|deport|detention center|detainer|civil arrest|"
+               r"\bvisas?\b|H-1B|H-2[AB]|\bJ-1\b|\bF-1\b|work authorization|green card|"
+               r"\bDACA\b|deferred action|dreamers?\b|undocumented|noncitizen|non-citizen|\baliens?\b|"
+               r"asylum|refugee|temporary protected status|(?-i:\bTPS\b)|sanctuary|TRUST Act|Way Forward Act|"
+               r"birthright citizenship|citizenship status|immigration status|border patrol|customs and border protection|"
+               r"sensitive locations|protected areas|American Dream and Promise|\bDream Act")
+# Housing: homeless students (McKinney-Vento), affordable and public housing, rent, eviction and tenants,
+# housing for teachers and school staff, and college student housing.
+HOUSING = (r"housing|homeless|unhoused|McKinney|unaccompanied youth|evict|\btenants?\b|landlord|\brent(s|al|ers?)?\b|"
+           r"emergency shelter|homeless shelter|doubled[- ]up|section 8|housing choice voucher|foreclos|utility shut-?off|"
+           r"residence hall|dormitor")
 TOPICS = {
     "pensions": r"\bpensions?\b|retirement|annuit|tier 2|tier ii|teachers'? retirement|\bTRS\b|\bSURS\b|\bIMRF\b|\bCTPF\b|municipal retirement|state universities retirement|social security|windfall elimination|government pension offset",
     "labor": r"collective bargaining|labor relations|\bunion|right to organize|freedom to negotiate|\bstrike|dues|bargain|prevailing wage|unemployment insurance|workers'? compensation",
@@ -69,8 +83,10 @@ TOPICS = {
     "students": r"student|pupil|child(ren)?|youth|minor|school safety|bullying|discipline|mental health|chronic absen|homeless|immigra|english learner|attendance",
     "special-ed": r"special education|individuals with disabilities|\bIDEA\b|disabilit|504|individualized education|IEP\b|dyslexia",
     "mental-health": MENTAL_HEALTH,
+    "immigration": IMMIGRATION,
+    "housing": HOUSING,
     "higher-ed": r"higher education|community college|universit|college|student loan|\bpell\b|financial aid|monetary award|\bMAP grant|loan forgiveness|adjunct|non-tenure",
-    "privatization": r"voucher|tax credit scholarship|scholarship tax credit|invest in kids|school choice|educational choice|charter school|education savings account|education freedom",
+    "privatization": r"(?<!housing )(?<!choice )(?<!section 8 )(?<!rental )voucher|tax credit scholarship|scholarship tax credit|invest in kids|school choice|educational choice|charter school|education savings account|education freedom",
     "early-childhood": r"early childhood|preschool|pre-k|prekindergarten|head start|child care|childcare|early intervention",
     "federal-ed-dept": r"department of education|interagency agreement|less bureaucracy",
     "unemployment": r"unemployment|jobless|reasonable assurance|between (academic )?terms|layoff|laid off|reduction in force|labor dispute|striking|\bstrikers?\b|on strike|\bstrike benefits|lockout|locked out|work stoppage",
@@ -85,6 +101,8 @@ TOPIC_LABELS = {
     "medicaid": "Medicaid & children's health", "nutrition": "SNAP & school meals",
     "students": "Students & school safety", "special-ed": "Special education & disability",
     "mental-health": "Mental health",
+    "immigration": "Immigration, ICE & visas",
+    "housing": "Housing & homelessness",
     "higher-ed": "Higher education", "privatization": "Vouchers & privatization",
     "early-childhood": "Early childhood & child care", "federal-ed-dept": "U.S. Dept. of Education",
     "unemployment": "Unemployment benefits",
@@ -92,10 +110,10 @@ TOPIC_LABELS = {
     "ai-tech": "Tech & student privacy", "curriculum": "Curriculum, literacy & testing",
 }
 GROUPS = {
-    "teachers": {"pensions", "labor", "pay", "workforce", "health-insurance", "funding", "curriculum", "ai", "ai-tech", "special-ed", "mental-health"},
-    "psrps": {"support-staff", "pensions", "labor", "pay", "health-insurance", "unemployment", "mental-health"},
-    "students": {"students", "special-ed", "mental-health", "nutrition", "medicaid", "funding", "privatization", "early-childhood", "curriculum", "ai", "ai-tech", "federal-ed-dept"},
-    "higher-ed": {"higher-ed", "unemployment"},
+    "teachers": {"pensions", "labor", "pay", "workforce", "health-insurance", "funding", "curriculum", "ai", "ai-tech", "special-ed", "mental-health", "immigration", "housing"},
+    "psrps": {"support-staff", "pensions", "labor", "pay", "health-insurance", "unemployment", "mental-health", "immigration", "housing"},
+    "students": {"students", "special-ed", "mental-health", "immigration", "housing", "nutrition", "medicaid", "funding", "privatization", "early-childhood", "curriculum", "ai", "ai-tech", "federal-ed-dept"},
+    "higher-ed": {"higher-ed", "unemployment", "immigration", "housing"},
     "retirees": {"pensions", "health-insurance"},
 }
 
@@ -107,6 +125,20 @@ MH_AFFECTS = re.compile(r"school|student|pupil|child|youth|minor|adolescen|teen|
                         r"paraprofessional|employee|worker|workforce|college|universit|campus|insurance|health plan|"
                         r"coverage|medicaid|medical assistance|all kids|\b988\b|crisis|parity|community mental health|"
                         r"early childhood|early intervention|disabilit", re.I)
+# Immigration searches: ICE, deportation, visas, immigrant students and families. Kept whole, since
+# immigration enforcement and status affect students, their families and members.
+IL_IMM_QUERIES = ["immigration", "Immigration and Customs Enforcement", "immigrant", "undocumented",
+                  "TRUST Act", "visa", "noncitizen"]
+# Housing searches. A bill they find is kept only if it touches students, families, schools, school or
+# college staff, homelessness or renters (HOUSING_AFFECTS) and isn't only about real estate licensing,
+# condos or lenders (HOUSING_SKIP).
+IL_HOUSING_QUERIES = ["homeless", "housing", "affordable housing", "eviction", "landlord", "McKinney-Vento"]
+HOUSING_AFFECTS = re.compile(r"school|student|pupil|child|youth|minor|famil|homeless|unaccompanied|teacher|educator|"
+                             r"employee|workforce housing|college|universit|campus|affordable|evict|tenant|\brent|"
+                             r"low-income|public housing|shelter", re.I)
+HOUSING_SKIP = re.compile(r"real estate (license|broker)|condominium|homeowners'? association|common interest community|"
+                          r"mortgage (lender|licens|broker)|appraiser|timeshare", re.I)
+NEW_QUERIES = IL_MH_QUERIES + IL_IMM_QUERIES + IL_HOUSING_QUERIES
 # The first time a search is added it looks back over the whole session (newest bills first, up to
 # this many pages) instead of only bills updated since the last run.
 IL_NEW_QUERY_PAGES = int(os.environ.get("IL_NEW_QUERY_PAGES", "10"))
@@ -127,7 +159,7 @@ IL_QUERIES = [
     "health insurance", "prescription drug", "pharmacy benefit manager", "retiree health",
     "elementary and secondary education", "appropriations relating to", "Illinois Community College Board",
     "Unemployment Insurance Act", "unemployment benefits", "labor dispute", "striking workers", "lockout",
-] + IL_MH_QUERIES
+] + IL_MH_QUERIES + IL_IMM_QUERIES + IL_HOUSING_QUERIES
 # Pension bills only count if they touch an education system.
 IL_PENSION_ED = re.compile(r"article (7|15|16|17)\b|teachers'? retirement|state universities|municipal retirement|\bIMRF\b|tier 2|all (5|five) state|five state-funded|each retirement system|chicago teachers|\bTRS\b|\bSURS\b|\bCTPF\b", re.I)
 
@@ -156,11 +188,27 @@ US_MH_AFFECTS = re.compile(r"youth|child|kid|adolescent|teen|young|student|schoo
 US_MH_EXCLUDE = re.compile(r"veteran|armed forces|military|servicemember|service member|national guard|\bVA\b|"
                            r"department of defense|first responder|law enforcement|police|incarcerat|prison", re.I)
 # Bump when the federal relevance rules change: the next run then rescans the whole Congress once.
-US_RELEVANCE_VERSION = "2026-12-mental-health"
+# Federal immigration bills: ICE, deportation, visas, DACA, asylum, refugees, TPS. Private relief bills
+# for one named person and bills only about drug cartels, tariffs or trade are left out.
+US_IMM = re.compile(IMMIGRATION, re.I)
+US_IMM_EXCLUDE = re.compile(r"^for the relief of|fentanyl|cartel|tariff|customs dut|counterfeit|export control", re.I)
+# Federal housing bills: homelessness, affordable and public housing, rent, eviction, teacher housing.
+# Mortgage, appraisal, flood insurance and veterans' or military housing bills are left out unless the
+# title mentions teachers, educators or schools.
+US_HOUSING = re.compile(r"housing|homeless|McKinney|evict|\btenants?\b|\brent(al|ers?)?\b|section 8|"
+                        r"unaccompanied youth|foreclos", re.I)
+US_HOUSING_EXCLUDE = re.compile(r"^for the relief of|mortgage|apprais|flood insurance|\bFHA\b|federal home loan|"
+                                r"real estate|veteran|military|servicemember|armed forces|tribal|insurance", re.I)
+US_HOUSING_EDU = re.compile(r"teacher|educator|school|student|college|child|youth|famil", re.I)
+US_RELEVANCE_VERSION = "2026-12-mental-health-immigration-housing"
 
 
 def us_relevant(title):
     if US_TITLE.search(title or ""):
+        return True
+    if US_IMM.search(title or "") and not US_IMM_EXCLUDE.search(title or ""):
+        return True
+    if US_HOUSING.search(title or "") and (US_HOUSING_EDU.search(title or "") or not US_HOUSING_EXCLUDE.search(title or "")):
         return True
     return bool(US_MH.search(title or "") and US_MH_AFFECTS.search(title or "")
                 and not US_MH_EXCLUDE.search(title or ""))
@@ -461,7 +509,7 @@ def fetch_illinois(prev_meta):
     last_run = (prev_meta.get("il_last_run") or {}).get(session)
     done = set((prev_meta.get("il_queries_run") or {}).get(session) or [])
     if last_run and not done:  # runs before this list existed already covered the original searches
-        done = {q for q in IL_QUERIES if q not in IL_MH_QUERIES}
+        done = {q for q in IL_QUERIES if q not in NEW_QUERIES}
     out_i, out_d = {}, {}
     for q in IL_QUERIES:
         since = last_run if q in done else None
@@ -481,6 +529,9 @@ def fetch_illinois(prev_meta):
             for b in d.get("results", []):
                 idx, det, text = il_normalize(b, session)
                 if q in IL_MH_QUERIES and idx["id"] not in out_i and not MH_AFFECTS.search(text):
+                    continue
+                if q in IL_HOUSING_QUERIES and idx["id"] not in out_i and (
+                        not HOUSING_AFFECTS.search(text) or HOUSING_SKIP.search(text)):
                     continue
                 if il_relevant(text, b.get("title", "")):
                     out_i[idx["id"]], out_d[idx["id"]] = idx, det
@@ -1274,8 +1325,12 @@ def main():
         b.setdefault("title", b.get("number", b["id"]))
         b.setdefault("summary", "")
         b["topics"] = b.get("topics") or tag_topics(f"{b.get('title', '')} {b.get('summary', '')}")
-        if "mental-health" not in b["topics"] and re.search(MENTAL_HEALTH, f"{b.get('title', '')} {b.get('summary', '')}", re.I):
-            b["topics"] = b["topics"] + ["mental-health"]  # also tags bills saved before this topic existed
+        for t, pat in (("mental-health", MENTAL_HEALTH), ("immigration", IMMIGRATION), ("housing", HOUSING)):
+            if t not in b["topics"] and re.search(pat, f"{b.get('title', '')} {b.get('summary', '')}", re.I):
+                b["topics"] = b["topics"] + [t]  # also tags bills saved before these topics existed
+        if "privatization" in b["topics"] and "housing" in b["topics"] and not re.search(
+                TOPICS["privatization"], f"{b.get('title', '')} {b.get('summary', '')}", re.I):
+            b["topics"] = [t for t in b["topics"] if t != "privatization"]  # housing vouchers aren't school vouchers
         b["groups"] = groups_for(b["topics"])
         b["sectors"] = curated.get(b["id"], {}).get("sectors") or sectors_for(
             f"{b.get('title', '')} {b.get('summary', '')} {b.get('last_action', '')}", b.get("level"))
@@ -1381,7 +1436,7 @@ def main():
         meta.setdefault("il_last_run", {})[il_session] = TODAY
         prev_q = set((prev_meta.get("il_queries_run") or {}).get(il_session) or [])
         if not prev_q and (prev_meta.get("il_last_run") or {}).get(il_session):
-            prev_q = {q for q in IL_QUERIES if q not in IL_MH_QUERIES}
+            prev_q = {q for q in IL_QUERIES if q not in NEW_QUERIES}
         meta.setdefault("il_queries_run", {})[il_session] = sorted(prev_q | IL_QUERIES_RUN)
     if us_info:
         meta["congress"] = us_info[0]
