@@ -2,8 +2,15 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Illinois Education Bill Tracker - status changes</title>
   <id>https://iwukyle1.github.io/il-education-bills/feed.xml</id>
-  <updated>2026-12-10T07:57:29Z</updated>
+  <updated>2026-12-11T07:49:12Z</updated>
   <link href="https://iwukyle1.github.io/il-education-bills/"/>
+  <entry>
+    <title>S. 432: Passed both chambers</title>
+    <id>US-119-S432-passed-both-2026-12-11</id>
+    <updated>2026-12-11T12:00:00Z</updated>
+    <link href="https://iwukyle1.github.io/il-education-bills/#bill=US-119-S432"/>
+    <summary>Fort Ontario Holocaust Refugee Shelter National Historical Park Establishment Act</summary>
+  </entry>
   <entry>
     <title>ISBE: ISBE rule: comment period closed</title>
     <id>isbe-189-rule-review-2026-12-09</id>
