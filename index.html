@@ -206,6 +206,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
 <section class="panel" id="p-bills">
   <div class="stats" id="stats"></div>
   <div id="week"></div>
+  <div id="dc"></div>
   <div id="mybanner"></div>
   <div class="filters">
     <label class="f full">Search<input type="search" id="q" placeholder="Bill number, keyword or sponsor — e.g. Tier 2, SNAP, HB 4688, paraprofessional"></label>
@@ -327,14 +328,14 @@ Promise.all([
   get('data/bills.json'),
   get(LEG+'data/slips.json',1),get(LEG+'data/state_reasons.json',1),get(LEG+'data/aft_positions.json',1),
   get(LEG+'data/house_reps.json',1),get(LEG+'data/senate_reps.json',1),get(LEG+'data/congress_reps.json',1),get(LEG+'data/meta.json',1),
-  get('data/hearings.json',1),get('data/ift_resolutions.json',1),get('data/aft_resolutions.json',1)
-]).then(([B,S,R,A,hr,sr,cr,lm,HG,RS,RA])=>{HEAR=HG||{hearings:[]};RES=[RS,RA].filter(Boolean);RES.forEach(f=>f.resolutions.forEach(r=>{r.org=f.org;r.conv=f.convention;r.src=f.source;r._m=new RegExp(r.match,'i');r._a=r.against?new RegExp(r.against,'i'):null;}));
+  get('data/hearings.json',1),get('data/ift_resolutions.json',1),get('data/aft_resolutions.json',1),get('data/dc.json',1)
+]).then(([B,S,R,A,hr,sr,cr,lm,HG,RS,RA,DCJ])=>{HEAR=HG||{hearings:[]};DC=DCJ||null;RES=[RS,RA].filter(Boolean);RES.forEach(f=>f.resolutions.forEach(r=>{r.org=f.org;r.conv=f.convention;r.src=f.source;r._m=new RegExp(r.match,'i');r._a=r.against?new RegExp(r.against,'i'):null;}));
   META=B.meta||{};BILLS=B.bills||[];Object.assign(TL,META.topic_labels||{});
   SLIPS=(S&&S.b)||{};REASONS=(R&&R.bills)||{};AFTP=(A&&A.bills)||{};HR=hr||[];SR=sr||[];CR=cr||[];LMETA=lm||{};
   BILLS.forEach(b=>{b.number=b.number||b.id;b.title=b.title||b.number;b.summary=b.summary||'';b.chamber=b.chamber||'';b.session=b.session||'';BYID[b.id]=b;b._res=resFor(b);b._s=normSearch([b._res.map(r=>r.org+' resolution '+r.title).join(' '),b.number,b.number.replace(/[\s.]/g,''),b.title,b.summary,b.sponsor,b.cosponsors||'',b.last_action,b.chamber,b.session,b.law||'',(b.topics||[]).map(t=>TL[t]).join(' '),(b.sectors||[]).join(' '),(pos(b,'ift')||{}).why||'',(pos(b,'aft')||{}).why||''].join(' '));});
   $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
   (HEAR.hearings||[]).forEach(h=>{if(h.cancelled)return;h.bills.forEach(id=>{const b=BYID[id];if(b&&(!b.hearing||b.hearing.date<chiToday()||h.date<b.hearing.date))b.hearing={date:h.date,time:h.time,committee:h.chamber+' '+h.committee,location:h.location,url:h.url};});});
-  initFilters();readHash();render();renderStats();renderWeek();renderLaws();if(MY)renderMyBanner();
+  initFilters();readHash();render();renderStats();renderWeek();renderDC();renderLaws();if(MY)renderMyBanner();
   loadRules().then(()=>render());
   $('#mtopic').innerHTML=topicOptions('');
   if(location.hash.startsWith('#bill='))openBill(decodeURIComponent(location.hash.slice(6)));
@@ -380,9 +381,54 @@ function renderWeek(){
     for(const b of floor)h+=`<div class="hb"><span class="bt">${blink(b)} ${pchip(b)}<br><span class="note">${esc(b.last_action)} (${fmtD(b.last_action_date)})</span></span><a class="btn sec" href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}">📣 Contact my legislators</a></div>`;}
   box.innerHTML=h;
 }
+// ---------- this week in D.C. ----------
+let DC=null;
+function renderDC(){
+  const box=$('#dc');if(!box)return;
+  const t0=chiToday(),t7=chiToday(7),cut21=chiToday(-21),cut7=chiToday(-7);
+  const live=b=>b&&b.level==='US'&&!['law','vetoed','dead'].includes(b.status);
+  const pchip=b=>{const p=pos(b,'aft')||pos(b,'ift');const c=pcode(p);const o=pos(b,'aft')?'AFT':'IFT';return c==='S'||c==='O'?`<span class="pc ${c}">${o} ${c==='S'?'supports':'opposes'}</span>`:'';};
+  const blink=b=>`<a href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}"><b>${esc(b.number)}</b></a> ${esc(b.title)}`;
+  const rank=b=>(pcode(pos(b,'aft'))||pcode(pos(b,'ift'))?4:0)+((b._res||[]).length?2:0)+((b.sectors||[]).length?1:0);
+  const contact=b=>`<a class="btn sec" href="#bill=${esc(b.id)}" data-bill="${esc(b.id)}">📣 Details &amp; contact Congress</a>`;
+  const minor=/national (historical )?park|park system|affiliated area|historic(al)? site|commemorat|post office|designate the facility|coin\b|gold medal/i;
+  const matters=b=>rank(b)>0&&!minor.test(b.title||'');
+  // committee hearings and markups
+  const meets=((DC&&DC.meetings)||[]).filter(m=>m.date>=t0&&m.date<=t7).map(m=>({...m,tb:(m.bills||[]).map(id=>BYID[id]).filter(live)}));
+  // House floor schedule (this week and next)
+  const fl=((DC&&DC.house_floor)||[]).filter(x=>x.tracked&&chiToday(-4)<=x.week&&x.week<=t7).map(x=>({...x,b:BYID[x.id]})).filter(x=>live(x.b));
+  const seen=new Set([...meets.flatMap(m=>m.tb.map(b=>b.id)),...fl.map(x=>x.id)]);
+  // tracked bills placed on a House or Senate calendar recently
+  const cal=BILLS.filter(b=>live(b)&&matters(b)&&!seen.has(b.id)&&/placed on (the )?(union|house|senate legislative|private) calendar|calendar no\.|held at the desk/i.test(b.last_action||'')&&(b.last_action_date||'')>=cut21)
+    .sort((a,b)=>rank(b)-rank(a)||(b.last_action_date||'').localeCompare(a.last_action_date||'')).slice(0,6);
+  cal.forEach(b=>seen.add(b.id));
+  // what moved in the last 7 days
+  const moved=BILLS.filter(b=>b.level==='US'&&['passed-one','passed-both','to-executive','law','vetoed'].includes(b.status)&&(((b.status==='law'||b.status==='vetoed')&&b.law_date)||b.last_action_date||'')>=cut7&&matters(b)&&!seen.has(b.id))
+    .sort((a,b)=>rank(b)-rank(a)||(b.last_action_date||'').localeCompare(a.last_action_date||'')).slice(0,6);
+  const links=`Full schedules: <a href="https://www.congress.gov/committee-schedule" target="_blank" rel="noopener">committee hearings</a> · <a href="https://docs.house.gov/floor/" target="_blank" rel="noopener">House floor</a> · <a href="https://www.senate.gov/legislative/schedule/floor_schedule.htm" target="_blank" rel="noopener">Senate floor</a>.`;
+  if(!meets.length&&!fl.length&&!cal.length&&!moved.length){
+    box.className='wk dc quiet';
+    box.innerHTML=`<h2>🏛️ This week in D.C.</h2><p class="note" style="margin:0">No congressional hearings, markups or floor votes are posted in the next 7 days on federal bills this site tracks or in the education and labor committees, and no tracked federal bills passed a chamber this week. This box is updated every night. ${links}</p>`;return;}
+  box.className='wk dc';
+  let h=`<h2>🏛️ This week in D.C.</h2><p class="note" style="margin:0 0 4px">Congressional hearings, markups and floor votes in the next 7 days on federal bills this site tracks, plus education and labor committee hearings. Congress has no witness slips: the way to weigh in is to contact your U.S. representative and senators.</p>`;
+  if(meets.length){let last='';
+    for(const x of meets){
+      if(x.date!==last){h+=`<div class="day">${esc(dayName(x.date))}</div>`;last=x.date;}
+      h+=`<div class="hr"><div><span class="hc">${esc(x.chamber)} ${esc(x.type)}: ${esc(x.committee.replace(/^Committee on /,''))}</span> · ${esc(x.time||'time TBA')}${x.location?` · ${esc(x.location)}`:''} · <a href="${esc(x.url)}" target="_blank" rel="noopener">event page</a>${x.cancelled?` · <span class="cnl">${esc(x.status||'Canceled')}</span>`:''}</div>${x.title?`<div class="note" style="margin:2px 0 0 12px">${esc(x.title)}</div>`:''}`;
+      for(const b of x.tb)h+=`<div class="hb"><span class="bt">${blink(b)} ${pchip(b)}</span>${x.cancelled?'':contact(b)}</div>`;
+      h+='</div>';}}
+  if(fl.length){h+=`<div class="day">On the House floor</div><p class="note" style="margin:0 0 4px">Scheduled by the House majority leader for a vote this week or next.</p>`;
+    for(const x of fl)h+=`<div class="hb"><span class="bt">${blink(x.b)} ${pchip(x.b)}<br><span class="note">Week of ${esc(fmtD(x.week))} · <a href="${esc(x.url)}" target="_blank" rel="noopener">floor schedule</a></span></span>${contact(x.b)}</div>`;}
+  if(cal.length){h+=`<div class="day">Ready for a floor vote</div><p class="note" style="margin:0 0 4px">On the House or Senate calendar and could be called for a vote any day Congress is in session.</p>`;
+    for(const b of cal)h+=`<div class="hb"><span class="bt">${blink(b)} ${pchip(b)}<br><span class="note">${esc(b.last_action)} (${fmtD(b.last_action_date)})</span></span>${contact(b)}</div>`;}
+  if(moved.length){h+=`<div class="day">Moved in Congress this week</div>`;
+    for(const b of moved)h+=`<div class="hb"><span class="bt">${blink(b)} ${pchip(b)}<br><span class="note">${esc(b.status_label||b.status)}${b.law?' · '+esc(b.law):''} · ${esc(b.last_action||'')} (${fmtD(b.last_action_date)})</span></span>${['law','vetoed'].includes(b.status)?'':contact(b)}</div>`;}
+  h+=`<p class="note" style="margin:6px 0 0">${links}</p>`;
+  box.innerHTML=h;
+}
 // ---------- tabs ----------
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#week').hidden=t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#week').hidden=t!=='bills';$('#dc').hidden=t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
 
 // ---------- filters ----------
 const F={mode:'pending',q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};

@@ -942,6 +942,141 @@ def fetch_hearings(bills, ga):
     return {"updated": TODAY, "days": HEARING_DAYS, "hearings": out}
 
 
+# --------------------------------------------------------------------------
+# "This week in D.C.": congressional committee hearings/markups (Congress.gov)
+# and the House floor schedule (docs.house.gov) for the next 7 days.
+# --------------------------------------------------------------------------
+DC_DAYS = int(os.environ.get("DC_DAYS", "7"))
+DC_MAX_MEETINGS = int(os.environ.get("DC_MAX_MEETINGS", "400"))
+# committees whose hearings matter to educators even when no tracked bill is listed
+DC_KEY_COMMITTEES = (r"Health, Education, Labor|Education and (the )?Workforce|"
+                     r"Labor, Health and Human Services, Education|Labor, Health, and Human Services|"
+                     r"Early Childhood, Elementary|Higher Education and Workforce|Workforce Protections|"
+                     r"Health, Employment, Labor|Children and Families")
+
+
+def chicago_dt(utc_iso):
+    """Convert a UTC ISO time to Chicago local (date, '9:30 AM') without zoneinfo data files."""
+    try:
+        from zoneinfo import ZoneInfo
+        t = dt.datetime.fromisoformat(utc_iso.replace("Z", "+00:00")).astimezone(ZoneInfo("America/Chicago"))
+    except Exception:
+        t = dt.datetime.fromisoformat(utc_iso.replace("Z", "+00:00")) - dt.timedelta(hours=6)
+    return t.date().isoformat(), t.strftime("%I:%M %p").lstrip("0")
+
+
+def us_bill_id(congress, typ, num):
+    typ = re.sub(r"[^A-Z]", "", (typ or "").upper())
+    return f"US-{congress}-{typ}{int(num)}"
+
+
+def parse_legis_num(s, congress):
+    """'H.R. 1234' / 'S. 56' / 'H.Res. 7' / 'H.J.Res. 3' -> tracker id."""
+    m = re.match(r"\s*(H\.?\s?R\.?|S\.?|H\.?\s?Res\.?|S\.?\s?Res\.?|H\.?\s?J\.?\s?Res\.?|S\.?\s?J\.?\s?Res\.?|"
+                 r"H\.?\s?Con\.?\s?Res\.?|S\.?\s?Con\.?\s?Res\.?)\s*(\d+)", s or "", re.I)
+    if not m:
+        return None
+    return us_bill_id(congress, m.group(1).replace(".", "").replace(" ", ""), m.group(2))
+
+
+def fetch_house_floor(congress, bills):
+    """Bills the House majority leader scheduled for floor action this week and next."""
+    out, today = [], NOW.date()
+    mondays = {today - dt.timedelta(days=today.weekday()), today + dt.timedelta(days=7 - today.weekday())}
+    for mon in sorted(mondays):
+        ds = mon.strftime("%Y%m%d")
+        xml_text = get_text(f"https://docs.house.gov/floor/Download.aspx?file=/billsthisweek/{ds}/{ds}.xml", sleep=0.3)
+        if not xml_text or "<floor" not in xml_text.lower():
+            continue
+        try:
+            root = ET.fromstring(xml_text.encode("utf-8"))
+        except ET.ParseError as e:
+            log(f"  House floor XML {ds} unreadable: {e}")
+            continue
+        for item in root.iter():
+            if not item.tag.lower().endswith("floor-item"):
+                continue
+            num = text = ""
+            for ch in item.iter():
+                tg = ch.tag.lower()
+                if tg.endswith("legis-num"):
+                    num = " ".join("".join(ch.itertext()).split())
+                elif tg.endswith("floor-text"):
+                    text = " ".join("".join(ch.itertext()).split())
+            bid = parse_legis_num(num, congress)
+            if bid:
+                out.append({"week": mon.isoformat(), "number": num, "id": bid, "text": text[:300],
+                            "tracked": bid in bills,
+                            "url": f"https://docs.house.gov/floor/Default.aspx?date={mon.isoformat()}"})
+    log(f"House floor schedule: {len(out)} items, {sum(1 for x in out if x['tracked'])} tracked")
+    return out
+
+
+def fetch_committee_meetings(congress, bills):
+    today = NOW.date()
+    end = today + dt.timedelta(days=DC_DAYS)
+    since = (NOW - dt.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out, n = [], 0
+    for chamber in ("house", "senate"):
+        offset = 0
+        while n < DC_MAX_MEETINGS:
+            d = cg(f"/committee-meeting/{congress}/{chamber}", limit=250, offset=offset, fromDateTime=since)
+            items = (d or {}).get("committeeMeetings", [])
+            for it in items:
+                if n >= DC_MAX_MEETINGS:
+                    break
+                n += 1
+                det = (cg(f"/committee-meeting/{congress}/{chamber}/{it.get('eventId')}") or {}).get("committeeMeeting") or {}
+                if not det.get("date"):
+                    continue
+                date, tm = chicago_dt(det["date"])
+                if not (today.isoformat() <= date <= end.isoformat()):
+                    continue
+                comms = [c.get("name", "") for c in det.get("committees") or []]
+                rel = []
+                for b in ((det.get("relatedItems") or {}).get("bills") or []):
+                    try:
+                        rel.append(us_bill_id(b.get("congress", congress), b.get("type"), b.get("number")))
+                    except (TypeError, ValueError):
+                        pass
+                tracked = [x for x in rel if x in bills]
+                key = bool(re.search(DC_KEY_COMMITTEES, " ".join(comms), re.I))
+                if not tracked and not key:
+                    continue
+                loc = det.get("location") or {}
+                loc = ", ".join(x for x in (loc.get("room"), loc.get("building")) if x)
+                status = det.get("meetingStatus") or ""
+                out.append({"id": f"{chamber[0].upper()}{it.get('eventId')}", "chamber": chamber.title(),
+                            "committee": "; ".join(comms), "type": det.get("type") or "Meeting",
+                            "title": " ".join((det.get("title") or "").split())[:400], "date": date, "time": tm,
+                            "location": loc, "status": status,
+                            "cancelled": bool(re.search(r"cancel|postpon", status, re.I)),
+                            "url": f"https://www.congress.gov/event/{congress}th-congress/{chamber}-event/{it.get('eventId')}",
+                            "bills": tracked, "other_bills": len(rel) - len(tracked)})
+            if not (d or {}).get("pagination", {}).get("next") or not items:
+                break
+            offset += 250
+    out.sort(key=lambda m: (m["date"], dt.datetime.strptime(m["time"], "%I:%M %p").time() if m["time"] else dt.time(0)))
+    log(f"Congress committee meetings: checked {n}, kept {len(out)} in the next {DC_DAYS} days")
+    return out
+
+
+def fetch_dc(bills, congress):
+    res = {"updated": TODAY, "days": DC_DAYS, "congress": congress, "meetings": [], "house_floor": []}
+    if CG_KEY:
+        try:
+            res["meetings"] = fetch_committee_meetings(congress, bills)
+        except Exception as e:
+            log(f"committee meetings failed: {e}")
+            res["meetings_error"] = True
+    try:
+        res["house_floor"] = fetch_house_floor(congress, bills)
+    except Exception as e:
+        log(f"House floor schedule failed: {e}")
+        res["floor_error"] = True
+    return res
+
+
 def refresh_slip_links(bills, ga):
     sess = f"{ga}th"
     todo = [b for b in bills.values() if b.get("level") == "IL" and b.get("session") == sess
@@ -1385,6 +1520,13 @@ def main():
             save(os.path.join(DATA, "hearings.json"), fetch_hearings(bills, ga))
         except Exception as e:
             log(f"hearing schedule failed: {e}")
+
+    if os.environ.get("SKIP_DC") != "1":
+        try:
+            congress = (us_info or (None,))[0] or prev_meta.get("congress") or 119
+            save(os.path.join(DATA, "dc.json"), fetch_dc(bills, congress))
+        except Exception as e:
+            log(f"D.C. schedule failed: {e}")
 
     if os.environ.get("SKIP_SLIPS") != "1":
         try:
