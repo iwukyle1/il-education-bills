@@ -1,0 +1,784 @@
+{
+ "updated": "2026-12-13",
+ "days": 7,
+ "congress": 119,
+ "meetings": [],
+ "house_floor": [
+  {
+   "week": "2026-12-07",
+   "number": "S. 2682",
+   "id": "US-119-S2682",
+   "text": "Captain Paul W. 'Bud' Bucha VA Medical Center Act of 2025",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 1964",
+   "id": "US-119-HR1964",
+   "text": "Las Cruces Bataan Memorial Clinic Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8597",
+   "id": "US-119-HR8597",
+   "text": "Air Traffic Situational Awareness Enhancement Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 3257",
+   "id": "US-119-S3257",
+   "text": "John A. Hauser Mental Health in Aviation Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 3258",
+   "id": "US-119-S3258",
+   "text": "Aviation Medication Transparency Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 5645",
+   "id": "US-119-HR5645",
+   "text": "Pray Safe Act of 2025, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8225",
+   "id": "US-119-HR8225",
+   "text": "To designate the facility of the United States Postal Service located at 111 South Tremont Street in Tremonton, Utah, as the \"Sorensen-Estrada Post Office\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 6099",
+   "id": "US-119-HR6099",
+   "text": "To designate the facility of the United States Postal Service located at 2200 South Salina Street in Syracuse, New York, as the \"Wallie Howard Jr. Post Office Building\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 2488",
+   "id": "US-119-HR2488",
+   "text": "To designate the facility of the United States Postal Service located at 3817 Marysville Boulevard in Sacramento, California, as the \"Grantland Johnson Post Office\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 9026",
+   "id": "US-119-HR9026",
+   "text": "To designate the facility of the United States Postal Service located at 80 Atlantic Avenue in Oceanside, New York, as the \"Detective Luis G. Alvarez Post Office\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8359",
+   "id": "US-119-HR8359",
+   "text": "To change the address of the postal facility designated in honor of Specialist Jeffrey L. White, Jr.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8945",
+   "id": "US-119-HR8945",
+   "text": "To designate the facility of the United States Postal Service located at 86-014 Farrington Highway in Wai'anae, Hawai'i, as the \"U.S. Representative Colleen Hanabusa Post Office Building\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 4283",
+   "id": "US-119-HR4283",
+   "text": "To designate the facility of the United States Postal Service located at 1157 West Mission Avenue in Escondido, California, as the \"Captain E. Royce Williams Post Office Building\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8419",
+   "id": "US-119-HR8419",
+   "text": "To designate the facility of the United States Postal Service located at 3255 Northwest 94th Avenue in Coral Springs, Florida, as the \"Nancy Metayer Post Office Building\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8326",
+   "id": "US-119-HR8326",
+   "text": "To designate the facility of the United States Postal Service located at 16 Rev Dr Martin Luther King Jr Drive in Willingboro, New Jersey, as the \"James A. Cotten Post Office\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8999",
+   "id": "US-119-HR8999",
+   "text": "To designate the facility of the United States Postal Service located at 324 Washington Avenue, Suite 1 in Grand Haven, Michigan, as the \"Ell Thomas Simantz Post Office Building\".",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 675",
+   "id": "US-119-S675",
+   "text": "Theodore Roosevelt Presidential Library Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 257",
+   "id": "US-119-S257",
+   "text": "Promoting Resilient Supply Chains Act of 2025",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 289",
+   "id": "US-119-S289",
+   "text": "Youth Poisoning Protection Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 2563",
+   "id": "US-119-S2563",
+   "text": "Global Investment in American Jobs Act of 2025",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8730",
+   "id": "US-119-HR8730",
+   "text": "Connected Vehicle Security Act of 2026, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 4460",
+   "id": "US-119-S4460",
+   "text": "Rural Community Hospital Demonstration Program Reauthorization",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8409",
+   "id": "US-119-HR8409",
+   "text": "Post-Disaster Protection Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 10443",
+   "id": "US-119-HR10443",
+   "text": "American Procurement Improvement Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 861",
+   "id": "US-119-S861",
+   "text": "Disaster Assistance Simplification Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 3286",
+   "id": "US-119-HR3286",
+   "text": "Mammoth Cave National Park Boundary Adjustment Act of 2025, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 432",
+   "id": "US-119-S432",
+   "text": "Fort Ontario Holocaust Refugee Shelter National Historical Park Establishment Act, as amended",
+   "tracked": true,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 2887",
+   "id": "US-119-S2887",
+   "text": "Route 66 National Historic Trail Designation Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8674",
+   "id": "US-119-HR8674",
+   "text": "Geese House Site Conveyance Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 7031",
+   "id": "US-119-HR7031",
+   "text": "Making National Parks Safer Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 9416",
+   "id": "US-119-HR9416",
+   "text": "Ocmulgee Mounds National Park Redesignation Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 7882",
+   "id": "US-119-HR7882",
+   "text": "To provide for the leasing of certain deposits of minerals located within the City of Carlsbad, New Mexico, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 1112",
+   "id": "US-119-S1112",
+   "text": "Big Bend National Park Boundary Adjustment Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 2754",
+   "id": "US-119-S2754",
+   "text": "Crystal Reservoir Conveyance Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8546",
+   "id": "US-119-HR8546",
+   "text": "Pechanga Band of Indians Water Rights Settlement Technical Amendments Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 1377",
+   "id": "US-119-S1377",
+   "text": "Theodore Roosevelt National Park Wild Horses Protection Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 1051",
+   "id": "US-119-S1051",
+   "text": "Historic Greenwood District—Black Wall Street National Monument Establishment Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 9148",
+   "id": "US-119-HR9148",
+   "text": "Scipio Jones House Assessment Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 7495",
+   "id": "US-119-HR7495",
+   "text": "To authorize the establishment of memorials to the Wisconsin infantry officers and enlisted men who fought in the Battle of Antietam and the Second Battle of Bull Run, and for other purposes, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8276",
+   "id": "US-119-HR8276",
+   "text": "Quindaro Townsite National Historic Landmark Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 8735",
+   "id": "US-119-HR8735",
+   "text": "American Sovereignty and Monterey Historic Military Site Study Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 2785",
+   "id": "US-119-HR2785",
+   "text": "New Mexico Land Grant-Mercedes Historical or Traditional Use Cooperation and Coordination Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 6869",
+   "id": "US-119-HR6869",
+   "text": "To amend the Aamodt Litigation Settlement Act to modify a provision relating to the extension of certain dates for the completion of the Regional Water System, and for other purposes.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 546",
+   "id": "US-119-S546",
+   "text": "Technical Correction to the Shoshone-Paiute Tribes of the Duck Valley Reservation Water Rights Settlement Act of 2025, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 7254",
+   "id": "US-119-HR7254",
+   "text": "To amend the National Trails System Act to direct the Secretary of the Interior to conduct a study on the feasibility of designating the Bay Area Ridge National Scenic Trail, and for other purposes., as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 2245",
+   "id": "US-119-S2245",
+   "text": "A bill to amend the Digital Coast Act to improve the acquisition, integration, and accessibility of data of the Digital Coast program and to extend the program.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 6685",
+   "id": "US-119-HR6685",
+   "text": "To amend the Internal Revenue Code of 1986 to establish an exception for multiemployer plan participants to the requirements for automatic enrollment., as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 9489",
+   "id": "US-119-HR9489",
+   "text": "GRACE for Military Survivors Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 2339",
+   "id": "US-119-S2339",
+   "text": "EARLY Act Reauthorization of 2025",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 4395",
+   "id": "US-119-S4395",
+   "text": "Terrorism Risk Insurance Program Reauthorization Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 388",
+   "id": "US-119-S388",
+   "text": "Promoting Resilient Buildings Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 2934",
+   "id": "US-119-S2934",
+   "text": "Protecting Americans from Russian Litigation Act of 2025",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 11236",
+   "id": "US-119-HR11236",
+   "text": "Banning Congressional, Presidential and Judicial Stock Trading Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 3897",
+   "id": "US-119-S3897",
+   "text": "Officer John Barnes and Chief Michael Ansbro Public Safety Officers' Benefit Program Expansion Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 5848",
+   "id": "US-119-S5848",
+   "text": "A bill to make technical changes to the Bipartisan American Affordability and Jobs Act of 2026 and the amendments made by that Act, and for other purposes.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 11235",
+   "id": "US-119-HR11235",
+   "text": "Stop Insider Trading Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "S. 4668",
+   "id": "US-119-S4668",
+   "text": "Protect College Sports Act of 2026",
+   "tracked": true,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 11244",
+   "id": "US-119-HR11244",
+   "text": "Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 11245",
+   "id": "US-119-HR11245",
+   "text": "Foreign Intelligence Accountability Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.R. 11270",
+   "id": "US-119-HR11270",
+   "text": "Farm, Food, and National Security Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H.Res. 1684",
+   "id": "US-119-HRES1684",
+   "text": "Impeaching President Donald J. Trump for high crimes and misdemeanors.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-07",
+   "number": "H. Con. Res. 126",
+   "id": "US-119-HCONRES126",
+   "text": "Directing the President, pursuant to section 5(c) of the War Powers Resolution, to remove United States Armed Forces from hostilities with Iran.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 4009",
+   "id": "US-119-S4009",
+   "text": "Falun Gong and Victims of Forced Organ Harvesting Protection Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 3307",
+   "id": "US-119-HR3307",
+   "text": "Eastern Mediterranean Gateway Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 1744",
+   "id": "US-119-S1744",
+   "text": "PORCUPINE Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 1144",
+   "id": "US-119-HR1144",
+   "text": "Frederick Douglass Trafficking Victims Prevention and Protection Reauthorization Act of 2025, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11158",
+   "id": "US-119-HR11158",
+   "text": "Unaccompanied Children Protection and Accountability Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 255",
+   "id": "US-119-HR255",
+   "text": "To name the Department of Veterans Affairs community-based outpatient clinic in Lubbock, Texas, as the \"General Bernie Mittemeyer VA Clinic\"., as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.J. Res. 152",
+   "id": "US-119-HJRES152",
+   "text": "Proposing an amendment to the Constitution of the United States to ensure that only citizens are eligible to vote in Federal elections.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 3219",
+   "id": "US-119-S3219",
+   "text": "Albuquerque Indian School Act of 2026",
+   "tracked": true,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 2273",
+   "id": "US-119-S2273",
+   "text": "Wyoming Education Trust Modernization Act",
+   "tracked": true,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 2805",
+   "id": "US-119-HR2805",
+   "text": "PLAN for Broadband Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 2666",
+   "id": "US-119-S2666",
+   "text": "Foreign Robocall Elimination Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 1092",
+   "id": "US-119-S1092",
+   "text": "WIPPES Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 6207",
+   "id": "US-119-HR6207",
+   "text": "Chip EQUIP Act, as amended",
+   "tracked": true,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 5584",
+   "id": "US-119-HR5584",
+   "text": "LIFT AI Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 2437",
+   "id": "US-119-S2437",
+   "text": "Snow Water Supply Forecasting Program Reauthorization Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 2933",
+   "id": "US-119-S2933",
+   "text": "A bill to redesignate a playground in the New River Gorge National Park and Preserve in the State of West Virginia as the \"Hearts of Gold Playground: In Honor of West Virginia Children and Families Impacted by Childhood Cancer.\"",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 1939",
+   "id": "US-119-S1939",
+   "text": "BARK Act of 2025",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11321",
+   "id": "US-119-HR11321",
+   "text": "Health Care Extenders and Improvement Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 1759",
+   "id": "US-119-S1759",
+   "text": "Supersonic Aviation Modernization Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H. Res. 1696",
+   "id": "US-119-HRES1696",
+   "text": "Amending the Rules of the House of Representatives to provide for criminal background checks of certain employees of the House, and for other purposes.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 3334",
+   "id": "US-119-HR3334",
+   "text": "USCP Empowerment Act of 2025, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 380",
+   "id": "US-119-S380",
+   "text": "Rural Obstetrics Readiness Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11115",
+   "id": "US-119-HR11115",
+   "text": "Fuel Freedom Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 3798",
+   "id": "US-119-S3798",
+   "text": "Safe Access to Cash Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 1135",
+   "id": "US-119-S1135",
+   "text": "A bill to amend the National Trails System Act to direct the Secretary of Agriculture to conduct a study on the feasibility of designating the Bonneville Shoreline Trail.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 252",
+   "id": "US-119-S252",
+   "text": "GOOD Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 3175",
+   "id": "US-119-S3175",
+   "text": "CIPZIP Act of 2025",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 1510",
+   "id": "US-119-S1510",
+   "text": "Civil Rights Cold Case Records Collection Reauthorization Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11373",
+   "id": "US-119-HR11373",
+   "text": "SECURE 2.0 Technical Corrections Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 3321",
+   "id": "US-119-S3321",
+   "text": "FAIR Leave Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11333",
+   "id": "US-119-HR11333",
+   "text": "Registration Review of Glyphosate Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 2385",
+   "id": "US-119-HR2385",
+   "text": "CREATE AI Act of 2025, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 4668",
+   "id": "US-119-S4668",
+   "text": "Protect College Sports Act of 2026",
+   "tracked": true,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11244",
+   "id": "US-119-HR11244",
+   "text": "Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11245",
+   "id": "US-119-HR11245",
+   "text": "Foreign Intelligence Accountability Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  }
+ ]
+}
