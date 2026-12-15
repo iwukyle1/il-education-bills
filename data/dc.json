@@ -1,25 +1,8 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "days": 7,
  "congress": 119,
  "meetings": [
-  {
-   "id": "H118856",
-   "chamber": "House",
-   "committee": "House Rules",
-   "type": "Meeting",
-   "title": "S. 4668 – Protect College Sports Act of 2026; H.R. 11244 – Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027; H.R. 11245 – Foreign Intelligence Accountability Act",
-   "date": "2026-12-14",
-   "time": "3:00 PM",
-   "location": "H-313, Capitol",
-   "status": "Scheduled",
-   "cancelled": false,
-   "url": "https://www.congress.gov/event/119th-congress/house-event/118856",
-   "bills": [
-    "US-119-S4668"
-   ],
-   "other_bills": 2
-  },
   {
    "id": "H119639",
    "chamber": "House",
@@ -232,7 +215,7 @@
    "week": "2026-12-14",
    "number": "H.R. 11115",
    "id": "US-119-HR11115",
-   "text": "Fuel Freedom Act of 2026, as amended",
+   "text": "Corn Ethanol Mandate Elimination Act of 2026, as amended",
    "tracked": false,
    "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
   },
