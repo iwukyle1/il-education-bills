@@ -1,5 +1,16 @@
 [
  {
+  "date": "2026-12-16",
+  "id": "US-119-HR6207",
+  "number": "H.R. 6207",
+  "title": "Chip EQUIP Act",
+  "level": "US",
+  "status": "passed-one",
+  "status_label": "Passed one chamber",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/house-bill/6207"
+ },
+ {
   "date": "2026-12-12",
   "id": "US-119-S5171",
   "number": "S. 5171",

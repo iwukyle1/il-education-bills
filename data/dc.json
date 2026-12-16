@@ -1,23 +1,8 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "days": 7,
  "congress": 119,
  "meetings": [
-  {
-   "id": "H119639",
-   "chamber": "House",
-   "committee": "House Education and Workforce Subcommittee on Health, Employment, Labor, and Pensions",
-   "type": "Hearing",
-   "title": "\"The Power of Employee Ownership\"",
-   "date": "2026-12-15",
-   "time": "9:15 AM",
-   "location": "2175, Rayburn House Office Building",
-   "status": "Scheduled",
-   "cancelled": false,
-   "url": "https://www.congress.gov/event/119th-congress/house-event/119639",
-   "bills": [],
-   "other_bills": 0
-  },
   {
    "id": "H119642",
    "chamber": "House",
@@ -288,6 +273,46 @@
    "number": "H.R. 2385",
    "id": "US-119-HR2385",
    "text": "CREATE AI Act of 2025, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11346",
+   "id": "US-119-HR11346",
+   "text": "D.C. Violent Crime Accountability Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 7273",
+   "id": "US-119-HR7273",
+   "text": "NASA Reauthorization Act of 2026, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11424",
+   "id": "US-119-HR11424",
+   "text": "Water Resources Development Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11244",
+   "id": "US-119-HR11244",
+   "text": "Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "H.R. 11245",
+   "id": "US-119-HR11245",
+   "text": "Foreign Intelligence Accountability Act, as amended",
    "tracked": false,
    "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
   },
