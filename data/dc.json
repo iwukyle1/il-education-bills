@@ -1,24 +1,8 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "days": 7,
  "congress": 119,
- "meetings": [
-  {
-   "id": "H119642",
-   "chamber": "House",
-   "committee": "House Education and Workforce Subcommittee on Higher Education and Workforce Development",
-   "type": "Hearing",
-   "title": "“Short-Term Training, Long-Term Opportunity: The Promise of Workforce Pell”",
-   "date": "2026-12-16",
-   "time": "9:15 AM",
-   "location": "2175, Rayburn House Office Building",
-   "status": "Scheduled",
-   "cancelled": false,
-   "url": "https://www.congress.gov/event/119th-congress/house-event/119642",
-   "bills": [],
-   "other_bills": 0
-  }
- ],
+ "meetings": [],
  "house_floor": [
   {
    "week": "2026-12-14",
@@ -32,7 +16,7 @@
    "week": "2026-12-14",
    "number": "H.R. 3307",
    "id": "US-119-HR3307",
-   "text": "Eastern Mediterranean Gateway Act",
+   "text": "Eastern Mediterranean Gateway Act, as amended",
    "tracked": false,
    "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
   },
@@ -296,7 +280,7 @@
    "week": "2026-12-14",
    "number": "H.R. 11424",
    "id": "US-119-HR11424",
-   "text": "Water Resources Development Act of 2026",
+   "text": "Water Resources Development Act of 2026, as amended",
    "tracked": false,
    "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
   },
@@ -310,9 +294,25 @@
   },
   {
    "week": "2026-12-14",
-   "number": "H.R. 11245",
-   "id": "US-119-HR11245",
-   "text": "Foreign Intelligence Accountability Act, as amended",
+   "number": "S. 1353",
+   "id": "US-119-S1353",
+   "text": "Foreign Intelligence Accountability Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 5985",
+   "id": "US-119-S5985",
+   "text": "Export Import Bank Reauthorization of 2027",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-14",
+   "number": "S. 6019",
+   "id": "US-119-S6019",
+   "text": "James T. Woods Community Safety Act",
    "tracked": false,
    "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
   },

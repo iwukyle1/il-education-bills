@@ -1,5 +1,27 @@
 [
  {
+  "date": "2026-12-17",
+  "id": "US-119-S5354",
+  "number": "S. 5354",
+  "title": "Native American Housing Assistance and Self-Determination Modernization Act of 2026",
+  "level": "US",
+  "status": "passed-one",
+  "status_label": "Passed one chamber",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5354"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "US-119-S4668",
+  "number": "S. 4668",
+  "title": "Protect College Sports Act of 2026",
+  "level": "US",
+  "status": "passed-both",
+  "status_label": "Passed both chambers",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/senate-bill/4668"
+ },
+ {
   "date": "2026-12-16",
   "id": "US-119-HR6207",
   "number": "H.R. 6207",
