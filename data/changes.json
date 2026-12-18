@@ -1,5 +1,49 @@
 [
  {
+  "date": "2026-12-18",
+  "id": "US-119-S2511",
+  "number": "S. 2511",
+  "title": "College Transparency Act",
+  "level": "US",
+  "status": "passed-one",
+  "status_label": "Passed one chamber",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/senate-bill/2511"
+ },
+ {
+  "date": "2026-12-18",
+  "id": "US-119-S2273",
+  "number": "S. 2273",
+  "title": "Wyoming Education Trust Modernization Act",
+  "level": "US",
+  "status": "passed-both",
+  "status_label": "Passed both chambers",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/senate-bill/2273"
+ },
+ {
+  "date": "2026-12-18",
+  "id": "US-119-S3219",
+  "number": "S. 3219",
+  "title": "Albuquerque Indian School Act of 2026",
+  "level": "US",
+  "status": "passed-both",
+  "status_label": "Passed both chambers",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/senate-bill/3219"
+ },
+ {
+  "date": "2026-12-18",
+  "id": "US-119-HR6207",
+  "number": "H.R. 6207",
+  "title": "Chip EQUIP Act",
+  "level": "US",
+  "status": "passed-both",
+  "status_label": "Passed both chambers",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/house-bill/6207"
+ },
+ {
   "date": "2026-12-17",
   "id": "US-119-S5354",
   "number": "S. 5354",
