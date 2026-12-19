@@ -1,5 +1,16 @@
 [
  {
+  "date": "2026-12-19",
+  "id": "US-119-S1924",
+  "number": "S. 1924",
+  "title": "Improving Mental Health Access for Students Act",
+  "level": "US",
+  "status": "passed-one",
+  "status_label": "Passed one chamber",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1924"
+ },
+ {
   "date": "2026-12-18",
   "id": "US-119-S2511",
   "number": "S. 2511",

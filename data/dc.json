@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "days": 7,
  "congress": 119,
  "meetings": [],
@@ -339,6 +339,150 @@
    "text": "Foreign Intelligence Accountability Act",
    "tracked": false,
    "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 4035",
+   "id": "US-119-S4035",
+   "text": "DEATH BETS Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 2440",
+   "id": "US-119-S2440",
+   "text": "A bill to direct the Secretary of Agriculture to convey certain National Forest System land located in Franklin County, Mississippi",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 1262",
+   "id": "US-119-S1262",
+   "text": "A bill to require the Secretary of Agriculture to release a reversionary interest in certain land in the Black River State Forest in Millston, Wisconsin, and for other purposes.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 277",
+   "id": "US-119-S277",
+   "text": "A bill to release a Federal reversionary interest and convey mineral interests in Chester County, Tennessee, and for other purposes.",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 3923",
+   "id": "US-119-S3923",
+   "text": "Weather Research and Forecasting Innovation Reauthorization Act of 2026",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 296",
+   "id": "US-119-S296",
+   "text": "Finish the Arkansas Valley Conduit Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 620",
+   "id": "US-119-S620",
+   "text": "Veterinary Services to Improve Public Health in Rural Communities Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 1514",
+   "id": "US-119-S1514",
+   "text": "Quinault Indian Nation Land Transfer Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 282",
+   "id": "US-119-S282",
+   "text": "Katahdin Woods and Waters National Monument Access Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 3467",
+   "id": "US-119-S3467",
+   "text": "Virginia Graeme Baker Pool and Spa Safety Reauthorization Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "H. Res. 1705",
+   "id": "US-119-HRES1705",
+   "text": "Calling on elected officials and civil society leaders to educate the public on the contributions of the Indian-American community, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 71",
+   "id": "US-119-S71",
+   "text": "Baby Changing on Board Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "H.R. 6875",
+   "id": "US-119-HR6875",
+   "text": "AI OVERWATCH Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "H.R. 3447",
+   "id": "US-119-HR3447",
+   "text": "Chip Security Act, as amended",
+   "tracked": true,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "H.R. 8170",
+   "id": "US-119-HR8170",
+   "text": "MATCH Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "H.R. 5853",
+   "id": "US-119-HR5853",
+   "text": "To amend the Export Control Reform Act of 2018 to increase civil penalties that may be imposed under such Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "H.R. 8283",
+   "id": "US-119-HR8283",
+   "text": "Deterring American AI Model Theft Act, as amended",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
+  },
+  {
+   "week": "2026-12-21",
+   "number": "S. 5691",
+   "id": "US-119-S5691",
+   "text": "Memorializing Peace Corps Service Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-21"
   }
  ]
 }
