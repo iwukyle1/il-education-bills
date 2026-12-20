@@ -1,5 +1,16 @@
 [
  {
+  "date": "2026-12-20",
+  "id": "US-119-HR6392",
+  "number": "H.R. 6392",
+  "title": "Home School Graduation Recognition Act",
+  "level": "US",
+  "status": "to-executive",
+  "status_label": "Sent to governor/president",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/house-bill/6392"
+ },
+ {
   "date": "2026-12-19",
   "id": "US-119-S1924",
   "number": "S. 1924",
