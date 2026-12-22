@@ -2,8 +2,29 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Illinois Education Bill Tracker - status changes</title>
   <id>https://iwukyle1.github.io/il-education-bills/feed.xml</id>
-  <updated>2026-12-21T07:20:56Z</updated>
+  <updated>2026-12-22T07:00:21Z</updated>
   <link href="https://iwukyle1.github.io/il-education-bills/"/>
+  <entry>
+    <title>S. 2273: Sent to governor/president</title>
+    <id>US-119-S2273-to-executive-2026-12-22</id>
+    <updated>2026-12-22T12:00:00Z</updated>
+    <link href="https://iwukyle1.github.io/il-education-bills/#bill=US-119-S2273"/>
+    <summary>Wyoming Education Trust Modernization Act</summary>
+  </entry>
+  <entry>
+    <title>S. 3219: Sent to governor/president</title>
+    <id>US-119-S3219-to-executive-2026-12-22</id>
+    <updated>2026-12-22T12:00:00Z</updated>
+    <link href="https://iwukyle1.github.io/il-education-bills/#bill=US-119-S3219"/>
+    <summary>Albuquerque Indian School Act of 2026</summary>
+  </entry>
+  <entry>
+    <title>S. 432: Sent to governor/president</title>
+    <id>US-119-S432-to-executive-2026-12-22</id>
+    <updated>2026-12-22T12:00:00Z</updated>
+    <link href="https://iwukyle1.github.io/il-education-bills/#bill=US-119-S432"/>
+    <summary>Fort Ontario Holocaust Refugee Shelter National Historical Park Establishment Act</summary>
+  </entry>
   <entry>
     <title>H.R. 6392: Sent to governor/president</title>
     <id>US-119-HR6392-to-executive-2026-12-20</id>
