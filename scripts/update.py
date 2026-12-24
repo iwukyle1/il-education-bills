@@ -1741,15 +1741,17 @@ def ilga_status_xml(bid):
 
 
 def parse_synopses(xml_text):
-    """-> list of {"title", "text"}: the synopsis as introduced first, then each amendment's."""
+    """-> list of {"title", "text"}: the synopsis as introduced first, then each amendment's
+    (each SynopsisText follows the synopsistitle it belongs to, e.g. "Senate Floor Amendment No. 2")."""
     out = []
     for blk in re.findall(r"<synopsis>(.*?)</synopsis>", xml_text or "", re.S | re.I):
-        title = strip_html(re.search(r"<synopsistitle>(.*?)</synopsistitle>", blk, re.S | re.I).group(1)
-                           if re.search(r"<synopsistitle>", blk, re.I) else "").strip()
-        for t in re.findall(r"<SynopsisText>(.*?)</SynopsisText>", blk, re.S | re.I):
-            text = re.sub(r"\s+", " ", html.unescape(strip_html(t))).strip()
-            if text:
-                out.append({"title": title, "text": text})
+        title = ""
+        for kind, val in re.findall(r"<(synopsistitle|SynopsisText)>(.*?)</\1>", blk, re.S | re.I):
+            val = re.sub(r"\s+", " ", html.unescape(strip_html(val))).strip()
+            if kind.lower() == "synopsistitle":
+                title = val
+            elif val:
+                out.append({"title": title, "text": val})
     return out
 
 
@@ -1758,7 +1760,8 @@ def add_il_synopses(bills, limit=2500):
     path = os.path.join(DATA, "il_synopsis.json")
     cache = load(path, {})
     todo = [b for b in bills.values() if b.get("level") == "IL" and re.match(r"IL-\d+-(HB|SB)\d+$", b["id"])
-            and (b["id"] not in cache or cache[b["id"]].get("action") != (b.get("last_action_date") or ""))]
+            and (b["id"] not in cache or cache[b["id"]].get("action") != (b.get("last_action_date") or "")
+                 or (cache[b["id"]].get("v", 1) < 2 and len(cache[b["id"]].get("syn") or []) > 1))]
     todo.sort(key=lambda b: (b["id"] in cache, b.get("status") in ("dead",), b.get("last_action_date") or ""), reverse=False)
     got = 0
     for b in todo[:limit]:
@@ -1766,7 +1769,7 @@ def add_il_synopses(bills, limit=2500):
         if xml_text is None:
             continue
         syn = parse_synopses(xml_text)
-        cache[b["id"]] = {"action": b.get("last_action_date") or "", "fetched": TODAY, "syn": syn}
+        cache[b["id"]] = {"action": b.get("last_action_date") or "", "fetched": TODAY, "syn": syn, "v": 2}
         got += 1
         time.sleep(0.15)
     if got:
@@ -1779,6 +1782,12 @@ def add_il_synopses(bills, limit=2500):
             continue
         intro = next((x for x in c["syn"] if not re.search(r"amendment", x["title"], re.I)), c["syn"][0])
         amends = [x for x in c["syn"] if re.search(r"amendment", x["title"], re.I)]
+        if amends:  # only amendments the chamber actually adopted change what the bill does
+            acts = " | ".join(a.get("text", "") if isinstance(a, dict) else str(a)
+                              for a in load(os.path.join(DETAIL, f"{b['id']}.json"), {}).get("actions", []))
+            amends = [x for x in amends if re.search(re.escape(x["title"].strip()) + r"\s*(Adopted|Concur)", acts, re.I)
+                      or re.search(r"Amendment No\.\s*(\d+)", x["title"]) and re.search(
+                          re.escape(re.sub(r"\s+", " ", x["title"]).strip()) + r"[^|]{0,40}Adopted", acts, re.I)]
         cur = (b.get("summary") or "").strip()
         weak = not cur or cur.lower().rstrip(".") == (b.get("title") or "").lower().rstrip(".") or len(cur) < 60 \
             or cur.upper() == cur
@@ -1884,7 +1893,7 @@ def main():
         b["topics"] = b.get("topics") or tag_topics(f"{b.get('title', '')} {b.get('summary', '')}")
         for t, pat in (("mental-health", MENTAL_HEALTH), ("immigration", IMMIGRATION), ("housing", HOUSING),
                        ("public-unions", PUBLIC_UNIONS)):
-            if t not in b["topics"] and re.search(pat, f"{b.get('title', '')} {b.get('summary', '')}", re.I):
+            if t not in b["topics"] and re.search(pat, f"{b.get('title', '')} {b.get('summary', '')} {b.get('official_title', '')} {(b.get('synopsis_amended') or {}).get('text', '')}", re.I):
                 b["topics"] = b["topics"] + [t]  # also tags bills saved before these topics existed
         if "privatization" in b["topics"] and "housing" in b["topics"] and not re.search(
                 TOPICS["privatization"], f"{b.get('title', '')} {b.get('summary', '')}", re.I):
@@ -2058,6 +2067,12 @@ if __name__ == "__main__":
         bills = {b["id"]: b for b in bj["bills"]}
         add_il_synopses(bills)
         add_us_official_titles(bills)
+        for b in bills.values():  # tag topics that depend on the fuller text
+            txt = f"{b.get('title', '')} {b.get('summary', '')} {b.get('official_title', '')} {(b.get('synopsis_amended') or {}).get('text', '')}"
+            for t, pat in (("public-unions", PUBLIC_UNIONS),):
+                if t not in (b.get("topics") or []) and re.search(pat, txt, re.I):
+                    b["topics"] = (b.get("topics") or []) + [t]
+        bj.setdefault("meta", {})["topic_labels"] = TOPIC_LABELS
         bj["bills"] = list(bills.values())
         save(os.path.join(DATA, "bills.json"), bj, compact=True)
         sys.exit(0)
