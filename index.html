@@ -713,8 +713,11 @@ function synopsis(b){
   if(/summary not yet available/i.test(t))t='';
   if(!t&&b.level==='US'){const ot=(b.official_title||(/^To /.test(b.title||'')?b.title:'')).trim();if(ot)t=ot.replace(/^To /,'It would ').replace(/, and for other purposes\.?$/i,'')+'.';}
   if(!t||t.toLowerCase().replace(/\W+/g,'')===(b.title||'').toLowerCase().replace(/\W+/g,'')||(t===t.toUpperCase()&&t.length<90))return '';
-  const first=t.split(/(?<!\b(?:Reps?|Sens?|Gov|Dr|Mr|Ms|Mrs|St|U\.S|No|Vol|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|Inc|Co|vs|etc|e\.g|i\.e)\.)(?<=[.;])\s+(?=[A-Z(])/)[0].replace(/[.;]$/,'');
-  return first.length>260?first.slice(0,257).replace(/\s+\S*$/,'')+'…':first;
+  const sents=t.split(/(?<!\b(?:Reps?|Sens?|Gov|Dr|Mr|Ms|Mrs|St|U\.S|No|Vol|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|Inc|Co|vs|etc|e\.g|i\.e|ILCS|Ill|Adm)\.)(?<=[.;])\s+(?=[A-Z(])/);
+  // Illinois synopses open with "Amends the X Act." or "Replaces everything after the enacting clause.": keep going until the sentence that says what it does
+  let out='';for(const x of sents){if(/^(Replaces|Deletes) everything after the enacting clause\.?$/i.test(x.trim()))continue;out+=(out?' ':'')+x;if(!/^(Amends|Creates|Makes a technical change|Repeals the)\b[^.]{0,140}\.?$/i.test(x.trim())&&out.length>160)break;if(out.length>380)break;}
+  out=out.replace(/[.;]$/,'');
+  return out.length>420?out.slice(0,417).replace(/\s+\S*$/,'')+'…':out;
 }
 function impact(b){
   const ts=TOPIC_ORDER.filter(t=>(b.topics||[]).includes(t)).slice(0,2);
@@ -737,12 +740,14 @@ const SHELL_HELP=`A <b>shell bill</b> is a placeholder. It is filed with a tiny 
 function shellNote(b){const k=shellKind(b);if(!k)return '';
   return `<details class="shellnote"><summary>🐚 ${k==='shell'?'This is a shell bill: a placeholder with no real content yet':'This started as a shell bill: amendments replaced its text with a real proposal'}</summary><p class="note" style="margin:4px 0">${SHELL_HELP}${k==='former'?' For this bill, read the latest amendment or enrolled text to see what it actually does now; the original summary may describe only the placeholder.':' If this bill is amended, its real content will appear in the amendments on the bill status page.'} <a href="${esc(b.url)}" target="_blank" rel="noopener">Bill status and amendments</a>.</p></details>`;}
 function synBlock(b){
+  const SA=b.synopsis_amended&&b.synopsis_amended.text,repl=SA&&/^(Replaces|Deletes) everything after the enacting clause/i.test(SA);
+  if(repl)b={...b,summary:SA,synopsis_amended:null,_amendedBy:b.synopsis_amended.title};
   const s=synopsis(b),tt=s?'':titleTopic(b),i=impact(b)||impactFallback(b);
   const full=(b.summary||'').trim();
   const what=s?esc(s.charAt(0).toUpperCase()+s.slice(1))+'.':tt?esc(tt)+`. <span class="note">(From the bill's official short title; a fuller summary appears after the next nightly update. <a href="${esc(b.text_url||b.url)}" target="_blank" rel="noopener">Read the bill</a>.)</span>`:`<span class="note">Summary not posted yet. <a href="${esc(b.text_url||b.url)}" target="_blank" rel="noopener">Read the bill</a>.</span>`;
   if(shellKind(b)==='shell')return `<div class="syn"><p><b>What it does:</b> Nothing yet. This is a shell bill, a placeholder that can later be amended into a real proposal.</p>${shellNote(b)}</div>`;
-  const am=b.synopsis_amended&&b.synopsis_amended.text?`<p><b>As amended</b> <span class="note">(${esc(b.synopsis_amended.title)})</span>: ${esc((s2=>s2.length>300?s2.slice(0,297).replace(/\s+\S*$/,'')+'…':s2)(b.synopsis_amended.text))}</p>`:'';
-  return `<div class="syn"><p><b>What it does:</b> ${what}</p>${am}${shellNote(b)}${i?`<p class="imp"><b>What it means for members &amp; students:</b> ${esc(i.charAt(0).toUpperCase()+i.slice(1))}.</p>`:''}</div>${s&&full.length>s.length+20?`<details class="fullsum"><summary>Full summary</summary><p class="sum">${esc(full)}</p></details>`:''}`;}
+  const am=b.synopsis_amended&&b.synopsis_amended.text?`<p><b>As amended</b> <span class="note">(${esc(b.synopsis_amended.title)})</span>: ${esc(synopsis({summary:b.synopsis_amended.text,title:''})||b.synopsis_amended.text.slice(0,400))}.</p>`:'';
+  return `<div class="syn"><p><b>What it does${b._amendedBy?` <span class="note">(as rewritten by ${esc(b._amendedBy)})</span>`:''}:</b> ${what}</p>${am}${shellNote(b)}${i?`<p class="imp"><b>What it means for members &amp; students:</b> ${esc(i.charAt(0).toUpperCase()+i.slice(1))}.</p>`:''}</div>${s&&full.length>s.length+20?`<details class="fullsum"><summary>Full summary</summary><p class="sum">${esc(full)}</p></details>`:''}`;}
 function msgSynopsis(b){
   const s=synopsis(b),i=impact(b);
   const a=s?`In short: ${s}.`:'';
