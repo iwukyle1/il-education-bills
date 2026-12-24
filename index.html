@@ -238,6 +238,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <div class="full"><div class="chips" id="topics" aria-label="Topics"></div></div>
   </div>
   <div class="quick"><span class="note">Quick view:</span> <button type="button" class="chip hi" data-quick="health-insurance" aria-pressed="false">🩺 Health insurance</button> <button type="button" class="chip" data-quick="pensions" aria-pressed="false">Pensions</button> <button type="button" class="chip" data-quick="support-staff" aria-pressed="false">PSRPs</button></div>
+  <div class="wk" id="homesearch" hidden><h2>🔍 Looking for a bill?</h2><p class="note" style="margin:0 0 8px">Every Illinois and federal bill on this site is in Bill search. Search by bill number, keyword or sponsor, or pick a topic such as pensions, health insurance or public sector unions.</p><button class="btn" type="button" data-gosearch="1">Go to Bill search</button></div>
   <div class="empty" id="searchwait" hidden>🔍 Type a bill number, keyword or sponsor, or choose a filter or topic above, and the matching bills will appear here.</div>
   <div class="bar"><span id="count"></span><span><button class="btn sec" id="reset" type="button">Clear filters</button></span></div>
   <div id="list"></div>
@@ -530,9 +531,9 @@ const FIRST=5;let page=1,shown=FIRST,LAST=[];const openSet=new Set();
 function render(append){
   if(!append&&page===1)shown=FIRST;
   const picked=F.q||F.level||F.chamber||F.sector||F.group||F.pos||F.status||F.topics.size;
-  const waiting=TAB==='search'&&!picked;
-  $('#searchwait').hidden=!waiting;$('.bar').hidden=waiting;$('#list').hidden=waiting;
-  if(waiting){$('#morebar').hidden=true;$('#list').innerHTML='';return;}
+  const waiting=TAB==='search'&&!picked,home=TAB==='bills';
+  $('#searchwait').hidden=!waiting;$('#homesearch').hidden=!home;$('.bar').hidden=waiting||home;$('#list').hidden=waiting||home;
+  if(waiting||home){$('#morebar').hidden=true;$('#list').innerHTML='';return;}
   const list=BILLS.filter(matches).sort(sorter);LAST=list;
   $('#count').textContent=TAB==='search'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} found (in progress, became law and did not pass)`:F.mode==='all'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in all (in progress, became law and did not pass), most recently updated first`:F.mode==='dead'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that did not pass (archive)`:F.mode==='law'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that became law, newest first`:`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in progress, most recently updated first`;
   const from=append?append:0;
