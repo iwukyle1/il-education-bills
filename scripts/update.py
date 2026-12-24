@@ -1437,6 +1437,96 @@ def isbe_kind(title):
     return "group"
 
 
+ISBE_APPLY_RX = re.compile(r"(seek(?:s|ing)?|accept(?:s|ing)?|invit(?:e|es|ing)|call for|now open|request(?:s|ing)?|recruit(?:s|ing)?|looking for|apply|application|nominat|interest form|volunteer|serve on|join)", re.I)
+ISBE_BODY_RX = re.compile(r"(committee|working group|work group|council|task force|panel|commission|advisory|cohort|network|reviewers?|item[- ]writ|bias review|standards review|fellow|ambassador|focus group|board)", re.I)
+ISBE_NOT_RX = re.compile(r"(presidential scholar|award|grant application|competition|scholarship|conference registration|job posting|careers?)", re.I)
+
+
+def isbe_deadline(text, posted):
+    """'due by Jan. 15', 'deadline is February 3, 2027' -> ISO date (or '')."""
+    m = re.search(r"(?:by|due|deadline[^.]{0,20}?|before|until|no later than|closes?(?: on)?)\s+(?:\w+day,?\s+)?"
+                  r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?", text or "", re.I)
+    if not m:
+        return ""
+    mon = MONTHS.get(next((k for k in MONTHS if k.startswith(m.group(1).lower()[:3])), ""), 0)
+    if not mon:
+        return ""
+    day = int(m.group(2))
+    base = dt.date.fromisoformat((posted or TODAY)[:10])
+    years = [int(m.group(3))] if m.group(3) else [base.year, base.year + 1]
+    for yr in years:
+        try:
+            d = dt.date(yr, mon, day)
+        except ValueError:
+            continue
+        if m.group(3) or d >= base - dt.timedelta(days=7):
+            return d.isoformat()
+    return ""
+
+
+def first_link(html_text):
+    m = re.search(r'href="([^"]+)"', html_text or "", re.I)
+    if not m:
+        return ""
+    return urllib.parse.urljoin("https://www.isbe.net/", html.unescape(m.group(1)))
+
+
+def fetch_isbe_applications(prev, news_raw):
+    """Calls for applications / nominations to serve on ISBE working groups, councils, committees, panels."""
+    seen = {x["id"]: x.get("first_seen") for x in prev.get("applications", [])}
+    found = []
+    since = (NOW.date() - dt.timedelta(days=100)).isoformat()
+
+    def consider(aid, title, body_html, date, url, source):
+        text = strip_html(body_html or "").replace("\u200b", "")
+        both = f"{title} {text}"
+        if not (ISBE_APPLY_RX.search(both) and ISBE_BODY_RX.search(both)) or ISBE_NOT_RX.search(title or ""):
+            return
+        # the application language and the group words must appear near each other
+        if not re.search(r"(?:seek|accept|invit|call for|recruit|looking for|apply|applica|nominat|interest form|volunteer|serve on|join)[^.]{0,160}?"
+                         r"(?:committee|working group|work group|council|task force|panel|commission|advisory|cohort|network|reviewer|item[- ]writ|bias review|standards review|fellow|ambassador|focus group)"
+                         r"|(?:committee|working group|work group|council|task force|panel|commission|advisory|cohort|network|reviewer|item[- ]writ|bias review|standards review|fellow|ambassador|focus group)[^.]{0,160}?"
+                         r"(?:seek|accept|invit|applica|nominat|interest form|volunteer|apply)", both, re.I):
+            return
+        dl = isbe_deadline(text, date)
+        if dl and dl < TODAY:
+            return
+        if not dl and date < (NOW.date() - dt.timedelta(days=60)).isoformat():
+            return
+        found.append({"id": aid, "title": re.sub(r"\s+", " ", title or "").strip(), "date": date, "deadline": dl,
+                      "url": url or first_link(body_html), "short": short_summary(text, 320), "source": source,
+                      "tags": isbe_tags(both), "first_seen": seen.get(aid) or TODAY})
+
+    for it in news_raw or []:
+        date = (it.get("Publish_x0020_Date") or it.get("Created") or "")[:10]
+        if date >= since:
+            consider(f"news-{it['Id']}", it.get("Title"), it.get("Content") or it.get("ShortDescription"), date,
+                     f"https://www.isbe.net/Lists/News/NewsDisplay.aspx?ID={it['Id']}", "ISBE news release")
+    feed = get_json(ISBE_API.format("WMArticles2025", "$select=Id,Title,Heading,ArticleText,ReadMoreText,Created&$orderby=Id%20desc&$top=400"), headers=ISBE_HDR)
+    if feed and "value" in feed:
+        for it in feed["value"]:
+            date = (it.get("Created") or "")[:10]
+            if date >= since:
+                consider(f"wm-{it['Id']}", it.get("Title") or it.get("Heading"),
+                         (it.get("ArticleText") or "") + " " + (it.get("ReadMoreText") or ""), date, "", "ISBE weekly message")
+    feed = get_json(ISBE_API.format("WhatsNew", "$select=Id,Header,Content,Archive,ArchiveDate,DisplayPage,Created&$orderby=Id%20desc&$top=200"), headers=ISBE_HDR)
+    if feed and "value" in feed:
+        for it in feed["value"]:
+            date = (it.get("Created") or "")[:10]
+            if date >= since and not it.get("Archive"):
+                text = strip_html(it.get("Content") or "")
+                consider(f"wn-{it['Id']}", it.get("Header") or short_summary(text, 90), it.get("Content"), date, "", "ISBE What's New")
+    if feed is None and not found:
+        return prev.get("applications", [])
+    # one entry per call (the same call often runs in several weekly messages)
+    uniq = {}
+    for a in sorted(found, key=lambda a: a["date"], reverse=True):
+        k = re.sub(r"\W+", "", a["title"].lower())[:60]
+        if k not in uniq:
+            uniq[k] = a
+    return sorted(uniq.values(), key=lambda a: (a["deadline"] or "9999", a["title"]))
+
+
 def fetch_isbe(prev):
     """News releases, State Board meetings and advisory body meetings -> isbe.json."""
     seen = {x["id"]: x.get("first_seen") for x in prev.get("news", []) + prev.get("meetings", [])}
@@ -1446,6 +1536,7 @@ def fetch_isbe(prev):
     q = ("$select=Id,Title,Publish_x0020_Date,ShortDescription,TagLine,Content,Archive,Created"
          "&$orderby=Publish_x0020_Date%20desc&$top=40")
     feed = get_json(ISBE_API.format("News", q), headers=ISBE_HDR)
+    news_raw = (feed or {}).get("value") or []
     if feed and "value" in feed:
         news = []
         cutoff = (NOW.date() - dt.timedelta(days=120)).isoformat()
@@ -1521,7 +1612,12 @@ def fetch_isbe(prev):
         out["meetings"] = meetings
     else:
         log("ISBE calendar feed not available this run; keeping last known meetings")
-    log(f"ISBE: {len(out['news'])} news, {len(out['meetings'])} meetings, {len(out['groups'])} active groups")
+    try:
+        out["applications"] = fetch_isbe_applications(prev, news_raw)
+    except Exception as e:
+        log(f"ISBE applications check failed: {e}")
+        out["applications"] = prev.get("applications", [])
+    log(f"ISBE: {len(out.get('applications', []))} open applications, {len(out['news'])} news, {len(out['meetings'])} meetings, {len(out['groups'])} active groups")
     return out
 
 
