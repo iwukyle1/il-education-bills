@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T05:29+00:00",
+ "updated": "2026-12-24T05:31+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -265,6 +265,27 @@
    "first_seen": "2026-12-24"
   },
   {
+   "id": "mtg-7657",
+   "title": "Illinois Advisory Council on Bilingual Education",
+   "date": "2026-11-18",
+   "time": "9:30 AM",
+   "end": "11:30 AM",
+   "kind": "group",
+   "group": "Illinois Advisory Council on Bilingual Education",
+   "online": true,
+   "location": "North Palos District 117 7825 W. 103rd St. Palos Hills, 60465 Or join Zoom meeting Meeting ID: 867 4420 1845 Passcode: 177702 One tap mobile +13126266799,,86744201845#,,,,*177702# US (Chicago) +13092053325,,86744201845#,,,,*177702# US​",
+   "agenda": "https://www.isbe.net/Documents_IACBE/20261118-Agenda.pdf",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Illinois-Advisory-Council-on-Bilingual-Education.aspx",
+   "tags": [
+    "English learners"
+   ],
+   "posted": "2026-11-04",
+   "first_seen": "2026-12-24"
+  },
+  {
    "id": "mtg-7663",
    "title": "Advisory Council on the Education of Children with Disabilities",
    "date": "2026-11-18",
@@ -286,24 +307,41 @@
    "first_seen": "2026-12-24"
   },
   {
-   "id": "mtg-7657",
-   "title": "Illinois Advisory Council on Bilingual Education",
-   "date": "2026-11-18",
-   "time": "9:30 AM",
-   "end": "11:30 AM",
-   "kind": "group",
-   "group": "Illinois Advisory Council on Bilingual Education",
-   "online": true,
-   "location": "North Palos District 117 7825 W. 103rd St. Palos Hills, 60465 Or join Zoom meeting Meeting ID: 867 4420 1845 Passcode: 177702 One tap mobile +13126266799,,86744201845#,,,,*177702# US (Chicago) +13092053325,,86744201845#,,,,*177702# US​",
-   "agenda": "https://www.isbe.net/Documents_IACBE/20261118-Agenda.pdf",
+   "id": "mtg-7556",
+   "title": "Illinois State Board of Education",
+   "date": "2026-11-19",
+   "time": "9:00 AM",
+   "end": "9:45 AM",
+   "kind": "board",
+   "group": "Illinois State Board of Education",
+   "online": false,
+   "location": "Hyatt Regency, East Tower, Plaza Ballroom A​​ 151 E. Wacker, Chicago, IL",
+   "agenda": "https://www.isbe.net/Documents_Board_Meetings/111926-FA-Agenda.pdf",
    "packet": "",
    "packet_label": "",
    "minutes": "",
-   "page": "https://www.isbe.net/Pages/Illinois-Advisory-Council-on-Bilingual-Education.aspx",
-   "tags": [
-    "English learners"
-   ],
-   "posted": "2026-11-04",
+   "page": "https://www.isbe.net/Pages/Illinois-State-Board-of-Education-Calendar.aspx",
+   "tags": [],
+   "posted": "2026-07-28",
+   "first_seen": "2026-12-24"
+  },
+  {
+   "id": "mtg-7567",
+   "title": "Illinois State Board of Education",
+   "date": "2026-11-19",
+   "time": "9:45 AM",
+   "end": "10:30 AM",
+   "kind": "board",
+   "group": "Illinois State Board of Education",
+   "online": false,
+   "location": "Hyatt Regency, East Tower, Plaza Ballroom A​​ 151 E. Wacker, Chicago, IL",
+   "agenda": "https://www.isbe.net/Documents_Board_Meetings/111926-EPP-Agenda.pdf",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Illinois-State-Board-of-Education-Calendar.aspx",
+   "tags": [],
+   "posted": "2026-07-28",
    "first_seen": "2026-12-24"
   },
   {
@@ -347,41 +385,24 @@
    "first_seen": "2026-12-24"
   },
   {
-   "id": "mtg-7556",
-   "title": "Illinois State Board of Education",
-   "date": "2026-11-19",
-   "time": "9:00 AM",
-   "end": "9:45 AM",
-   "kind": "board",
-   "group": "Illinois State Board of Education",
-   "online": false,
-   "location": "Hyatt Regency, East Tower, Plaza Ballroom A​​ 151 E. Wacker, Chicago, IL",
-   "agenda": "https://www.isbe.net/Documents_Board_Meetings/111926-FA-Agenda.pdf",
-   "packet": "",
-   "packet_label": "",
-   "minutes": "",
-   "page": "https://www.isbe.net/Pages/Illinois-State-Board-of-Education-Calendar.aspx",
-   "tags": [],
-   "posted": "2026-07-28",
-   "first_seen": "2026-12-24"
-  },
-  {
-   "id": "mtg-7567",
-   "title": "Illinois State Board of Education",
-   "date": "2026-11-19",
-   "time": "9:45 AM",
+   "id": "mtg-7679",
+   "title": "Advisory Council on the Education of Children with Disabilities",
+   "date": "2026-12-01",
+   "time": "9:30 AM",
    "end": "10:30 AM",
-   "kind": "board",
-   "group": "Illinois State Board of Education",
+   "kind": "group",
+   "group": "Advisory Council on the Education of Children with Disabilities",
    "online": false,
-   "location": "Hyatt Regency, East Tower, Plaza Ballroom A​​ 151 E. Wacker, Chicago, IL",
-   "agenda": "https://www.isbe.net/Documents_Board_Meetings/111926-EPP-Agenda.pdf",
+   "location": "Please join my meeting from your computer, tablet or smartphone . You can also dial in using your phone. United States: +1 (571) 317-3112",
+   "agenda": "https://www.isbe.net/Documents_ISAC/120126-BM-Agenda.pdf",
    "packet": "",
    "packet_label": "",
    "minutes": "",
-   "page": "https://www.isbe.net/Pages/Illinois-State-Board-of-Education-Calendar.aspx",
-   "tags": [],
-   "posted": "2026-07-28",
+   "page": "https://www.isbe.net/Pages/Advisory-Council-Education-Children-Disabilities.aspx",
+   "tags": [
+    "Special education"
+   ],
+   "posted": "2026-11-24",
    "first_seen": "2026-12-24"
   },
   {
@@ -439,27 +460,6 @@
    "page": "https://www.isbe.net/Pages/Chronic-Absence-Task-Force.aspx",
    "tags": [],
    "posted": "2026-08-12",
-   "first_seen": "2026-12-24"
-  },
-  {
-   "id": "mtg-7679",
-   "title": "Advisory Council on the Education of Children with Disabilities",
-   "date": "2026-12-01",
-   "time": "9:30 AM",
-   "end": "10:30 AM",
-   "kind": "group",
-   "group": "Advisory Council on the Education of Children with Disabilities",
-   "online": false,
-   "location": "Please join my meeting from your computer, tablet or smartphone . You can also dial in using your phone. United States: +1 (571) 317-3112",
-   "agenda": "https://www.isbe.net/Documents_ISAC/120126-BM-Agenda.pdf",
-   "packet": "",
-   "packet_label": "",
-   "minutes": "",
-   "page": "https://www.isbe.net/Pages/Advisory-Council-Education-Children-Disabilities.aspx",
-   "tags": [
-    "Special education"
-   ],
-   "posted": "2026-11-24",
    "first_seen": "2026-12-24"
   },
   {
