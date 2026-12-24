@@ -70,8 +70,18 @@ IMMIGRATION = (r"immigra|(?-i:\bICE\b)|customs enforcement|deport|detention cent
 HOUSING = (r"housing|homeless|unhoused|McKinney|unaccompanied youth|evict|\btenants?\b|landlord|\brent(s|al|ers?)?\b|"
            r"emergency shelter|homeless shelter|doubled[- ]up|section 8|housing choice voucher|foreclos|utility shut-?off|"
            r"residence hall|dormitor")
+PUBLIC_UNIONS = (
+    r"Illinois Public Labor Relations|Illinois Educational Labor Relations|Educational Labor Relations|Public Labor Relations|"
+    r"Freedom to Negotiate|Public Service Freedom|Federal Service Labor|official time|union time|\bJanus\b|right[- ]to[- ]work|"
+    r"(public (employee|employer|sector|servant|service worker)s?|state employees?|federal (employee|workforce|worker)s?|government (employee|worker)s?|"
+    r"educational employees?|school (district )?(employee|staff)s?|teachers?|civil service|municipal employees?|public universit\w*|public school)"
+    r"[^.;]{0,160}?(unions?\b|collective(ly)? bargain|bargaining|labor organizations?|exclusive (bargaining )?representative|union dues|\bdues\b|\bstrikes?\b|right to organize)|"
+    r"(unions?\b|collective(ly)? bargain|bargaining|labor organizations?|exclusive (bargaining )?representative|union dues|right to organize)"
+    r"[^.;]{0,160}?(public (employee|employer|sector)s?|state employees?|federal (employee|workforce|worker)s?|government (employee|worker)s?|"
+    r"educational employees?|school (district )?(employee|staff)s?|teachers?|civil service|municipal employees?|public universit\w*|public school)")
 TOPICS = {
     "pensions": r"\bpensions?\b|retirement|annuit|tier 2|tier ii|teachers'? retirement|\bTRS\b|\bSURS\b|\bIMRF\b|\bCTPF\b|municipal retirement|state universities retirement|social security|windfall elimination|government pension offset",
+    "public-unions": PUBLIC_UNIONS,
     "labor": r"collective bargaining|labor relations|\bunion|right to organize|freedom to negotiate|\bstrike|dues|bargain|prevailing wage|unemployment insurance|workers'? compensation",
     "pay": r"minimum (salary|wage|hourly)|salary|compensation|\bwages?\b|pay paraprofessional|teacher pay|living wage",
     "funding": r"evidence-based funding|school funding|school finance|\btitle i\b|appropriat|state board of education|property tax|school district.*(levy|tax|bond)|\bEBF\b|education funding|labor, health and human services, and education",
@@ -95,7 +105,8 @@ TOPICS = {
     "curriculum": r"curricul|literacy|reading|instruction|assessment|testing|graduation requirement|civics|history",
 }
 TOPIC_LABELS = {
-    "pensions": "Pensions & retirement", "labor": "Union & bargaining rights", "pay": "Pay & wages",
+    "pensions": "Pensions & retirement", "labor": "Union & bargaining rights",
+    "public-unions": "Public sector unions", "pay": "Pay & wages",
     "funding": "School funding & budget", "workforce": "Educator workforce & licensure",
     "support-staff": "PSRPs & support staff", "health-insurance": "Health insurance",
     "medicaid": "Medicaid & children's health", "nutrition": "SNAP & school meals",
@@ -1871,7 +1882,8 @@ def main():
         b.setdefault("title", b.get("number", b["id"]))
         b.setdefault("summary", "")
         b["topics"] = b.get("topics") or tag_topics(f"{b.get('title', '')} {b.get('summary', '')}")
-        for t, pat in (("mental-health", MENTAL_HEALTH), ("immigration", IMMIGRATION), ("housing", HOUSING)):
+        for t, pat in (("mental-health", MENTAL_HEALTH), ("immigration", IMMIGRATION), ("housing", HOUSING),
+                       ("public-unions", PUBLIC_UNIONS)):
             if t not in b["topics"] and re.search(pat, f"{b.get('title', '')} {b.get('summary', '')}", re.I):
                 b["topics"] = b["topics"] + [t]  # also tags bills saved before these topics existed
         if "privatization" in b["topics"] and "housing" in b["topics"] and not re.search(

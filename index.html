@@ -46,7 +46,7 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .stat b{display:block;font:700 24px/1.1 Georgia,serif}
 .stat span{display:block;font-size:13px;color:var(--mute)}
 #p-bills.nosearch .filters,#p-bills.nosearch .quick,#p-bills:not(.nosearch) #stats{display:none}
-#p-bills:not(.nosearch) #gosearch{display:none}
+#p-bills.nosearch #reset{display:none}
 .searchhead{margin:0 0 10px}.searchhead h2{font-size:20px;margin:0 0 4px}
 .filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:12px}
 .filters .full{grid-column:1/-1}
@@ -238,7 +238,8 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <div class="full"><div class="chips" id="topics" aria-label="Topics"></div></div>
   </div>
   <div class="quick"><span class="note">Quick view:</span> <button type="button" class="chip hi" data-quick="health-insurance" aria-pressed="false">🩺 Health insurance</button> <button type="button" class="chip" data-quick="pensions" aria-pressed="false">Pensions</button> <button type="button" class="chip" data-quick="support-staff" aria-pressed="false">PSRPs</button></div>
-  <div class="bar"><span id="count"></span><span><button class="btn sec" id="gosearch" type="button">🔍 Search &amp; filter bills</button> <button class="btn sec" id="reset" type="button">Clear filters</button></span></div>
+  <div class="empty" id="searchwait" hidden>🔍 Type a bill number, keyword or sponsor, or choose a filter or topic above, and the matching bills will appear here.</div>
+  <div class="bar"><span id="count"></span><span><button class="btn sec" id="reset" type="button">Clear filters</button></span></div>
   <div id="list"></div>
   <div class="morebar" id="morebar" hidden><span id="moreinfo" class="note"></span><span class="morebtns"><button class="btn sec" type="button" data-more="5">Show 5 more</button><button class="btn sec" type="button" data-more="10">Show 10 more</button><button class="btn sec" type="button" data-more="25">Show 25 more</button><button class="btn" type="button" data-more="all" id="moreall">Show all</button></span></div>
 </section>
@@ -493,7 +494,6 @@ function initFilters(){
   ['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).addEventListener('change',e=>{F[k]=e.target.value;page=1;render();writeHash();}));
   let tmo;$('#q').addEventListener('input',e=>{clearTimeout(tmo);tmo=setTimeout(()=>{F.q=e.target.value.trim();page=1;render();writeHash();},150);});
   document.addEventListener('click',e=>{const a=e.target.closest('[data-gosearch]');if(!a)return;e.preventDefault();tab('search');window.scrollTo({top:0,behavior:'smooth'});});
-  $('#gosearch').addEventListener('click',()=>{tab('search');window.scrollTo({top:0,behavior:'smooth'});});
   $('#reset').addEventListener('click',()=>{$$('.stat').forEach(x=>x.classList.remove('on'));Object.assign(F,{mode:F.mode,q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();syncInputs();page=1;render();writeHash();});
   $('#morebar').addEventListener('click',e=>{const bt=e.target.closest('[data-more]');if(!bt)return;const before=Math.min(shown,LAST.length);shown=bt.dataset.more==='all'?LAST.length:shown+(+bt.dataset.more);page=2;render(before);});
 }
@@ -503,6 +503,7 @@ function readHash(){if(!location.hash||location.hash.startsWith('#bill='))return
 
 function matches(b){
   if(F.mode!=='all'&&(F.mode==='law'?b.status!=='law':F.mode==='dead'?b.status!=='dead':(b.status==='law'||b.status==='dead')))return false;
+  if(TAB!=='search')return true;
   if(F.level&&b.level!==F.level)return false;
   if(F.chamber&&b.chamber!==F.chamber)return false;
   if(F.sector&&!(b.sectors||[]).includes(F.sector))return false;
@@ -516,9 +517,10 @@ function matches(b){
   return true;
 }
 function sorter(a,b){
-  if(F.sort==='number')return a.number.localeCompare(b.number,undefined,{numeric:true});
-  if(F.sort==='introduced')return (b.introduced||'').localeCompare(a.introduced||'');
-  if(F.sort==='position'){const pa=(pos(a,'ift')?1:0)+(pos(a,'aft')?1:0)+(a.featured?2:0),pb=(pos(b,'ift')?1:0)+(pos(b,'aft')?1:0)+(b.featured?2:0);if(pa!==pb)return pb-pa;}
+  const SORT=TAB==='search'?F.sort:'recent';
+  if(SORT==='number')return a.number.localeCompare(b.number,undefined,{numeric:true});
+  if(SORT==='introduced')return (b.introduced||'').localeCompare(a.introduced||'');
+  if(SORT==='position'){const pa=(pos(a,'ift')?1:0)+(pos(a,'aft')?1:0)+(a.featured?2:0),pb=(pos(b,'ift')?1:0)+(pos(b,'aft')?1:0)+(b.featured?2:0);if(pa!==pb)return pb-pa;}
   const d=x=>(x.status==='law'&&x.law_date)||x.last_action_date||x.law_date||x.introduced||'';
   const da=d(a),db=d(b);if(!da!==!db)return da?-1:1;
   return db.localeCompare(da)||(b.introduced||'').localeCompare(a.introduced||'');
@@ -527,9 +529,12 @@ function sorter(a,b){
 const FIRST=5;let page=1,shown=FIRST,LAST=[];const openSet=new Set();
 function render(append){
   if(!append&&page===1)shown=FIRST;
+  const picked=F.q||F.level||F.chamber||F.sector||F.group||F.pos||F.status||F.topics.size;
+  const waiting=TAB==='search'&&!picked;
+  $('#searchwait').hidden=!waiting;$('.bar').hidden=waiting;$('#list').hidden=waiting;
+  if(waiting){$('#morebar').hidden=true;$('#list').innerHTML='';return;}
   const list=BILLS.filter(matches).sort(sorter);LAST=list;
   $('#count').textContent=TAB==='search'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} found (in progress, became law and did not pass)`:F.mode==='all'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in all (in progress, became law and did not pass), most recently updated first`:F.mode==='dead'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that did not pass (archive)`:F.mode==='law'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that became law, newest first`:`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in progress, most recently updated first`;
-  {const fl=F.q||F.level||F.chamber||F.sector||F.group||F.pos||F.status||F.topics.size;if(fl&&TAB!=='search'){const sp=document.createElement('span');sp.className='note';sp.innerHTML=' · filtered (<a href="#" data-gosearch="1">see or change in Bill search</a>)';$('#count').appendChild(sp);}}
   const from=append?append:0;
   const slice=list.slice(from,shown);
   const html=slice.map(card).join('')||(from?'':'<div class="empty">No bills match these filters.</div>');
@@ -543,7 +548,7 @@ function render(append){
 function renderStats(){
   const n=f=>BILLS.filter(f).length;
   $('#stats').innerHTML=[[n(b=>b.level==='IL'&&b.status!=='law'),'Illinois bills in progress',{level:'IL'}],[n(b=>b.level==='US'&&b.status!=='law'),'Federal bills in progress',{level:'US'}],[n(b=>b.status!=='law'&&(pos(b,'ift')||pos(b,'aft'))),'in progress with an IFT or AFT position',{pos:'any'}],[n(b=>b.status==='law'),'became law',{status:'law'}]].map(([v,l,f])=>`<button type="button" class="stat" data-f='${JSON.stringify(f)}' aria-label="Show ${v} ${l}"><b>${v.toLocaleString()}</b><span>${l}</span><span class="go">View list →</span></button>`).join('');
-  $('#stats').onclick=e=>{const c=e.target.closest('.stat');if(!c)return;Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'},JSON.parse(c.dataset.f));F.topics.clear();const toLaw=F.status==='law';if(toLaw)F.status='';syncInputs();tab(toLaw?'enacted':'bills');F.mode=toLaw?'law':'pending';page=1;render();writeHash();$$('.stat').forEach(x=>x.classList.toggle('on',x===c));$('#count').scrollIntoView({behavior:'smooth',block:'start'});};
+  $('#stats').onclick=e=>{const c=e.target.closest('.stat');if(!c)return;Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'},JSON.parse(c.dataset.f));F.topics.clear();if(F.status!=='law')F.status='active';syncInputs();tab('search');F.mode='all';page=1;render();writeHash();$$('.stat').forEach(x=>x.classList.toggle('on',x===c));$('#count').scrollIntoView({behavior:'smooth',block:'start'});};
 }
 function pbox(org,p){
   if(!p)return `<div class="pbox"><div class="h pn">${org}: no public position found</div></div>`;
@@ -623,7 +628,7 @@ function textHTML(b){
 }
 const ROLE_TXT='[your role: an educator / a teacher / a school counselor / a school psychologist / a school social worker / a school nurse / a mental health professional / a speech-language pathologist / an occupational or physical therapist / a librarian / a paraprofessional / a teaching assistant / a custodian / a maintenance employee / a bus driver / a food service worker / a school secretary or clerical employee / a technology or support staff member / a school employee / an early childhood educator / a community college or university faculty or staff member / an adjunct or non-tenure-track faculty member / a nurse or healthcare worker / a state or public employee / a retired educator / a parent]';
 // ---------- who a bill affects (roles) ----------
-const EMP_TOPICS=['pensions','health-insurance','labor','unemployment'];
+const EMP_TOPICS=['pensions','health-insurance','labor','public-unions','unemployment'];
 const K12_STAFF=['educators','counselors','psychologists','social-workers','school-nurses','mental-health','slp','ot-pt','librarians','paras','custodians','bus','food','clerical','tech-staff'];
 const ROLE_RE={
   educators:/teacher|educator|instruct|classroom|licens|evaluation|tenure|faculty/i,
@@ -672,6 +677,7 @@ const IMPACT={
   'pay':'affects pay for educators and school staff',
   'support-staff':'directly affects paraprofessionals, custodians, bus drivers, food service workers and other school support staff',
   'labor':"affects educators' union rights and our ability to bargain contracts",
+  'public-unions':"affects the union rights of public employees, including teachers, PSRPs and higher-ed staff",
   'workforce':'affects how teachers and other educators are licensed, hired, evaluated or kept in the classroom',
   'funding':'affects the money our schools have for staff, classes and student services',
   'nutrition':"affects students' and families' access to food, including free school meals",
@@ -689,7 +695,7 @@ const IMPACT={
   'ai':"affects how artificial intelligence is used in schools and workplaces, including educators' jobs, teaching and students' learning",
   'ai-tech':"affects technology in classrooms, like cell phones and social media, and the privacy of students' data",
   'curriculum':'affects what and how students are taught and tested'};
-const TOPIC_ORDER=['labor','pensions','health-insurance','unemployment','pay','support-staff','funding','privatization','special-ed','mental-health','immigration','housing','nutrition','medicaid','federal-ed-dept','workforce','early-childhood','higher-ed','ai','ai-tech','curriculum','students'];
+const TOPIC_ORDER=['public-unions','labor','pensions','health-insurance','unemployment','pay','support-staff','funding','privatization','special-ed','mental-health','immigration','housing','nutrition','medicaid','federal-ed-dept','workforce','early-childhood','higher-ed','ai','ai-tech','curriculum','students'];
 // ILGA short titles are abbreviated ("Sch Cd-Wireless Comm Device"); spell them out for a fallback synopsis
 const ABBR=[[/\bSch Cd\b/g,'School Code'],[/\bPen Cd\b/g,'Pension Code'],[/\bVeh Cd\b/g,'Vehicle Code'],[/\bCrim Cd\b/g,'Criminal Code'],[/\bIns Cd\b/g,'Insurance Code'],[/\bInc Tx\b/g,'Income Tax'],[/\bProp Tx\b/g,'Property Tax'],[/\bTrs\b/g,'Teachers\' Retirement System'],[/\bSurs\b/g,'State Universities Retirement System'],[/\bImrf\b/g,'IMRF'],[/\bCtpf\b/g,'Chicago Teachers\' Pension Fund'],[/\bIsbe\b/g,'ISBE'],[/\bIbhe\b/g,'IBHE'],[/\bIccb\b/g,'community college board'],
  [/\bSch\b/g,'school'],[/\bEduc\b/g,'education'],[/\bComm\b/g,'communication'],[/\bUni?v?\b/g,'university'],[/\bEmpl\b/g,'employee'],[/\bApprop\b/g,'appropriations'],[/\bLic\b/g,'license'],[/\bSchlrshp\b/g,'scholarship'],[/\bQlfd\b/g,'qualified'],[/\bDist\b/g,'district'],[/\bBd\b/g,'board'],[/\bDept\b/g,'department'],[/\bSvcs?\b/g,'services'],[/\bTchr\b/g,'teacher'],[/\bStdnt\b/g,'student'],[/\bReq\b/g,'requirements'],[/\bProg\b/g,'program'],[/\bTech\b/g,'technology'],[/\bAi\b/g,'AI'],[/\bSped\b/g,'special education'],[/\bCc\b/g,'community college'],[/\bGovt?\b/g,'government'],[/\bAdmin\b/g,'administration'],[/\bInfo\b/g,'information'],[/\bAsst\b/g,'assistance'],[/\bMgmt\b/g,'management'],[/\bSchlrs\b/g,'scholars']];
@@ -854,7 +860,7 @@ function card(b){
   </article>`;
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.rc')){const id=d.dataset.id;if(d.open){rcOpen.add(id);fillRC(d,BYID[id]);}else rcOpen.delete(id);return;}if(!d.matches||!d.matches('details.more'))return;const id=d.dataset.id;if(d.open){openSet.add(id);fillDetail(d,BYID[id]);}else openSet.delete(id);},true);
-function openBill(id){const b=BYID[id];if(!b)return;const m=b.status==='law'?'law':b.status==='dead'?'dead':'pending';tab(m==='law'?'enacted':m==='dead'?'dead':'bills');F.mode=m;F.q=b.number;syncInputs();render();const d=document.querySelector(`details[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'});}}
+function openBill(id){const b=BYID[id];if(!b)return;Object.assign(F,{q:b.number,level:b.level,chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();tab('search');F.mode='all';syncInputs();page=1;render();writeHash();const d=document.querySelector(`details[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'});}}
 
 // ---------- roll call votes ----------
 const rcOpen=new Set();
