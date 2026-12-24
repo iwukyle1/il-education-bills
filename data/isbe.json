@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T05:39+00:00",
+ "updated": "2026-12-24T05:40+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -1628,31 +1628,15 @@
  ],
  "comments": [
   {
-   "id": "wm-989",
-   "title": "Ed-Flex Waiver Request – FY 2028 Application Window Now Open",
-   "date": "2026-12-08",
-   "deadline": "2027-01-29",
-   "url": "https://www.isbe.net/Pages/Title-Grants.aspx",
-   "short": "The FY 2028 Ed-Flex Waiver Request submission window is now open. Applications may be submitted via the Ed-Flex Waiver Request survey in IWAS. Superintendents receive automatic access to the survey. Other staff members may request access, which must be approved by the superintendent.",
-   "source": "ISBE weekly message",
-   "kind": "isbe",
-   "type": "survey",
-   "tags": [
-    "English learners",
-    "School funding"
-   ],
-   "first_seen": "2026-12-08"
-  },
-  {
    "id": "wm-998",
    "title": "Public Comment Now Open: English Learner Exit Criteria Policy Priorities Report",
    "date": "2026-12-08",
-   "deadline": "",
+   "deadline": "2027-01-15",
    "url": "https://www.isbe.net/Documents/Exit-Criteria-Public-Comment.pdf",
    "short": "ISBE is seeking public comment on the English Learner (EL) Exit Criteria Policy Priorities report, which summarizes stakeholder discussions and recommendations regarding potential changes to Illinois’ EL exit criteria. Public comment is open through Jan. 15, 2027 .",
    "source": "ISBE weekly message",
    "kind": "isbe",
-   "type": "hearing",
+   "type": "comment",
    "tags": [
     "English learners"
    ],
