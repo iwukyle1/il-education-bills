@@ -1527,6 +1527,72 @@ def fetch_isbe_applications(prev, news_raw):
     return sorted(uniq.values(), key=lambda a: (a["deadline"] or "9999", a["title"]))
 
 
+ISBE_COMMENT_RX = re.compile(
+    r"(public comment|comment period|accepting comments|submit (?:written )?comments|public hearing|budget hearing|"
+    r"(?:written|oral) testimony|listening session|town hall|we want to hear|share your (?:feedback|input|thoughts|voice)|"
+    r"(?:take|complete) (?:the|our|a|this) [\w\s-]{0,40}?survey|provide (?:feedback|input|comments?)|feedback (?:form|survey)|"
+    r"input survey|stakeholder (?:input|feedback|survey))", re.I)
+
+
+def fetch_isbe_comments(prev, news_raw, app_ids):
+    """Open calls for public comment, testimony, hearings and surveys (other than rule comment periods,
+    which come from rules.json, and State Board public participation, which comes from the meeting list)."""
+    seen = {x["id"]: x.get("first_seen") for x in prev.get("comments", [])}
+    first_run = "comments" not in prev
+    found = []
+    since = (NOW.date() - dt.timedelta(days=100)).isoformat()
+
+    def consider(cid, title, body_html, date, url, source):
+        if cid in app_ids:
+            return
+        text = strip_html(body_html or "").replace("\u200b", "")
+        both = f"{title} {text}"
+        if not ISBE_COMMENT_RX.search(both) or re.search(r"agenda for|announces agenda|proposed (?:rules|amendments)", title or "", re.I):
+            return
+        if re.search(r"USDA|federal register|fns\.usda|ed\.gov", both, re.I) and not re.search(r"ISBE|State Board", title or "", re.I):
+            kind = "federal"
+        else:
+            kind = "isbe"
+        dl = isbe_deadline(text, date)
+        if dl and dl < TODAY:
+            return
+        if not dl and date < (NOW.date() - dt.timedelta(days=45)).isoformat():
+            return
+        found.append({"id": cid, "title": re.sub(r"\s+", " ", title or "").strip(), "date": date, "deadline": dl,
+                      "url": url or first_link(body_html), "short": short_summary(text, 320), "source": source,
+                      "kind": kind,
+                      "type": ("survey" if re.search(r"survey", both, re.I) else
+                               "hearing" if re.search(r"hearing|testimony|listening session|town hall", both, re.I) else "comment"),
+                      "tags": isbe_tags(both),
+                      "first_seen": seen.get(cid) or (date if first_run else TODAY)})
+
+    for it in news_raw or []:
+        date = (it.get("Publish_x0020_Date") or it.get("Created") or "")[:10]
+        if date >= since:
+            consider(f"news-{it['Id']}", it.get("Title"), it.get("Content") or it.get("ShortDescription"), date,
+                     f"https://www.isbe.net/Lists/News/NewsDisplay.aspx?ID={it['Id']}", "ISBE news release")
+    feed = get_json(ISBE_API.format("WMArticles2025", "$select=Id,Title,Heading,ArticleText,ReadMoreText,Created&$orderby=Id%20desc&$top=400"), headers=ISBE_HDR)
+    for it in (feed or {}).get("value") or []:
+        date = (it.get("Created") or "")[:10]
+        if date >= since:
+            consider(f"wm-{it['Id']}", it.get("Title") or it.get("Heading"),
+                     (it.get("ArticleText") or "") + " " + (it.get("ReadMoreText") or ""), date, "", "ISBE weekly message")
+    feed2 = get_json(ISBE_API.format("WhatsNew", "$select=Id,Header,Content,Archive,Created&$orderby=Id%20desc&$top=200"), headers=ISBE_HDR)
+    for it in (feed2 or {}).get("value") or []:
+        date = (it.get("Created") or "")[:10]
+        if date >= since and not it.get("Archive"):
+            consider(f"wn-{it['Id']}", it.get("Header") or short_summary(strip_html(it.get("Content") or ""), 90),
+                     it.get("Content"), date, "", "ISBE What's New")
+    if feed is None and feed2 is None:
+        return prev.get("comments", [])
+    uniq = {}
+    for c in sorted(found, key=lambda c: c["date"], reverse=True):
+        k = re.sub(r"\W+", "", c["title"].lower())[:60]
+        if k not in uniq:
+            uniq[k] = c
+    return sorted(uniq.values(), key=lambda c: (c["kind"] != "isbe", c["deadline"] or "9999", c["title"]))
+
+
 def fetch_isbe(prev):
     """News releases, State Board meetings and advisory body meetings -> isbe.json."""
     seen = {x["id"]: x.get("first_seen") for x in prev.get("news", []) + prev.get("meetings", [])}
@@ -1618,7 +1684,12 @@ def fetch_isbe(prev):
     except Exception as e:
         log(f"ISBE applications check failed: {e}")
         out["applications"] = prev.get("applications", [])
-    log(f"ISBE: {len(out.get('applications', []))} open applications, {len(out['news'])} news, {len(out['meetings'])} meetings, {len(out['groups'])} active groups")
+    try:
+        out["comments"] = fetch_isbe_comments(prev, news_raw, {a["id"] for a in out.get("applications", [])})
+    except Exception as e:
+        log(f"ISBE public comment check failed: {e}")
+        out["comments"] = prev.get("comments", [])
+    log(f"ISBE: {len(out.get('comments', []))} public comment calls, {len(out.get('applications', []))} open applications, {len(out['news'])} news, {len(out['meetings'])} meetings, {len(out['groups'])} active groups")
     return out
 
 
