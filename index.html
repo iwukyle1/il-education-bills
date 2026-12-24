@@ -703,7 +703,9 @@ function titleTopic(b){
   return /code|act$/i.test(law)?`Changes the ${L} on ${rest}`:`${L}: ${rest}`;}
 function synopsis(b){
   let t=(b.summary||'').replace(/\s*IFT filed slips[^.]*\.?/i,'').trim();
-  if(!t||t===b.title)return '';
+  if(/summary not yet available/i.test(t))t='';
+  if(!t&&b.level==='US'){const ot=(b.official_title||(/^To /.test(b.title||'')?b.title:'')).trim();if(ot)t=ot.replace(/^To /,'It would ').replace(/, and for other purposes\.?$/i,'')+'.';}
+  if(!t||t.toLowerCase().replace(/\W+/g,'')===(b.title||'').toLowerCase().replace(/\W+/g,'')||(t===t.toUpperCase()&&t.length<90))return '';
   const first=t.split(/(?<!\b(?:Reps?|Sens?|Gov|Dr|Mr|Ms|Mrs|St|U\.S|No|Vol|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|Inc|Co|vs|etc|e\.g|i\.e)\.)(?<=[.;])\s+(?=[A-Z(])/)[0].replace(/[.;]$/,'');
   return first.length>260?first.slice(0,257).replace(/\s+\S*$/,'')+'…':first;
 }
@@ -732,7 +734,8 @@ function synBlock(b){
   const full=(b.summary||'').trim();
   const what=s?esc(s.charAt(0).toUpperCase()+s.slice(1))+'.':tt?esc(tt)+`. <span class="note">(From the bill's official short title; a fuller summary appears after the next nightly update. <a href="${esc(b.text_url||b.url)}" target="_blank" rel="noopener">Read the bill</a>.)</span>`:`<span class="note">Summary not posted yet. <a href="${esc(b.text_url||b.url)}" target="_blank" rel="noopener">Read the bill</a>.</span>`;
   if(shellKind(b)==='shell')return `<div class="syn"><p><b>What it does:</b> Nothing yet. This is a shell bill, a placeholder that can later be amended into a real proposal.</p>${shellNote(b)}</div>`;
-  return `<div class="syn"><p><b>What it does:</b> ${what}</p>${shellNote(b)}${i?`<p class="imp"><b>What it means for members &amp; students:</b> ${esc(i.charAt(0).toUpperCase()+i.slice(1))}.</p>`:''}</div>${s&&full.length>s.length+20?`<details class="fullsum"><summary>Full summary</summary><p class="sum">${esc(full)}</p></details>`:''}`;}
+  const am=b.synopsis_amended&&b.synopsis_amended.text?`<p><b>As amended</b> <span class="note">(${esc(b.synopsis_amended.title)})</span>: ${esc((s2=>s2.length>300?s2.slice(0,297).replace(/\s+\S*$/,'')+'…':s2)(b.synopsis_amended.text))}</p>`:'';
+  return `<div class="syn"><p><b>What it does:</b> ${what}</p>${am}${shellNote(b)}${i?`<p class="imp"><b>What it means for members &amp; students:</b> ${esc(i.charAt(0).toUpperCase()+i.slice(1))}.</p>`:''}</div>${s&&full.length>s.length+20?`<details class="fullsum"><summary>Full summary</summary><p class="sum">${esc(full)}</p></details>`:''}`;}
 function msgSynopsis(b){
   const s=synopsis(b),i=impact(b);
   const a=s?`In short: ${s}.`:'';

@@ -1398,6 +1398,7 @@ def apply_curated(bill, cur, live=False):
             bill[k] = cur[k]
     if cur.get("summary"):
         bill["summary"] = cur["summary"]
+        bill["curated_summary"] = True
     if cur.get("title"):
         bill["title"] = cur["title"]
         bill["short_title"] = False
@@ -1703,6 +1704,107 @@ def fetch_isbe(prev):
     return out
 
 
+# --------------------------------------------------------------------------
+# Illinois synopses (what each bill actually does) from ilga.gov's bill status XML,
+# and official titles for federal bills that have no CRS summary yet
+# --------------------------------------------------------------------------
+import ssl as _ssl
+_ILGA_CTX = _ssl.create_default_context()
+_ILGA_CTX.check_hostname = False
+_ILGA_CTX.verify_mode = _ssl.CERT_NONE  # ilga.gov's certificate chain is incomplete for Python
+
+
+def ilga_status_xml(bid):
+    m = re.match(r"IL-(\d+)-([A-Z]+)(\d+)$", bid)
+    if not m:
+        return None
+    sess, typ, num = m.groups()
+    url = f"https://ilga.gov/ftp/legislation/{sess}/BillStatus/XML/{sess}00{typ}{int(num):04d}.xml"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA})
+        with urllib.request.urlopen(req, timeout=40, context=_ILGA_CTX) as r:
+            return r.read().decode("utf-8", "replace")
+    except Exception as e:
+        log(f"  synopsis for {bid} not available: {e}")
+        return None
+
+
+def parse_synopses(xml_text):
+    """-> list of {"title", "text"}: the synopsis as introduced first, then each amendment's."""
+    out = []
+    for blk in re.findall(r"<synopsis>(.*?)</synopsis>", xml_text or "", re.S | re.I):
+        title = strip_html(re.search(r"<synopsistitle>(.*?)</synopsistitle>", blk, re.S | re.I).group(1)
+                           if re.search(r"<synopsistitle>", blk, re.I) else "").strip()
+        for t in re.findall(r"<SynopsisText>(.*?)</SynopsisText>", blk, re.S | re.I):
+            text = re.sub(r"\s+", " ", html.unescape(strip_html(t))).strip()
+            if text:
+                out.append({"title": title, "text": text})
+    return out
+
+
+def add_il_synopses(bills, limit=2500):
+    """Fill in real synopses for Illinois bills (cached in data/il_synopsis.json; refetched after new action)."""
+    path = os.path.join(DATA, "il_synopsis.json")
+    cache = load(path, {})
+    todo = [b for b in bills.values() if b.get("level") == "IL" and re.match(r"IL-\d+-(HB|SB)\d+$", b["id"])
+            and (b["id"] not in cache or cache[b["id"]].get("action") != (b.get("last_action_date") or ""))]
+    todo.sort(key=lambda b: (b["id"] in cache, b.get("status") in ("dead",), b.get("last_action_date") or ""), reverse=False)
+    got = 0
+    for b in todo[:limit]:
+        xml_text = ilga_status_xml(b["id"])
+        if xml_text is None:
+            continue
+        syn = parse_synopses(xml_text)
+        cache[b["id"]] = {"action": b.get("last_action_date") or "", "fetched": TODAY, "syn": syn}
+        got += 1
+        time.sleep(0.15)
+    if got:
+        save(path, cache, compact=True)
+    log(f"Illinois synopses: fetched {got}, cached {len(cache)}")
+    applied = 0
+    for b in bills.values():
+        c = cache.get(b["id"])
+        if not c or not c.get("syn"):
+            continue
+        intro = next((x for x in c["syn"] if not re.search(r"amendment", x["title"], re.I)), c["syn"][0])
+        amends = [x for x in c["syn"] if re.search(r"amendment", x["title"], re.I)]
+        cur = (b.get("summary") or "").strip()
+        weak = not cur or cur.lower().rstrip(".") == (b.get("title") or "").lower().rstrip(".") or len(cur) < 60 \
+            or cur.upper() == cur
+        if weak and not b.get("curated_summary"):
+            b["summary"] = intro["text"]
+            applied += 1
+        b["synopsis_amended"] = {"title": amends[-1]["title"], "text": amends[-1]["text"]} if amends else None
+    log(f"Illinois synopses applied to {applied} bills")
+
+
+def add_us_official_titles(bills, limit=1500):
+    """Federal bills with no CRS summary: use the official title ('To amend ... to ...') as the description."""
+    if not CG_KEY:
+        return
+    path = os.path.join(DATA, "us_titles.json")
+    cache = load(path, {})
+    todo = [b for b in bills.values() if b.get("level") == "US" and b["id"] not in cache
+            and (not b.get("summary") or "not yet available" in (b.get("summary") or ""))
+            and not re.match(r"^To ", b.get("title") or "")]
+    got = 0
+    for b in todo[:limit]:
+        m = re.match(r"US-(\d+)-([A-Z]+)(\d+)$", b["id"])
+        if not m:
+            continue
+        d = cg(f"/bill/{m.group(1)}/{m.group(2).lower()}/{m.group(3)}/titles") or {}
+        off = [t.get("title") for t in d.get("titles", []) if re.search(r"official title", t.get("titleType") or "", re.I)]
+        cache[b["id"]] = off[-1] if off else ""
+        got += 1
+    if got:
+        save(path, cache, compact=True)
+    for b in bills.values():
+        t = cache.get(b["id"])
+        if t and b.get("level") == "US":
+            b["official_title"] = t
+    log(f"Federal official titles: fetched {got}, cached {len(cache)}")
+
+
 def main():
     prev = load(os.path.join(DATA, "bills.json"), {"meta": {}, "bills": []})
     prev_meta = prev.get("meta", {})
@@ -1739,6 +1841,15 @@ def main():
                          "sponsors": cur.get("sponsors", []), "votes": cur.get("votes", [])}, compact=True)
             bills[bid]["vote_count"] = len(cur.get("votes", []))
             bills[bid]["committee_votes"] = sum(1 for v in cur.get("votes", []) if v.get("committee"))
+
+    try:
+        add_il_synopses(bills)
+    except Exception as e:
+        log(f"Illinois synopsis step failed: {e}")
+    try:
+        add_us_official_titles(bills)
+    except Exception as e:
+        log(f"Federal official title step failed: {e}")
 
     # derived fields
     il_ended = []
@@ -1930,6 +2041,14 @@ def write_feed(changes):
 
 
 if __name__ == "__main__":
+    if "--synopses-only" in sys.argv:
+        bj = load(os.path.join(DATA, "bills.json"), {"meta": {}, "bills": []})
+        bills = {b["id"]: b for b in bj["bills"]}
+        add_il_synopses(bills)
+        add_us_official_titles(bills)
+        bj["bills"] = list(bills.values())
+        save(os.path.join(DATA, "bills.json"), bj, compact=True)
+        sys.exit(0)
     if "--isbe-only" in sys.argv:
         save(os.path.join(DATA, "isbe.json"), fetch_isbe(load(os.path.join(DATA, "isbe.json"), {})))
         try:  # new ISBE rules and stage changes show up twice a day, not only overnight
