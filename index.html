@@ -45,6 +45,9 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .stat .go{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--blue)}
 .stat b{display:block;font:700 24px/1.1 Georgia,serif}
 .stat span{display:block;font-size:13px;color:var(--mute)}
+#p-bills.nosearch .filters,#p-bills.nosearch .quick,#p-bills:not(.nosearch) #stats{display:none}
+#p-bills:not(.nosearch) #gosearch{display:none}
+.searchhead{margin:0 0 10px}.searchhead h2{font-size:20px;margin:0 0 4px}
 .filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:12px}
 .filters .full{grid-column:1/-1}
 label.f{display:flex;flex-direction:column;font-size:12px;font-weight:600;color:var(--ink2);gap:4px;text-transform:uppercase;letter-spacing:.03em}
@@ -200,6 +203,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
   <div class="upd" id="upd"></div>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="bills">Bills in progress</button>
+    <button role="tab" aria-selected="false" data-tab="search">Bill search</button>
     <button role="tab" aria-selected="false" data-tab="enacted">Became law</button>
     <button role="tab" aria-selected="false" data-tab="mine">My legislators</button>
     <button role="tab" aria-selected="false" data-tab="dead">Did not pass</button>
@@ -210,12 +214,13 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
 </div></header>
 
 <main>
-<section class="panel" id="p-bills">
+<section class="panel nosearch" id="p-bills">
   <div class="stats" id="stats"></div>
   <div id="week"></div>
   <div id="isbewk"></div>
   <div id="dc"></div>
   <div id="mybanner"></div>
+  <div class="searchhead" id="searchhead" hidden><h2>🔍 Bill search</h2><p class="note" style="margin:0">Search every bill on the site (in progress, became law and did not pass) by number, keyword or sponsor, and narrow it down with the filters and topics below.</p></div>
   <div class="filters">
     <label class="f full">Search<input type="search" id="q" placeholder="Bill number, keyword or sponsor — e.g. Tier 2, SNAP, HB 4688, paraprofessional"></label>
     <label class="f">Level<select id="level"><option value="">Illinois &amp; federal</option><option value="IL">Illinois General Assembly</option><option value="US">U.S. Congress</option></select></label>
@@ -233,7 +238,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <div class="full"><div class="chips" id="topics" aria-label="Topics"></div></div>
   </div>
   <div class="quick"><span class="note">Quick view:</span> <button type="button" class="chip hi" data-quick="health-insurance" aria-pressed="false">🩺 Health insurance</button> <button type="button" class="chip" data-quick="pensions" aria-pressed="false">Pensions</button> <button type="button" class="chip" data-quick="support-staff" aria-pressed="false">PSRPs</button></div>
-  <div class="bar"><span id="count"></span><span><button class="btn sec" id="reset" type="button">Clear filters</button></span></div>
+  <div class="bar"><span id="count"></span><span><button class="btn sec" id="gosearch" type="button">🔍 Search &amp; filter bills</button> <button class="btn sec" id="reset" type="button">Clear filters</button></span></div>
   <div id="list"></div>
   <div class="morebar" id="morebar" hidden><span id="moreinfo" class="note"></span><span class="morebtns"><button class="btn sec" type="button" data-more="5">Show 5 more</button><button class="btn sec" type="button" data-more="10">Show 10 more</button><button class="btn sec" type="button" data-more="25">Show 25 more</button><button class="btn" type="button" data-more="all" id="moreall">Show all</button></span></div>
 </section>
@@ -476,9 +481,10 @@ function renderDC(){
 }
 // ---------- tabs ----------
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#week').hidden=t!=='bills';$('#isbewk').hidden=t!=='bills';$('#dc').hidden=t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules'){renderIsbe();renderRules();}if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));TAB=t;$('#week').hidden=t!=='bills';$('#isbewk').hidden=t!=='bills';$('#dc').hidden=t!=='bills';$('#searchhead').hidden=t!=='search';$('#p-bills').classList.toggle('nosearch',t!=='search');$('#stats').hidden=t!=='search'&&t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all'||t==='search')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'||t==='search'){const m=t==='enacted'?'law':t==='dead'?'dead':(t==='all'||t==='search')?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status&&t!=='search')F.status='';syncInputs();page=1;render();writeHash();}}if(t==='search')setTimeout(()=>{const q=$('#q');if(q&&window.innerWidth>700)q.focus({preventScroll:true});},50);if(t==='rules'){renderIsbe();renderRules();}if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
 
 // ---------- filters ----------
+let TAB='bills';
 const F={mode:'pending',q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
 function initFilters(){
   const used=new Set();BILLS.forEach(b=>(b.topics||[]).forEach(t=>used.add(t)));
@@ -486,12 +492,14 @@ function initFilters(){
   $('#topics').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=c.dataset.t;F.topics.has(t)?F.topics.delete(t):F.topics.add(t);c.setAttribute('aria-pressed',F.topics.has(t));page=1;render();writeHash();});
   ['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).addEventListener('change',e=>{F[k]=e.target.value;page=1;render();writeHash();}));
   let tmo;$('#q').addEventListener('input',e=>{clearTimeout(tmo);tmo=setTimeout(()=>{F.q=e.target.value.trim();page=1;render();writeHash();},150);});
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-gosearch]');if(!a)return;e.preventDefault();tab('search');window.scrollTo({top:0,behavior:'smooth'});});
+  $('#gosearch').addEventListener('click',()=>{tab('search');window.scrollTo({top:0,behavior:'smooth'});});
   $('#reset').addEventListener('click',()=>{$$('.stat').forEach(x=>x.classList.remove('on'));Object.assign(F,{mode:F.mode,q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();syncInputs();page=1;render();writeHash();});
   $('#morebar').addEventListener('click',e=>{const bt=e.target.closest('[data-more]');if(!bt)return;const before=Math.min(shown,LAST.length);shown=bt.dataset.more==='all'?LAST.length:shown+(+bt.dataset.more);page=2;render(before);});
 }
 function syncInputs(){$('#q').value=F.q;['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).value=F[k]);$$('#topics .chip').forEach(c=>c.setAttribute('aria-pressed',F.topics.has(c.dataset.t)));}
-function writeHash(){const p=new URLSearchParams();if(F.mode!=='pending')p.set('view',F.mode);['q','level','chamber','sector','group','pos','status'].forEach(k=>F[k]&&p.set(k,F[k]));if(F.sort!=='recent')p.set('sort',F.sort);if(F.topics.size)p.set('topics',[...F.topics].join(','));const h=p.toString();history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}
-function readHash(){if(!location.hash||location.hash.startsWith('#bill='))return;const p=new URLSearchParams(location.hash.slice(1));if(p.get('view')==='law'){F.mode='law';setTimeout(()=>tab('enacted'),0);}if(p.get('view')==='dead'){F.mode='dead';setTimeout(()=>tab('dead'),0);}if(p.get('view')==='all'){F.mode='all';setTimeout(()=>tab('all'),0);}['q','level','chamber','sector','group','pos','status','sort'].forEach(k=>{if(p.get(k))F[k]=p.get(k);});(p.get('topics')||'').split(',').filter(Boolean).forEach(t=>F.topics.add(t));syncInputs();}
+function writeHash(){const p=new URLSearchParams();if(TAB==='search')p.set('view','search');else if(F.mode!=='pending')p.set('view',F.mode);['q','level','chamber','sector','group','pos','status'].forEach(k=>F[k]&&p.set(k,F[k]));if(F.sort!=='recent')p.set('sort',F.sort);if(F.topics.size)p.set('topics',[...F.topics].join(','));const h=p.toString();history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}
+function readHash(){if(!location.hash||location.hash.startsWith('#bill='))return;const p=new URLSearchParams(location.hash.slice(1));if(p.get('view')==='law'){F.mode='law';setTimeout(()=>tab('enacted'),0);}if(p.get('view')==='dead'){F.mode='dead';setTimeout(()=>tab('dead'),0);}if(p.get('view')==='all'){F.mode='all';setTimeout(()=>tab('all'),0);}if(p.get('view')==='search'){F.mode='all';setTimeout(()=>tab('search'),0);}['q','level','chamber','sector','group','pos','status','sort'].forEach(k=>{if(p.get(k))F[k]=p.get(k);});(p.get('topics')||'').split(',').filter(Boolean).forEach(t=>F.topics.add(t));syncInputs();}
 
 function matches(b){
   if(F.mode!=='all'&&(F.mode==='law'?b.status!=='law':F.mode==='dead'?b.status!=='dead':(b.status==='law'||b.status==='dead')))return false;
@@ -520,7 +528,8 @@ const FIRST=5;let page=1,shown=FIRST,LAST=[];const openSet=new Set();
 function render(append){
   if(!append&&page===1)shown=FIRST;
   const list=BILLS.filter(matches).sort(sorter);LAST=list;
-  $('#count').textContent=F.mode==='all'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in all (in progress, became law and did not pass), most recently updated first`:F.mode==='dead'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that did not pass (archive)`:F.mode==='law'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that became law, newest first`:`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in progress, most recently updated first`;
+  $('#count').textContent=TAB==='search'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} found (in progress, became law and did not pass)`:F.mode==='all'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in all (in progress, became law and did not pass), most recently updated first`:F.mode==='dead'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that did not pass (archive)`:F.mode==='law'?`${list.length.toLocaleString()} bill${list.length===1?'':'s'} that became law, newest first`:`${list.length.toLocaleString()} bill${list.length===1?'':'s'} in progress, most recently updated first`;
+  {const fl=F.q||F.level||F.chamber||F.sector||F.group||F.pos||F.status||F.topics.size;if(fl&&TAB!=='search'){const sp=document.createElement('span');sp.className='note';sp.innerHTML=' · filtered (<a href="#" data-gosearch="1">see or change in Bill search</a>)';$('#count').appendChild(sp);}}
   const from=append?append:0;
   const slice=list.slice(from,shown);
   const html=slice.map(card).join('')||(from?'':'<div class="empty">No bills match these filters.</div>');
