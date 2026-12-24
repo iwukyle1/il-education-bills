@@ -79,7 +79,7 @@ input[type=search],input[type=text],select{width:100%;padding:10px 11px;border:1
 details.fullsum{margin:0 0 8px}details.fullsum>summary{cursor:pointer;color:var(--blue);font-size:14px}
 .meta{font-size:13px;color:var(--mute);margin:2px 0}
 .topics{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
-.topics span{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink2)}
+.topics span,.topics a{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink2);text-decoration:none}.topics a:hover{text-decoration:underline}.topics .tlab{font-size:12px;color:var(--ink2);align-self:center}
 .pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}
 .pbox{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;background:#fbfbfa}
 .pbox .h{display:flex;gap:6px;align-items:center;font-weight:700}
@@ -494,6 +494,7 @@ function initFilters(){
   $('#topics').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=c.dataset.t;F.topics.has(t)?F.topics.delete(t):F.topics.add(t);c.setAttribute('aria-pressed',F.topics.has(t));page=1;render();writeHash();});
   ['level','chamber','sector','group','pos','status','sort'].forEach(k=>$('#'+k).addEventListener('change',e=>{F[k]=e.target.value;page=1;render();writeHash();}));
   let tmo;$('#q').addEventListener('input',e=>{clearTimeout(tmo);tmo=setTimeout(()=>{F.q=e.target.value.trim();page=1;render();writeHash();},150);});
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-topicgo]');if(!a)return;e.preventDefault();Object.assign(F,{q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();F.topics.add(a.dataset.topicgo);tab('search');F.mode='all';syncInputs();page=1;render();writeHash();window.scrollTo({top:0,behavior:'smooth'});});
   document.addEventListener('click',e=>{const a=e.target.closest('[data-gosearch]');if(!a)return;e.preventDefault();tab('search');window.scrollTo({top:0,behavior:'smooth'});});
   $('#reset').addEventListener('click',()=>{$$('.stat').forEach(x=>x.classList.remove('on'));Object.assign(F,{mode:F.mode,q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent'});F.topics.clear();syncInputs();page=1;render();writeHash();});
   $('#morebar').addEventListener('click',e=>{const bt=e.target.closest('[data-more]');if(!bt)return;const before=Math.min(shown,LAST.length);shown=bt.dataset.more==='all'?LAST.length:shown+(+bt.dataset.more);page=2;render(before);});
@@ -849,11 +850,11 @@ function card(b){
   ${b.status==='dead'?`<div class="deadflag"><span class="big">✕</span><span>DID NOT PASS${b.died_reason?' — '+esc(b.died_reason):''}${b.died_date?' · '+fmtD(b.died_date):''}</span></div>`:''}
   ${b.status==='law'?`<div class="lawflag"><span class="big">✓</span><span>SIGNED INTO LAW${b.law?' — '+esc(b.law):''}${b.law_date?' · '+fmtD(b.law_date):''}</span></div>`:''}
   ${synBlock(b)}
+  ${(b.topics||[]).length?`<div class="topics"><b class="tlab">Categories:</b>${b.topics.filter(t=>TL[t]).map(t=>`<a href="#" data-topicgo="${esc(t)}" title="See all ${esc(TL[t])} bills">${esc(TL[t])}</a>`).join('')}</div>`:''}
   ${b.number==='Discussion draft'?'':steps(b)}
   ${b.sponsor?`<p class="meta">Sponsor: ${esc(b.sponsor)}${b.sponsor_count>1?` + ${b.sponsor_count-1} more`:''}</p>`:''}
   ${b.hearing&&b.hearing.date>=chiToday()?`<p class="meta"><b>📅 Committee hearing ${esc(dayName(b.hearing.date))}${b.hearing.time?', '+esc(b.hearing.time):''}</b> · ${esc(b.hearing.committee)}${b.hearing.location?' · '+esc(b.hearing.location):''} · <a href="${esc(b.hearing.url)}" target="_blank" rel="noopener">hearing page</a></p>`:''}
   <p class="meta">${[intro,b.last_action?`Latest: ${esc(b.last_action)}${b.last_action_date?' ('+fmtD(b.last_action_date)+')':''}`:'',b.law_date?`Law since ${fmtD(b.law_date)}`:''].filter(Boolean).join(' · ')}</p>
-  ${(b.topics||[]).length?`<div class="topics">${b.topics.map(t=>`<span>${esc(TL[t]||t)}</span>`).join('')}</div>`:''}
   ${textHTML(b)}
   ${ruleBoxHTML(b)}
   <div class="pos">${b.level==='IL'||ift?pbox('IFT',ift):''}${pbox('AFT',aft)}</div>

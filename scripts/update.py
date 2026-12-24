@@ -295,6 +295,25 @@ def tag_topics(text):
     return [k for k, pat in TOPICS.items() if re.search(pat, text or "", re.I)]
 
 
+def topics_with_synopsis(b):
+    """Topics from the title plus the opening of the real synopsis (and of a rewriting amendment)."""
+    syn = (b.get("summary") or "")[:450]
+    am = (b.get("synopsis_amended") or {}).get("text") or ""
+    txt = f"{b.get('title', '')} {b.get('official_title', '')} {syn} {am[:450]}"
+    # the broad title patterns (students, workforce, pay...) misfire on long synopses, so the synopsis
+    # only adds topics whose patterns are specific
+    precise = {"pensions", "public-unions", "labor", "health-insurance", "medicaid", "nutrition", "special-ed",
+               "mental-health", "immigration", "housing", "higher-ed", "privatization", "early-childhood",
+               "federal-ed-dept", "unemployment", "ai", "ai-tech"}
+    tighter = {"pensions": r"Pension Code|retirement system|\bpensions?\b|\bTier 2\b|annuit|windfall elimination|government pension offset",
+               "special-ed": r"special education|individualized education|\bIEP\b|Individuals with Disabilities Education|\b504 plan",
+               "housing": r"affordable housing|homeless|housing (authority|assistance|voucher|development)|multifamily|rental housing|tenant|landlord|evict",
+               "labor": r"collective bargaining|labor relations|\bunions?\b|labor organization|right to organize|\bstrikes?\b|union dues|exclusive representative"}
+    found = {t for t in tag_topics(txt) if t in precise and t not in tighter} | {t for t, pat in tighter.items() if re.search(pat, txt, re.I)}
+    have = set(b.get("topics") or []) | found
+    return [t for t in TOPICS if t in have] + [t for t in (b.get("topics") or []) if t not in TOPICS]
+
+
 SECTORS = {
     "prek12": r"school code|sch cd|\bsch[- ]|\bsch ed\b|\beduc?[- ]|\bed-|kindergarten|student teach|school district|\bschools?\b|elementary|secondary|\bK-12\b|pre-?k|prekindergarten|preschool|early childhood|head start|state board of education|\bISBE\b|evidence-based funding|\btitle i\b|school (meal|lunch|breakfast)|paraprofessional|teacher|pupil|special education|individuals with disabilities|charter|voucher|scholarship tax credit|educational choice|invest in kids|chicago public schools|board of education|teachers'? retirement|\bTRS\b|\bCTPF\b|article 1[67]\b|chicago teachers|school bus|educator licens",
     "cc": r"community college|career and technical|perkins|adult education|cmnty col|comm coll|\bICCB\b|junior college|public community college act|state universities retirement|\bSURS\b|article 15\b|college insurance program",
@@ -1890,7 +1909,7 @@ def main():
                 b.setdefault("session", f"{sess}th Congress")
         b.setdefault("title", b.get("number", b["id"]))
         b.setdefault("summary", "")
-        b["topics"] = b.get("topics") or tag_topics(f"{b.get('title', '')} {b.get('summary', '')}")
+        b["topics"] = topics_with_synopsis(b)
         for t, pat in (("mental-health", MENTAL_HEALTH), ("immigration", IMMIGRATION), ("housing", HOUSING),
                        ("public-unions", PUBLIC_UNIONS)):
             if t not in b["topics"] and re.search(pat, f"{b.get('title', '')} {b.get('summary', '')} {b.get('official_title', '')} {(b.get('synopsis_amended') or {}).get('text', '')}", re.I):
@@ -2067,6 +2086,9 @@ if __name__ == "__main__":
         bills = {b["id"]: b for b in bj["bills"]}
         add_il_synopses(bills)
         add_us_official_titles(bills)
+        for b in bills.values():
+            b["topics"] = topics_with_synopsis(b)
+            b["groups"] = groups_for(b["topics"])
         for b in bills.values():  # tag topics that depend on the fuller text
             txt = f"{b.get('title', '')} {b.get('summary', '')} {b.get('official_title', '')} {(b.get('synopsis_amended') or {}).get('text', '')}"
             for t, pat in (("public-unions", PUBLIC_UNIONS),):
