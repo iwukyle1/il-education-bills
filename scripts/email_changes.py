@@ -87,6 +87,13 @@ def main():
             item["federal_include"] = bool(item["ift"] or item["aft"] or item["federal_moved"]
                                            or (item["federal_core"] and "new_to_tracker" in changes))
         out.append(item)
+    # bills that disappeared from the tracker (should be rare): report them so nothing goes missing silently
+    for bid, o in old.items():
+        if bid not in new:
+            out.append({"id": bid, "level": o.get("level"), "number": o.get("number"), "title": o.get("title"),
+                        "url": o.get("url"), "status": o.get("status"), "last_action": o.get("last_action"),
+                        "last_action_date": o.get("last_action_date"), "ift": pos(o, "ift"), "aft": pos(o, "aft"),
+                        "changes": {"removed_from_tracker": True}, "federal_include": o.get("level") == "US"})
     order = {"law": 0, "passed-both": 1, "passed-one": 2}
     out.sort(key=lambda x: (x["level"] != "IL", order.get(x["status"], 5), x["number"] or ""))
     print(json.dumps({"compared": {"old": old_rev, "since": a.since}, "count": len(out),
