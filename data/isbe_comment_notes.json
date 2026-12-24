@@ -1,0 +1,9 @@
+{
+  "note": "Hand-kept details for ISBE public comment items in isbe.json (key = item id). 'how' is plain text shown after 'How:'; 'links' are [label, url] pairs.",
+  "items": {
+    "wm-998": {
+      "how": "Use ISBE's feedback form or email essa@isbe.net by January 15, 2027. ISBE is also holding virtual town halls (same material at each): Jan 6, 4-5 p.m., and Jan 8, 8-9 a.m.",
+      "links": [["Feedback form", "https://forms.cloud.microsoft/r/rXFi55zKnP"], ["Email essa@isbe.net", "mailto:essa@isbe.net?subject=Public%20comment%3A%20English%20Learner%20Exit%20Criteria"], ["Town hall Jan 6", "https://attendee.gotowebinar.com/register/4595013483587637078"], ["Town hall Jan 8", "https://attendee.gotowebinar.com/register/6988981250255960667"], ["ISBE EL exit criteria page", "https://www.isbe.net/elexit"]]
+    }
+  }
+}
