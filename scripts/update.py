@@ -1413,7 +1413,7 @@ ISBE_TAGS = [
     ("English learners", r"English learner|bilingual|\bACCESS\b|multilingual|dual language"),
     ("Educator evaluation", r"evaluat|PERA|Professional Review Panel"),
     ("Licensure", r"licens|\bPEL\b|\bILTS\b|edTPA|educator prep|endorsement|substitute"),
-    ("Support staff", r"paraprofessional|PSRP|support staff|school support personnel|bus driver|custodian"),
+    ("Support staff", r"paraprofessional|PSRP|support staff|support professional|school support personnel|bus driver|custodian"),
     ("Special education", r"special ed|IEP|disabilit|deaf|blind|\bIDEA\b|504"),
     ("School funding", r"funding|\bEBF\b|Evidence-Based|budget|appropriation|\bgrants?\b|financial oversight|\btax"),
     ("Teacher shortage", r"shortage|vacanc|recruit|retention|pipeline|workforce"),
@@ -1530,6 +1530,7 @@ def fetch_isbe_applications(prev, news_raw):
 def fetch_isbe(prev):
     """News releases, State Board meetings and advisory body meetings -> isbe.json."""
     seen = {x["id"]: x.get("first_seen") for x in prev.get("news", []) + prev.get("meetings", [])}
+    first_run = not seen  # on the first run nothing is "new": use the item's own date
     out = {"updated": NOW.isoformat(timespec="minutes"), "news": prev.get("news", []),
            "meetings": prev.get("meetings", []), "groups": prev.get("groups", [])}
     # news releases
@@ -1553,7 +1554,7 @@ def fetch_isbe(prev):
                          "url": f"https://www.isbe.net/Lists/News/NewsDisplay.aspx?ID={it['Id']}",
                          "short": short_summary(body, 300),
                          "tags": isbe_tags(title + " " + body),
-                         "first_seen": seen.get(nid) or TODAY})
+                         "first_seen": seen.get(nid) or (date if first_run else TODAY)})
         out["news"] = news
     else:
         log("ISBE news feed not available this run; keeping last known news")
@@ -1602,7 +1603,7 @@ def fetch_isbe(prev):
                 "page": link("Webpage") or g.get("url", ""),
                 "tags": isbe_tags(title + " " + g.get("name", "")),
                 "posted": (it.get("Created") or "")[:10],
-                "first_seen": seen.get(mid) or TODAY})
+                "first_seen": seen.get(mid) or (((it.get("Created") or "")[:10] or TODAY) if first_run else TODAY)})
         def _tk(m):
             try:
                 return dt.datetime.strptime(m["time"], "%I:%M %p").time().isoformat()
