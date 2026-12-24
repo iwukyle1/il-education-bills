@@ -1512,7 +1512,12 @@ def fetch_isbe(prev):
                 "tags": isbe_tags(title + " " + g.get("name", "")),
                 "posted": (it.get("Created") or "")[:10],
                 "first_seen": seen.get(mid) or TODAY})
-        meetings.sort(key=lambda m: (m["date"], m["time"]))
+        def _tk(m):
+            try:
+                return dt.datetime.strptime(m["time"], "%I:%M %p").time().isoformat()
+            except Exception:
+                return m["time"]
+        meetings.sort(key=lambda m: (m["date"], _tk(m)))
         out["meetings"] = meetings
     else:
         log("ISBE calendar feed not available this run; keeping last known meetings")
