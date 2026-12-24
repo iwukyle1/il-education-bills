@@ -213,6 +213,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
 <section class="panel" id="p-bills">
   <div class="stats" id="stats"></div>
   <div id="week"></div>
+  <div id="isbewk"></div>
   <div id="dc"></div>
   <div id="mybanner"></div>
   <div class="filters">
@@ -347,7 +348,7 @@ Promise.all([
   BILLS.forEach(b=>{b.number=b.number||b.id;b.title=b.title||b.number;b.summary=b.summary||'';b.chamber=b.chamber||'';b.session=b.session||'';BYID[b.id]=b;b._res=resFor(b);b._s=normSearch([b._res.map(r=>r.org+' resolution '+r.title).join(' '),b.number,b.number.replace(/[\s.]/g,''),b.title,b.summary,b.sponsor,b.cosponsors||'',b.last_action,b.chamber,b.session,b.law||'',(b.topics||[]).map(t=>TL[t]).join(' '),(b.sectors||[]).join(' '),(pos(b,'ift')||{}).why||'',(pos(b,'aft')||{}).why||''].join(' '));});
   $('#upd').textContent='Bills updated '+(META.updated?new Date(META.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—')+(LMETA.slips_checked?` · IFT witness slips checked ${fmtD(LMETA.slips_checked)}`:'');
   (HEAR.hearings||[]).forEach(h=>{if(h.cancelled)return;h.bills.forEach(id=>{const b=BYID[id];if(b&&(!b.hearing||b.hearing.date<chiToday()||h.date<b.hearing.date))b.hearing={date:h.date,time:h.time,committee:h.chamber+' '+h.committee,location:h.location,url:h.url};});});
-  initFilters();readHash();render();renderStats();renderWeek();renderDC();renderLaws();if(MY)renderMyBanner();
+  initFilters();readHash();render();renderStats();renderWeek();renderIsbeWeek();renderDC();renderLaws();if(MY)renderMyBanner();
   loadRules().then(()=>render());
   $('#mtopic').innerHTML=topicOptions('');
   if(location.hash.startsWith('#bill='))openBill(decodeURIComponent(location.hash.slice(6)));
@@ -395,6 +396,36 @@ function renderWeek(){
 }
 // ---------- this week in D.C. ----------
 let DC=null;
+function renderIsbeWeek(){
+  const box=$('#isbewk');if(!box)return;
+  Promise.all([loadIsbe(),loadRules().catch(()=>null)]).then(([D,R])=>{
+    const t0=chiToday(),t7=chiToday(7),b7=chiToday(-7);
+    const mt=(D.meetings||[]).filter(m=>m.date>=t0&&m.date<=t7&&m.kind!=='oversight');
+    const rules=((R&&R.items)||[]).filter(r=>r.source==='ISBE'&&r.stage==='comment'&&r.comment_deadline>=t0);
+    const coms=(D.comments||[]).filter(c=>!c.deadline||c.deadline>=t0);
+    const apps=(D.applications||[]).filter(a=>!a.deadline||a.deadline>=t0);
+    const news=(D.news||[]).filter(n=>n.date>=b7);
+    const toTab='<a href="#" data-isbetab="1">ISBE tab</a>';
+    const dl=d=>d?` · <b>due ${fmtD(d)}</b>${dleft(d)}`:'';
+    if(!mt.length&&!rules.length&&!coms.length&&!apps.length&&!news.length){
+      box.className='wk quiet';
+      box.innerHTML=`<h2>🍎 This week at ISBE</h2><p class="note" style="margin:0">No State Board or working group meetings in the next 7 days and nothing open for comment or applications. See the ${toTab} for upcoming meetings and news.</p>`;return;}
+    box.className='wk';
+    let h=`<h2>🍎 This week at ISBE</h2><p class="note" style="margin:0 0 4px">Illinois State Board of Education meetings in the next 7 days, open public comment and applications, and the past week's news. More on the ${toTab}.</p>`;
+    if(mt.length){let last='';h+='<div class="day">Meetings</div>';
+      for(const m of mt){h+=`<div class="hr"><div>${m.date!==last?`<b>${esc(dayName(m.date))}</b> · `:''}${m.kind==='board'?'<span class="hc">State Board</span> · ':''}${m.page?`<a href="${esc(m.page)}" target="_blank" rel="noopener">${esc(m.title)}</a>`:esc(m.title)} · ${esc(m.time)}${m.online?' · online':''}${m.agenda?` · <a href="${esc(m.agenda)}" target="_blank" rel="noopener">agenda</a>`:' · agenda not posted yet'}${m.kind==='board'?' · anyone may sign up to speak':''}</div></div>`;last=m.date;}}
+    if(rules.length||coms.length){h+='<div class="day">🗣️ Open for public comment</div>';
+      for(const r of rules)h+=`<div class="hr"><div>${r.text_url?`<a href="${esc(r.text_url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}${dl(r.comment_deadline)} · email <a href="mailto:rules@isbe.net?subject=${encodeURIComponent('Public comment: '+r.title)}">rules@isbe.net</a></div></div>`;
+      for(const c of coms){const n=(D._notes||{})[c.id];h+=`<div class="hr"><div>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>`:esc(c.title)}${c.kind==='federal'?' (federal)':''}${dl(c.deadline)}${n&&n.links&&n.links[0]?` · <a href="${esc(n.links[0][1])}" target="_blank" rel="noopener">${esc(n.links[0][0])}</a>`:''}</div></div>`;}
+      h+=`<p class="note" style="margin:2px 0 0">How to comment: see "How to make public comment to ISBE" on the ${toTab}.</p>`;}
+    if(apps.length){h+='<div class="day">✋ Apply to serve</div>';
+      for(const a of apps)h+=`<div class="hr"><div>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>`:esc(a.title)}${a.deadline?` · <b>apply by ${fmtD(a.deadline)}</b>${dleft(a.deadline)}`:''}</div></div>`;}
+    if(news.length){h+='<div class="day">📰 This week&rsquo;s ISBE news</div>';
+      for(const n of news)h+=`<div class="hr"><div><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a> · ${fmtD(n.date)}</div></div>`;}
+    box.innerHTML=h;
+  });
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-isbetab]');if(!a)return;e.preventDefault();tab('rules');window.scrollTo({top:0,behavior:'smooth'});});
 function renderDC(){
   const box=$('#dc');if(!box)return;
   const t0=chiToday(),t7=chiToday(7),cut21=chiToday(-21),cut7=chiToday(-7);
@@ -440,7 +471,7 @@ function renderDC(){
 }
 // ---------- tabs ----------
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#week').hidden=t!=='bills';$('#dc').hidden=t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules'){renderIsbe();renderRules();}if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#week').hidden=t!=='bills';$('#isbewk').hidden=t!=='bills';$('#dc').hidden=t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules'){renderIsbe();renderRules();}if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
 
 // ---------- filters ----------
 const F={mode:'pending',q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
