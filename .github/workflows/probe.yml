@@ -1,0 +1,12 @@
+name: Probe ilga synopsis format (temporary)
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+          for u in "https://ilga.gov/ftp/legislation/104/BillStatus/XML/10400HB5083.xml" "https://ilga.gov/ftp/legislation/104/BillStatus/HTML/10400HB5083.html" "https://www.ilga.gov/Legislation/BillStatus?DocNum=5491&GAID=18&DocTypeID=HB&SessionID=114"; do
+            echo "=================== $u"
+            curl -sL -A "$UA" -w "\nHTTP %{http_code}\n" "$u" | sed 's/></>\n</g' | grep -n -i -A12 "synopsis" | head -80
+          done
