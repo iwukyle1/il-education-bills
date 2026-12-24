@@ -137,6 +137,12 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute
 #p-rules .row{align-items:flex-end}#p-rules .row label.f input{flex:none}
 .rcard .rsteps{margin:8px 0}
 .rmeta{font-size:13px;color:var(--mute)}
+.isec{margin:14px 0 4px}.isec h3{font-size:16px;margin:0 0 6px}
+.icard{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card,#fff)}
+.icard .it{font-weight:700}.icard .it a{text-decoration:none}.icard .it a:hover{text-decoration:underline}
+.icard .ilinks a{margin-right:12px;font-size:13px;white-space:nowrap}
+.icard.board{border-left:4px solid #1d4f91}.tag.inew{background:#1d6b3a;color:#fff}.tag.itag{background:#eef1f6;color:#33415c;font-weight:600}
+.idate{display:inline-block;min-width:96px;font-weight:700}
 .rlaw{display:inline-block;margin:2px 6px 2px 0;background:#e3f2e8;color:var(--green);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;text-decoration:none}
 .rulebox{margin-top:10px;border:1px solid #d9cfee;background:#f8f5fd;border-radius:8px;padding:10px 12px;font-size:14px}
 .rulebox h4{margin:0 0 6px;font:700 14px Georgia,serif}
@@ -199,7 +205,7 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
     <button role="tab" aria-selected="false" data-tab="dead">Did not pass</button>
     <button role="tab" aria-selected="false" data-tab="all">All bills</button>
     <button role="tab" aria-selected="false" data-tab="laws">Updates</button>
-    <button role="tab" aria-selected="false" data-tab="rules">ISBE rules</button>
+    <button role="tab" aria-selected="false" data-tab="rules">ISBE</button>
   </nav>
 </div></header>
 
@@ -252,6 +258,11 @@ footer{max-width:1100px;margin:10px auto 40px;padding:0 20px;font-size:13px;colo
 
 <section class="panel" id="p-rules" hidden>
   <div class="lookup">
+    <h2 style="font-size:20px">Illinois State Board of Education (ISBE)</h2>
+    <p class="note">ISBE's news releases, State Board meetings, and the meetings of its working groups, advisory councils, committees and task forces, updated twice a day from <a href="https://www.isbe.net/" target="_blank" rel="noopener">isbe.net</a>. Rule changes are further down.</p>
+    <div id="isbeout"><div class="spin">Loading ISBE news and meetings…</div></div>
+  </div>
+  <div class="lookup" style="margin-top:14px">
     <h2 style="font-size:20px">ISBE and state education rule changes</h2>
     <p class="note">After a bill becomes law, the Illinois State Board of Education (and, for colleges, the Community College Board, Board of Higher Education and ISAC) writes rules that spell out how schools must carry it out. Rules can also change without a new law. Each proposed change has a public comment period, then goes to the legislature's Joint Committee on Administrative Rules (JCAR) for review before it takes effect. Updated nightly from <a href="https://www.isbe.net/Pages/Proposed-Rules-and-Amendments.aspx" target="_blank" rel="noopener">ISBE's Proposed Rules page</a> and <a href="https://ilga.gov/agencies/JCAR/SecondNotice" target="_blank" rel="noopener">JCAR</a>.</p>
     <div class="row" style="margin-top:8px"><label class="f" style="flex:1 1 200px">Stage<select id="rstage"><option value="">All current rule changes</option><option value="comment">Open for public comment</option><option value="review">Comment closed, ISBE finalizing</option><option value="jcar">Under JCAR review</option><option value="done">Finished (adopted or withdrawn)</option></select></label>
@@ -429,7 +440,7 @@ function renderDC(){
 }
 // ---------- tabs ----------
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#week').hidden=t!=='bills';$('#dc').hidden=t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules')renderRules();if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
+function tab(t){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#week').hidden=t!=='bills';$('#dc').hidden=t!=='bills';const panel=(t==='enacted'||t==='dead'||t==='all')?'bills':t;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+panel);if(t==='bills'||t==='enacted'||t==='dead'||t==='all'){const m=t==='enacted'?'law':t==='dead'?'dead':t==='all'?'all':'pending';if(F.mode!==m){F.mode=m;if(F.status)F.status='';syncInputs();page=1;render();writeHash();}}if(t==='rules'){renderIsbe();renderRules();}if(t==='mine'){loadSchools();if(MY&&!$('#mineout').innerHTML)showMine(MY);}}
 
 // ---------- filters ----------
 const F={mode:'pending',q:'',level:'',chamber:'',sector:'',group:'',pos:'',status:'',sort:'recent',topics:new Set()};
@@ -1013,6 +1024,37 @@ async function showMine(my){
   $('#mineout').innerHTML=h;
 }
 
+
+// ---------- ISBE news and meetings ----------
+let ISBE=null;
+function loadIsbe(){if(ISBE)return Promise.resolve(ISBE);return get('data/isbe.json',1).then(d=>ISBE=d||{news:[],meetings:[],groups:[]});}
+const chiToday2=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
+const isNew=x=>x.first_seen&&(Date.now()-new Date(x.first_seen+'T12:00:00'))<3*864e5;
+const dayLbl=d=>{const t=new Date(d+'T12:00:00');return t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});};
+function itags(x){return (x.tags||[]).map(t=>`<span class="tag itag">${esc(t)}</span>`).join(' ');}
+function mtgCard(m,past){
+  const links=[m.agenda?`<a href="${esc(m.agenda)}" target="_blank" rel="noopener">📄 Agenda</a>`:'',m.packet?`<a href="${esc(m.packet)}" target="_blank" rel="noopener">${/youtu|webinar|video/i.test(m.packet+m.packet_label)?'🎥':'📎'} ${esc(m.packet_label||'Packet')}</a>`:'',m.minutes?`<a href="${esc(m.minutes)}" target="_blank" rel="noopener">📝 Minutes</a>`:'',m.page?`<a href="${esc(m.page)}" target="_blank" rel="noopener">Group page</a>`:''].filter(Boolean).join('');
+  const where=m.online?'Online':(m.location||'').split(/[.;]/)[0];
+  return `<div class="icard${m.kind==='board'?' board':''}"><div class="it"><span class="idate">${esc(dayLbl(m.date))}</span> ${m.page?`<a href="${esc(m.page)}" target="_blank" rel="noopener">${esc(m.title)}</a>`:esc(m.title)} ${!past&&isNew(m)?'<span class="tag inew">New</span>':''}</div>
+  <div class="rmeta">${esc(m.time)}${m.end?'–'+esc(m.end):''}${where?' · '+esc(where.slice(0,90)):''} ${itags(m)}</div>${links?`<div class="ilinks">${links}</div>`:''}${!past&&!m.agenda?'<div class="rmeta">Agenda not posted yet.</div>':''}</div>`;}
+function newsCard(n){return `<div class="icard"><div class="it"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a> ${isNew(n)?'<span class="tag inew">New</span>':''}</div><div class="rmeta">${fmtD(n.date)} ${itags(n)}</div>${n.short?`<p class="sum" style="margin:4px 0 0">${esc(n.short)}</p>`:''}</div>`;}
+function moreList(arr,fn,n,id){if(!arr.length)return '';const a=arr.slice(0,n).map(fn).join('');const b=arr.slice(n);return a+(b.length?`<details><summary>Show ${b.length} more</summary>${b.map(fn).join('')}</details>`:'');}
+function renderIsbe(){
+  loadIsbe().then(D=>{
+    const today=chiToday2(),in30=new Date(Date.now()+30*864e5).toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
+    const M=D.meetings||[],up=M.filter(m=>m.date>=today),past=M.filter(m=>m.date<today).reverse();
+    const board=up.filter(m=>m.kind==='board'),groups=up.filter(m=>m.kind!=='board'&&m.date<=in30);
+    const news=(D.news||[]).filter(n=>n.date>=new Date(Date.now()-75*864e5).toISOString().slice(0,10));
+    let h='';
+    h+=`<div class="isec"><h3>🏛️ Next State Board meeting</h3>${board.length?moreList(board,m=>mtgCard(m),1):'<p class="rmeta">No upcoming State Board meeting is posted yet. ISBE usually posts the agenda about a week ahead; anyone can sign up to speak during public participation.</p>'}<p class="rmeta">The State Board votes on rules, budget requests, waivers and licensure. To speak during public comment, follow the sign-up instructions in ISBE's meeting announcement (it appears under news below).</p></div>`;
+    h+=`<div class="isec"><h3>👥 Working groups, councils, committees &amp; task forces (next 30 days)</h3>${groups.length?moreList(groups,m=>mtgCard(m),6):'<p class="rmeta">None posted for the next 30 days.</p>'}</div>`;
+    h+=`<div class="isec"><h3>📰 Latest ISBE news</h3>${news.length?moreList(news,newsCard,5):'<p class="rmeta">No recent ISBE news releases.</p>'}</div>`;
+    if(past.length)h+=`<details class="isec"><summary><b>Recent meetings (last 45 days): agendas, videos &amp; minutes</b></summary>${past.map(m=>mtgCard(m,1)).join('')}</details>`;
+    if((D.groups||[]).length)h+=`<details class="isec"><summary><b>All active ISBE advisory bodies (${D.groups.length})</b></summary><ul>${D.groups.map(g=>`<li>${g.url?`<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a>`:esc(g.name)}${g.abbr?` (${esc(g.abbr)})`:''}</li>`).join('')}</ul><p class="rmeta">Many of these groups ask for public comment or take applications for open seats; check each group's page.</p></details>`;
+    h+=`<p class="rmeta">${D.updated?'Checked '+new Date(D.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'Waiting for the first ISBE update.'}</p>`;
+    $('#isbeout').innerHTML=h;
+  });
+}
 // ---------- ISBE / Title 23 rules ----------
 let RULES=null,RULES_BY_BILL={};
 const RSTAGE={comment:'Open for public comment',review:'Comment closed — ISBE finalizing',jcar:'Under JCAR review',done:'Finished (adopted or withdrawn)'};
@@ -1084,7 +1126,7 @@ function renderRules(){
 ['rstage','rlink','rtopic'].forEach(id=>$('#'+id).addEventListener('change',renderRules));
 $('#rq').addEventListener('input',()=>{clearTimeout(window._rt);window._rt=setTimeout(renderRules,150);});
 function ruleBoxHTML(b){const rs=RULES_BY_BILL[b.id]||[];if(!rs.length)return b.level==='IL'&&b.status==='law'&&RULES?'<div class="rulebox"><h4>ISBE rules for this law</h4><p class="rmeta" style="margin:0">No ISBE rulemaking found for this law yet. Many laws take effect without new rules; this is checked nightly.</p></div>':'';
-  return `<div class="rulebox"><h4>ISBE rules for this law</h4><ul>${rs.map(r=>`<li><b>${esc(RSTAGE[r.stage]||r.stage)}</b>${r.stage==='comment'&&r.comment_deadline?` — comments due ${fmtD(r.comment_deadline)}`:''}: ${esc(r.title)} · ${r.text_url?`<a href="${esc(r.text_url)}" target="_blank" rel="noopener">rule text</a> · `:''}<a href="#" data-rule="1">see in ISBE rules tab</a></li>`).join('')}</ul></div>`;}
+  return `<div class="rulebox"><h4>ISBE rules for this law</h4><ul>${rs.map(r=>`<li><b>${esc(RSTAGE[r.stage]||r.stage)}</b>${r.stage==='comment'&&r.comment_deadline?` — comments due ${fmtD(r.comment_deadline)}`:''}: ${esc(r.title)} · ${r.text_url?`<a href="${esc(r.text_url)}" target="_blank" rel="noopener">rule text</a> · `:''}<a href="#" data-rule="1">see in ISBE tab</a></li>`).join('')}</ul></div>`;}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rule]');if(!a)return;e.preventDefault();tab('rules');});
 
 // quick topic buttons (Bills tab)

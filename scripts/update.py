@@ -1403,6 +1403,123 @@ def apply_curated(bill, cur, live=False):
     return bill
 
 
+# --------------------------------------------------------------------------
+# ISBE news, State Board meetings, and working group / council / task force
+# meetings (all from isbe.net's public SharePoint list feeds)
+# --------------------------------------------------------------------------
+ISBE_API = "https://www.isbe.net/_api/web/lists/getByTitle('{}')/items?{}"
+ISBE_HDR = {"Accept": "application/json;odata=nometadata", "User-Agent": BROWSER_UA}
+ISBE_TAGS = [
+    ("English learners", r"English learner|bilingual|\bACCESS\b|multilingual|dual language"),
+    ("Educator evaluation", r"evaluat|PERA|Professional Review Panel"),
+    ("Licensure", r"licens|\bPEL\b|\bILTS\b|edTPA|educator prep|endorsement|substitute"),
+    ("Support staff", r"paraprofessional|PSRP|support staff|school support personnel|bus driver|custodian"),
+    ("Special education", r"special ed|IEP|disabilit|deaf|blind|\bIDEA\b|504"),
+    ("School funding", r"funding|\bEBF\b|Evidence-Based|budget|appropriation|\bgrants?\b|financial oversight|\btax"),
+    ("Teacher shortage", r"shortage|vacanc|recruit|retention|pipeline|workforce"),
+    ("Assessment & accountability", r"assessment|accountab|\bIAR\b|\bSAT\b|\btest|growth model|Report Card|designation"),
+    ("AI & technology", r"artificial intelligence|\bAI\b|technology|cyber|data privacy"),
+    ("Health & safety", r"mental health|safety|restraint|seclusion|nutrition|meal|allerg|health"),
+]
+
+
+def isbe_tags(text):
+    return [t for t, rx in ISBE_TAGS if re.search(rx, text or "", re.I)]
+
+
+def isbe_kind(title):
+    t = title or ""
+    if re.search(r"State Board of Education|Board Meeting|Business Meeting|Board Retreat|Board Budget|Budget Hearing", t, re.I) \
+            and not re.search(r"Advisory|Council|Task Force|Committee|Commission|Panel|Working Group", t, re.I):
+        return "board"
+    if re.search(r"Financial Oversight Panel|Oversight", t, re.I):
+        return "oversight"
+    return "group"
+
+
+def fetch_isbe(prev):
+    """News releases, State Board meetings and advisory body meetings -> isbe.json."""
+    seen = {x["id"]: x.get("first_seen") for x in prev.get("news", []) + prev.get("meetings", [])}
+    out = {"updated": NOW.isoformat(timespec="minutes"), "news": prev.get("news", []),
+           "meetings": prev.get("meetings", []), "groups": prev.get("groups", [])}
+    # news releases
+    q = ("$select=Id,Title,Publish_x0020_Date,ShortDescription,TagLine,Content,Archive,Created"
+         "&$orderby=Publish_x0020_Date%20desc&$top=40")
+    feed = get_json(ISBE_API.format("News", q), headers=ISBE_HDR)
+    if feed and "value" in feed:
+        news = []
+        cutoff = (NOW.date() - dt.timedelta(days=120)).isoformat()
+        for it in feed["value"]:
+            if it.get("Archive"):
+                continue
+            date = (it.get("Publish_x0020_Date") or it.get("Created") or "")[:10]
+            if date and date < cutoff:
+                continue
+            title = re.sub(r"\s+", " ", it.get("Title") or "").strip()
+            body = strip_html(it.get("ShortDescription") or it.get("TagLine") or it.get("Content") or "").replace("\u200b", "")
+            nid = f"news-{it['Id']}"
+            news.append({"id": nid, "title": title, "date": date,
+                         "url": f"https://www.isbe.net/Lists/News/NewsDisplay.aspx?ID={it['Id']}",
+                         "short": short_summary(body, 300),
+                         "tags": isbe_tags(title + " " + body),
+                         "first_seen": seen.get(nid) or TODAY})
+        out["news"] = news
+    else:
+        log("ISBE news feed not available this run; keeping last known news")
+    # advisory bodies (names and pages), used to label meetings
+    groups = {}
+    feed = get_json(ISBE_API.format("CommissionList", "$select=Id,Title,CommissionAbbreviation,Completed,Webpage&$top=300"), headers=ISBE_HDR)
+    if feed and "value" in feed:
+        for it in feed["value"]:
+            groups[it["Id"]] = {"id": it["Id"], "name": re.sub(r"\s+", " ", it.get("Title") or "").strip(),
+                                "abbr": (it.get("CommissionAbbreviation") or "").strip(),
+                                "done": bool(it.get("Completed")),
+                                "url": ((it.get("Webpage") or {}).get("Url") or "")}
+        out["groups"] = sorted((g for g in groups.values() if not g["done"] and g["name"]), key=lambda g: g["name"].lower())
+    else:
+        groups = {g["id"]: g for g in out["groups"]}
+    # meetings (State Board, working groups, councils, task forces...)
+    q = ("$select=Id,Title,MeetingBeginDate,MeetingEndDate,PrimaryLocation,AgendaLink,PacketLink,MinutesLink,"
+         "Webpage,CommissionListId,CalendarFilter,Archive,Created,Modified&$orderby=Id%20desc&$top=250")
+    feed = get_json(ISBE_API.format("ISBECalendar", q), headers=ISBE_HDR)
+    if feed and "value" in feed:
+        meetings = []
+        lo = (NOW.date() - dt.timedelta(days=45)).isoformat()
+        hi = (NOW.date() + dt.timedelta(days=120)).isoformat()
+        for it in feed["value"]:
+            if it.get("Archive") or not it.get("MeetingBeginDate"):
+                continue
+            if (it.get("CalendarFilter") or "Meetings") not in ("Meetings", "Meeting", ""):
+                continue
+            day, tm = chicago_dt(it["MeetingBeginDate"])
+            if not (lo <= day <= hi):
+                continue
+            title = re.sub(r"\s+", " ", it.get("Title") or "").strip()
+            g = groups.get(it.get("CommissionListId")) or {}
+            link = lambda k: ((it.get(k) or {}).get("Url") or "")
+            loc = strip_html(it.get("PrimaryLocation") or "")
+            mid = f"mtg-{it['Id']}"
+            meetings.append({
+                "id": mid, "title": title, "date": day, "time": tm,
+                "end": chicago_dt(it["MeetingEndDate"])[1] if it.get("MeetingEndDate") else "",
+                "kind": isbe_kind(title), "group": g.get("name", ""),
+                "online": bool(re.search(r"online|virtual|webex|zoom|goto|teams|webinar", loc, re.I)),
+                "location": loc[:240],
+                "agenda": link("AgendaLink"), "packet": link("PacketLink"),
+                "packet_label": ((it.get("PacketLink") or {}).get("Description") or ""),
+                "minutes": link("MinutesLink"),
+                "page": link("Webpage") or g.get("url", ""),
+                "tags": isbe_tags(title + " " + g.get("name", "")),
+                "posted": (it.get("Created") or "")[:10],
+                "first_seen": seen.get(mid) or TODAY})
+        meetings.sort(key=lambda m: (m["date"], m["time"]))
+        out["meetings"] = meetings
+    else:
+        log("ISBE calendar feed not available this run; keeping last known meetings")
+    log(f"ISBE: {len(out['news'])} news, {len(out['meetings'])} meetings, {len(out['groups'])} active groups")
+    return out
+
+
 def main():
     prev = load(os.path.join(DATA, "bills.json"), {"meta": {}, "bills": []})
     prev_meta = prev.get("meta", {})
@@ -1508,6 +1625,12 @@ def main():
         for bid in r["bills"]:
             bills[bid].setdefault("rules", []).append(r["id"])
     save(os.path.join(DATA, "rules.json"), rules)
+
+    if os.environ.get("SKIP_ISBE") != "1":
+        try:
+            save(os.path.join(DATA, "isbe.json"), fetch_isbe(load(os.path.join(DATA, "isbe.json"), {})))
+        except Exception as e:
+            log(f"ISBE news/meetings check failed: {e}")
 
     if os.environ.get("SKIP_JCAR") != "1":
         try:
@@ -1624,4 +1747,7 @@ def write_feed(changes):
 
 
 if __name__ == "__main__":
-    main()
+    if "--isbe-only" in sys.argv:
+        save(os.path.join(DATA, "isbe.json"), fetch_isbe(load(os.path.join(DATA, "isbe.json"), {})))
+    else:
+        main()

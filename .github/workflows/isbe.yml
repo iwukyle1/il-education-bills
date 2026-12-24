@@ -1,0 +1,37 @@
+name: Update ISBE news and meetings
+
+on:
+  schedule:
+    # 5:23 a.m. and 12:23 p.m. Chicago time (UTC-6 in winter), so the 6:43 a.m. daily email
+    # and the website have fresh ISBE news, State Board and working group meetings.
+    - cron: "23 11 * * *"
+    - cron: "23 18 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-isbe
+  cancel-in-progress: false
+
+jobs:
+  isbe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull ISBE news, board meetings and working group meetings
+        run: python scripts/update.py --isbe-only
+      - name: Save changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/isbe.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "ISBE news and meetings update $(date -u +%Y-%m-%d)"
+          git pull --rebase -X theirs origin main
+          git push
