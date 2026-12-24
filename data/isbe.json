@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T05:31+00:00",
+ "updated": "2026-12-24T05:32+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -1607,6 +1607,21 @@
    "abbr": "TPA",
    "done": false,
    "url": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx"
+  }
+ ],
+ "applications": [
+  {
+   "id": "wm-999",
+   "title": "Apply to Participate in the English Learner Exit Criteria Setting Meeting",
+   "date": "2026-12-08",
+   "deadline": "2026-12-31",
+   "url": "https://forms.cloud.microsoft/r/EUpsFxQwt7",
+   "short": "ISBE is seeking about 60 educators, administrators, parents, and community partners from across Illinois to participate in a working group to recommend exit criteria on both ACCESS and Alternate ACCESS.",
+   "source": "ISBE weekly message",
+   "tags": [
+    "English learners"
+   ],
+   "first_seen": "2026-12-24"
   }
  ]
 }
