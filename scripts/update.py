@@ -1444,7 +1444,7 @@ ISBE_NOT_RX = re.compile(r"(presidential scholar|award|grant application|competi
 
 def isbe_deadline(text, posted):
     """'due by Jan. 15', 'deadline is February 3, 2027' -> ISO date (or '')."""
-    m = re.search(r"(?:by|due|deadline[^.]{0,20}?|before|until|no later than|closes?(?: on)?)\s+(?:\w+day,?\s+)?"
+    m = re.search(r"(?:by|due|deadline[^.]{0,20}?|before|until|through|thru|ends(?: on)?|no later than|closes?(?: on)?)\s+(?:\w+day,?\s+)?"
                   r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?", text or "", re.I)
     if not m:
         return ""
@@ -1549,6 +1549,8 @@ def fetch_isbe_comments(prev, news_raw, app_ids):
         both = f"{title} {text}"
         if not ISBE_COMMENT_RX.search(both) or re.search(r"agenda for|announces agenda|proposed (?:rules|amendments)", title or "", re.I):
             return
+        if re.search(r"\bIWAS\b|application window|\bRFP\b|\bNOFO\b|grant application|superintendents? (?:receive|must)", both, re.I):
+            return  # district paperwork, not public comment
         if re.search(r"USDA|federal register|fns\.usda|ed\.gov", both, re.I) and not re.search(r"ISBE|State Board", title or "", re.I):
             kind = "federal"
         else:
@@ -1561,7 +1563,8 @@ def fetch_isbe_comments(prev, news_raw, app_ids):
         found.append({"id": cid, "title": re.sub(r"\s+", " ", title or "").strip(), "date": date, "deadline": dl,
                       "url": url or first_link(body_html), "short": short_summary(text, 320), "source": source,
                       "kind": kind,
-                      "type": ("survey" if re.search(r"survey", both, re.I) else
+                      "type": ("comment" if re.search(r"public comment|comment period", title or "", re.I) else
+                               "survey" if re.search(r"survey", both, re.I) else
                                "hearing" if re.search(r"hearing|testimony|listening session|town hall", both, re.I) else "comment"),
                       "tags": isbe_tags(both),
                       "first_seen": seen.get(cid) or (date if first_run else TODAY)})
