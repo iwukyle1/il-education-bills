@@ -1,0 +1,8 @@
+name: Probe (temporary)
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -ksL -A "Mozilla/5.0" "https://ilga.gov/ftp/legislation/104/BillStatus/XML/10400HB5491.xml" | sed 's/></>\n</g' | sed -n '/<synopsis>/,/<\/synopsis>/p' | cut -c1-160 | head -60
