@@ -2,8 +2,15 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Illinois Education Bill Tracker - status changes</title>
   <id>https://iwukyle1.github.io/il-education-bills/feed.xml</id>
-  <updated>2026-12-23T07:00:21Z</updated>
+  <updated>2026-12-24T07:00:26Z</updated>
   <link href="https://iwukyle1.github.io/il-education-bills/"/>
+  <entry>
+    <title>H.R. 6207: Sent to governor/president</title>
+    <id>US-119-HR6207-to-executive-2026-12-24</id>
+    <updated>2026-12-24T12:00:00Z</updated>
+    <link href="https://iwukyle1.github.io/il-education-bills/#bill=US-119-HR6207"/>
+    <summary>Chip EQUIP Act</summary>
+  </entry>
   <entry>
     <title>S. 2273: Sent to governor/president</title>
     <id>US-119-S2273-to-executive-2026-12-22</id>

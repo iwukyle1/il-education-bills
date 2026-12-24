@@ -1,5 +1,16 @@
 [
  {
+  "date": "2026-12-24",
+  "id": "US-119-HR6207",
+  "number": "H.R. 6207",
+  "title": "Chip EQUIP Act",
+  "level": "US",
+  "status": "to-executive",
+  "status_label": "Sent to governor/president",
+  "law": null,
+  "url": "https://www.congress.gov/bill/119th-congress/house-bill/6207"
+ },
+ {
   "date": "2026-12-22",
   "id": "US-119-S2273",
   "number": "S. 2273",
