@@ -1216,11 +1216,17 @@ def fetch_rules(prev):
                 r["stage"] = "jcar"
             else:
                 r["stage"] = "review"   # comment closed, ISBE preparing final version
+            if old and old.get("stage") == r["stage"]:
+                r["stage_since"] = old.get("stage_since") or old.get("modified") or old.get("posted") or old.get("first_seen") or TODAY
+            elif not old:
+                r["stage_since"] = r["posted"] if r["stage"] == "comment" and r["posted"] else TODAY
+            else:
+                r["stage_since"] = TODAY  # stage changed today
             items[rid] = r
         # rulemakings that left ISBE's chart were adopted or withdrawn
         for rid, r in items.items():
             if r["source"] == "ISBE" and rid not in live_ids and r.get("stage") != "done":
-                r["stage"], r["finished"] = "done", TODAY
+                r["stage"], r["finished"], r["stage_since"] = "done", TODAY, TODAY
     else:
         log("ISBE rules feed not available this run; keeping last known rules")
     # JCAR second notices for Title 23 parts not on ISBE's chart (e.g. ICCB, IBHE, ISAC)
@@ -1240,10 +1246,11 @@ def fetch_rules(prev):
             "status_text": "Under review by JCAR (second notice)", "comment_deadline": "", "text_url": sn["pdf"],
             "public_acts": old.get("public_acts", []), "posted": old.get("posted", ""), "modified": "",
             "first_seen": old.get("first_seen") or TODAY, "last_seen": TODAY, "jcar": sn, "stage": "jcar",
+            "stage_since": old.get("stage_since") or old.get("first_seen") or TODAY,
         }
     for rid, r in items.items():
         if r["source"] == "JCAR" and rid not in live_jcar and r.get("stage") != "done":
-            r["stage"], r["finished"] = "done", TODAY
+            r["stage"], r["finished"], r["stage_since"] = "done", TODAY, TODAY
     # forget finished rulemakings after 18 months
     cutoff = (NOW - dt.timedelta(days=548)).date().isoformat()
     items = {k: v for k, v in items.items() if not (v.get("stage") == "done" and v.get("finished", TODAY) < cutoff)}
@@ -1925,5 +1932,28 @@ def write_feed(changes):
 if __name__ == "__main__":
     if "--isbe-only" in sys.argv:
         save(os.path.join(DATA, "isbe.json"), fetch_isbe(load(os.path.join(DATA, "isbe.json"), {})))
+        try:  # new ISBE rules and stage changes show up twice a day, not only overnight
+            prev_rules = load(os.path.join(DATA, "rules.json"), {})
+            new_rules = fetch_rules(prev_rules)
+            if new_rules.get("items") or not prev_rules.get("items"):
+                save(os.path.join(DATA, "rules.json"), new_rules)
+                # log stage changes here too, so the nightly run doesn't miss them
+                prev_stage = {r["id"]: r.get("stage") for r in prev_rules.get("items", [])}
+                label = {"comment": "ISBE rule proposed - public comment open", "review": "ISBE rule: comment period closed",
+                         "jcar": "Rule under JCAR review (second notice)", "done": "Rulemaking finished (adopted or withdrawn)"}
+                ch = load(os.path.join(DATA, "changes.json"), [])
+                added = 0
+                if prev_rules.get("items"):
+                    for r in new_rules.get("items", []):
+                        if prev_stage.get(r["id"]) != r.get("stage"):
+                            ch.insert(0, {"date": TODAY, "id": r["id"], "number": r.get("agency") or "Rule",
+                                          "title": r.get("title"), "level": "RULE", "status": "rule-" + (r.get("stage") or ""),
+                                          "status_label": label.get(r.get("stage"), r.get("stage")),
+                                          "url": r.get("text_url"), "law": ""})
+                            added += 1
+                if added:
+                    save(os.path.join(DATA, "changes.json"), ch[:300])
+        except Exception as e:
+            log(f"ISBE rules check failed: {e}")
     else:
         main()

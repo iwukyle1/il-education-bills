@@ -402,22 +402,27 @@ function renderIsbeWeek(){
     const t0=chiToday(),t7=chiToday(7),b7=chiToday(-7);
     const mt=(D.meetings||[]).filter(m=>m.date>=t0&&m.date<=t7&&m.kind!=='oversight');
     const rules=((R&&R.items)||[]).filter(r=>r.source==='ISBE'&&r.stage==='comment'&&r.comment_deadline>=t0);
+    const recentRule=r=>(r.first_seen||'')>=b7||(r.stage_since||'')>=b7;
+    const chRules=((R&&R.items)||[]).filter(r=>r.stage!=='comment'&&recentRule(r));
+    const RW={review:'Comment period closed; ISBE is preparing the final rule',jcar:'Sent to the legislature&rsquo;s rules committee (JCAR) for review',done:'Finished: adopted or withdrawn'};
     const coms=(D.comments||[]).filter(c=>!c.deadline||c.deadline>=t0);
     const apps=(D.applications||[]).filter(a=>!a.deadline||a.deadline>=t0);
     const news=(D.news||[]).filter(n=>n.date>=b7);
     const toTab='<a href="#" data-isbetab="1">ISBE tab</a>';
     const dl=d=>d?` · <b>due ${fmtD(d)}</b>${dleft(d)}`:'';
-    if(!mt.length&&!rules.length&&!coms.length&&!apps.length&&!news.length){
+    if(!mt.length&&!rules.length&&!chRules.length&&!coms.length&&!apps.length&&!news.length){
       box.className='wk quiet';
       box.innerHTML=`<h2>🍎 This week at ISBE</h2><p class="note" style="margin:0">No State Board or working group meetings in the next 7 days and nothing open for comment or applications. See the ${toTab} for upcoming meetings and news.</p>`;return;}
     box.className='wk';
-    let h=`<h2>🍎 This week at ISBE</h2><p class="note" style="margin:0 0 4px">Illinois State Board of Education meetings in the next 7 days, open public comment and applications, and the past week's news. More on the ${toTab}.</p>`;
+    let h=`<h2>🍎 This week at ISBE</h2><p class="note" style="margin:0 0 4px">Illinois State Board of Education meetings in the next 7 days, new and changed rules, open public comment and applications, and the past week's news. More on the ${toTab}.</p>`;
     if(mt.length){let last='';h+='<div class="day">Meetings</div>';
       for(const m of mt){h+=`<div class="hr"><div>${m.date!==last?`<b>${esc(dayName(m.date))}</b> · `:''}${m.kind==='board'?'<span class="hc">State Board</span> · ':''}${m.page?`<a href="${esc(m.page)}" target="_blank" rel="noopener">${esc(m.title)}</a>`:esc(m.title)} · ${esc(m.time)}${m.online?' · online':''}${m.agenda?` · <a href="${esc(m.agenda)}" target="_blank" rel="noopener">agenda</a>`:' · agenda not posted yet'}${m.kind==='board'?' · anyone may sign up to speak':''}</div></div>`;last=m.date;}}
     if(rules.length||coms.length){h+='<div class="day">🗣️ Open for public comment</div>';
-      for(const r of rules)h+=`<div class="hr"><div>${r.text_url?`<a href="${esc(r.text_url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}${dl(r.comment_deadline)} · email <a href="mailto:rules@isbe.net?subject=${encodeURIComponent('Public comment: '+r.title)}">rules@isbe.net</a></div></div>`;
+      for(const r of rules)h+=`<div class="hr"><div>${recentRule(r)?'<span class="tag inew">New rule</span> ':''}${r.text_url?`<a href="${esc(r.text_url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}${dl(r.comment_deadline)} · email <a href="mailto:rules@isbe.net?subject=${encodeURIComponent('Public comment: '+r.title)}">rules@isbe.net</a></div></div>`;
       for(const c of coms){const n=(D._notes||{})[c.id];h+=`<div class="hr"><div>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>`:esc(c.title)}${c.kind==='federal'?' (federal)':''}${dl(c.deadline)}${n&&n.links&&n.links[0]?` · <a href="${esc(n.links[0][1])}" target="_blank" rel="noopener">${esc(n.links[0][0])}</a>`:''}</div></div>`;}
       h+=`<p class="note" style="margin:2px 0 0">How to comment: see "How to make public comment to ISBE" on the ${toTab}.</p>`;}
+    if(chRules.length){h+='<div class="day">📜 New and changed rules</div>';
+      for(const r of chRules)h+=`<div class="hr"><div>${(r.first_seen||'')>=b7?'<span class="tag inew">New</span> ':''}${r.text_url?`<a href="${esc(r.text_url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)} · ${esc(r.agency||'ISBE')} · ${RW[r.stage]||esc(r.stage)}${r.stage_since?` (${fmtD(r.stage_since)})`:''}${r.stage==='jcar'?' · you can contact JCAR members, see the ISBE tab':''}</div></div>`;}
     if(apps.length){h+='<div class="day">✋ Apply to serve</div>';
       for(const a of apps)h+=`<div class="hr"><div>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>`:esc(a.title)}${a.deadline?` · <b>apply by ${fmtD(a.deadline)}</b>${dleft(a.deadline)}`:''}</div></div>`;}
     if(news.length){h+='<div class="day">📰 This week&rsquo;s ISBE news</div>';
