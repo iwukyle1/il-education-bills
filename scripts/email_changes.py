@@ -57,6 +57,9 @@ def main():
         changes = {}
         if o is None:
             changes["new_to_tracker"] = True
+            # newly filed, or an older bill the tracker only started following (no new action)
+            changes["newly_filed"] = (b.get("introduced") or "")[:10] >= a.since[:10] or \
+                (b.get("last_action_date") or "")[:10] >= a.since[:10]
         else:
             for f in FIELDS:
                 if (o.get(f) or None) != (b.get(f) or None):
@@ -85,7 +88,7 @@ def main():
             # include in the main email only when it has a union position, moved past introduction/referral,
             # or is a new bill central to public education workers and students; the rest are FYI only
             item["federal_include"] = bool(item["ift"] or item["aft"] or item["federal_moved"]
-                                           or (item["federal_core"] and "new_to_tracker" in changes))
+                                           or (item["federal_core"] and changes.get("newly_filed")))
         out.append(item)
     # bills that disappeared from the tracker (should be rare): report them so nothing goes missing silently
     for bid, o in old.items():
