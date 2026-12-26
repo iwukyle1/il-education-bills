@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T06:53+00:00",
+ "updated": "2026-12-26T11:54+00:00",
  "parts": {
   "1": "Public Schools Evaluation, Recognition And Supervision",
   "50": "Evaluation Of Educator Licensed Employees Under Articles 24A And 34 Of The School Code",
@@ -38,10 +38,7 @@
    "last_seen": "2026-12-26",
    "jcar": null,
    "stage": "review",
-   "stage_since": "2026-06-22",
-   "bills": [
-    "IL-104-SB28"
-   ]
+   "stage_since": "2026-06-22"
   },
   {
    "id": "isbe-189",
@@ -73,8 +70,7 @@
    "last_seen": "2026-12-26",
    "jcar": null,
    "stage": "review",
-   "stage_since": "2026-06-22",
-   "bills": []
+   "stage_since": "2026-06-22"
   },
   {
    "id": "isbe-190",
@@ -103,10 +99,7 @@
    "last_seen": "2026-12-26",
    "jcar": null,
    "stage": "comment",
-   "stage_since": "2026-11-17",
-   "bills": [
-    "IL-104-SB1560"
-   ]
+   "stage_since": "2026-11-17"
   },
   {
    "id": "isbe-191",
@@ -129,8 +122,7 @@
    "last_seen": "2026-12-26",
    "jcar": null,
    "stage": "comment",
-   "stage_since": "2026-12-07",
-   "bills": []
+   "stage_since": "2026-12-07"
   }
  ]
 }
