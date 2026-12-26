@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T19:00+00:00",
+ "updated": "2026-12-26T06:53+00:00",
  "parts": {
   "1": "Public Schools Evaluation, Recognition And Supervision",
   "50": "Evaluation Of Educator Licensed Employees Under Articles 24A And 34 Of The School Code",
@@ -35,10 +35,13 @@
    "posted": "2026-04-06",
    "modified": "2026-06-22",
    "first_seen": "2026-12-08",
-   "last_seen": "2026-12-25",
+   "last_seen": "2026-12-26",
    "jcar": null,
    "stage": "review",
-   "stage_since": "2026-06-22"
+   "stage_since": "2026-06-22",
+   "bills": [
+    "IL-104-SB28"
+   ]
   },
   {
    "id": "isbe-189",
@@ -67,10 +70,11 @@
    "posted": "2026-06-22",
    "modified": "2026-06-22",
    "first_seen": "2026-12-08",
-   "last_seen": "2026-12-25",
+   "last_seen": "2026-12-26",
    "jcar": null,
    "stage": "review",
-   "stage_since": "2026-06-22"
+   "stage_since": "2026-06-22",
+   "bills": []
   },
   {
    "id": "isbe-190",
@@ -96,10 +100,13 @@
    "posted": "2026-11-17",
    "modified": "2026-11-17",
    "first_seen": "2026-12-08",
-   "last_seen": "2026-12-25",
+   "last_seen": "2026-12-26",
    "jcar": null,
    "stage": "comment",
-   "stage_since": "2026-11-17"
+   "stage_since": "2026-11-17",
+   "bills": [
+    "IL-104-SB1560"
+   ]
   },
   {
    "id": "isbe-191",
@@ -119,10 +126,11 @@
    "posted": "2026-12-07",
    "modified": "2026-12-07",
    "first_seen": "2026-12-08",
-   "last_seen": "2026-12-25",
+   "last_seen": "2026-12-26",
    "jcar": null,
    "stage": "comment",
-   "stage_since": "2026-12-07"
+   "stage_since": "2026-12-07",
+   "bills": []
   }
  ]
 }

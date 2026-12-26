@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T19:00+00:00",
+ "updated": "2026-12-26T06:53+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -148,25 +148,6 @@
   }
  ],
  "meetings": [
-  {
-   "id": "mtg-7510",
-   "title": "Illinois Purchased Care Review Board",
-   "date": "2026-11-10",
-   "time": "1:00 PM",
-   "end": "2:00 PM",
-   "kind": "group",
-   "group": "Illinois Purchased Care Review Board",
-   "online": false,
-   "location": "Conference Rooms 4A and 4B​​, Illinois State Board of Education, 100 N. First St., Springfield, IL",
-   "agenda": "https://www.isbe.net/Documents_IPCRB/20261110-Agenda.pdf",
-   "packet": "",
-   "packet_label": "",
-   "minutes": "https://www.isbe.net/Documents_IPCRB/111026-Minutes.pdf",
-   "page": "https://www.isbe.net/Pages/Illinois-Purchased-Care-Review-Board.aspx",
-   "tags": [],
-   "posted": "2026-06-30",
-   "first_seen": "2026-06-30"
-  },
   {
    "id": "mtg-7654",
    "title": "Military Interstate Children's Compact Commission",
