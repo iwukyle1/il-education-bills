@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T18:58+00:00",
+ "updated": "2026-12-27T06:52+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -1371,6 +1371,27 @@
    "tags": [],
    "posted": "2026-07-28",
    "first_seen": "2026-07-28"
+  },
+  {
+   "id": "mtg-7537",
+   "title": "School Health Advisory Committee",
+   "date": "2027-04-26",
+   "time": "9:00 AM",
+   "end": "11:00 AM",
+   "kind": "group",
+   "group": "School Health Advisory Committee",
+   "online": false,
+   "location": "​Physical location: 555 W. Monroe St. Chicago, IL 60661 Floor 6, Green Room Please join my meeting from your computer, tablet, or smartphone.Go To Meeting Link​ You can also dial using your phone. United States: +1 (872) 240-3311 Access Cod",
+   "agenda": "",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/School-Health-Advisory-Committee.aspx",
+   "tags": [
+    "Health & safety"
+   ],
+   "posted": "2026-07-22",
+   "first_seen": "2026-12-27"
   }
  ],
  "groups": [
