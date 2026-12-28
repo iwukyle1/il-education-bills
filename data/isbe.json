@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T18:58+00:00",
+ "updated": "2026-12-28T07:24+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -148,25 +148,6 @@
   }
  ],
  "meetings": [
-  {
-   "id": "mtg-7654",
-   "title": "Military Interstate Children's Compact Commission",
-   "date": "2026-11-12",
-   "time": "9:00 AM",
-   "end": "10:30 AM",
-   "kind": "group",
-   "group": "Military Interstate Children's Compact Commission",
-   "online": false,
-   "location": "",
-   "agenda": "https://www.isbe.net/Documents_MIC3/111226-Agenda.pdf",
-   "packet": "",
-   "packet_label": "",
-   "minutes": "",
-   "page": "https://www.isbe.net/Pages/Children-of-Military-Families.aspx",
-   "tags": [],
-   "posted": "2026-10-29",
-   "first_seen": "2026-10-29"
-  },
   {
    "id": "mtg-7659",
    "title": "Balanced Accountability Measure Committee",
