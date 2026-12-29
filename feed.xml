@@ -2,8 +2,15 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Illinois Education Bill Tracker - status changes</title>
   <id>https://iwukyle1.github.io/il-education-bills/feed.xml</id>
-  <updated>2026-12-28T07:24:29Z</updated>
+  <updated>2026-12-29T07:18:12Z</updated>
   <link href="https://iwukyle1.github.io/il-education-bills/"/>
+  <entry>
+    <title>ISBE: ISBE rule: comment period closed</title>
+    <id>isbe-190-rule-review-2026-12-29</id>
+    <updated>2026-12-29T12:00:00Z</updated>
+    <link href="https://iwukyle1.github.io/il-education-bills/#bill=isbe-190"/>
+    <summary>Proposed Amendments for Part 1 (Public Schools Evaluation, Recognition And Supervision)</summary>
+  </entry>
   <entry>
     <title>H.R. 6207: Sent to governor/president</title>
     <id>US-119-HR6207-to-executive-2026-12-24</id>
