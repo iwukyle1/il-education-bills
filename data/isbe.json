@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T14:19+00:00",
+ "updated": "2026-12-31T18:53+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -817,6 +817,27 @@
    "first_seen": "2026-06-30"
   },
   {
+   "id": "mtg-7703",
+   "title": "Teacher Performance Assessment Advisory Committee",
+   "date": "2027-01-07",
+   "time": "3:30 PM",
+   "end": "5:00 PM",
+   "kind": "group",
+   "group": "Teacher Performance Assessment Advisory Committee",
+   "online": true,
+   "location": "Physical Location: Illinois State Board of Education 100 N. First Street, Springfield, IL 62777 Online Option: Join the meeting from your computer, tablet, or smartphone . You can also dial in using your phone. Access Code: 136 585 522# | U",
+   "agenda": "https://www.isbe.net/Documents_TPAAC/010727-Agenda.pdf",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx",
+   "tags": [
+    "Assessment & accountability"
+   ],
+   "posted": "2026-12-31",
+   "first_seen": "2026-12-31"
+  },
+  {
    "id": "mtg-7558",
    "title": "Illinois State Board of Education",
    "date": "2027-01-12",
@@ -893,6 +914,27 @@
    ],
    "posted": "2026-11-18",
    "first_seen": "2026-11-18"
+  },
+  {
+   "id": "mtg-7715",
+   "title": "Teacher Performance Assessment Advisory Committee",
+   "date": "2027-01-14",
+   "time": "3:30 PM",
+   "end": "5:00 PM",
+   "kind": "group",
+   "group": "Teacher Performance Assessment Advisory Committee",
+   "online": false,
+   "location": "",
+   "agenda": "",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx",
+   "tags": [
+    "Assessment & accountability"
+   ],
+   "posted": "2026-12-31",
+   "first_seen": "2026-12-31"
   },
   {
    "id": "mtg-7536",
@@ -973,6 +1015,27 @@
    "first_seen": "2026-06-30"
   },
   {
+   "id": "mtg-7704",
+   "title": "Teacher Performance Assessment Advisory Committee",
+   "date": "2027-02-04",
+   "time": "3:30 PM",
+   "end": "5:00 PM",
+   "kind": "group",
+   "group": "Teacher Performance Assessment Advisory Committee",
+   "online": false,
+   "location": "",
+   "agenda": "",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx",
+   "tags": [
+    "Assessment & accountability"
+   ],
+   "posted": "2026-12-31",
+   "first_seen": "2026-12-31"
+  },
+  {
    "id": "mtg-7669",
    "title": "Illinois State Educator Preparation and Licensure Board",
    "date": "2027-02-05",
@@ -992,6 +1055,27 @@
    ],
    "posted": "2026-11-24",
    "first_seen": "2026-11-24"
+  },
+  {
+   "id": "mtg-7716",
+   "title": "Teacher Performance Assessment Advisory Committee",
+   "date": "2027-02-11",
+   "time": "3:30 PM",
+   "end": "5:00 PM",
+   "kind": "group",
+   "group": "Teacher Performance Assessment Advisory Committee",
+   "online": false,
+   "location": "",
+   "agenda": "",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx",
+   "tags": [
+    "Assessment & accountability"
+   ],
+   "posted": "2026-12-31",
+   "first_seen": "2026-12-31"
   },
   {
    "id": "mtg-7583",
@@ -1150,6 +1234,27 @@
    "first_seen": "2026-09-24"
   },
   {
+   "id": "mtg-7705",
+   "title": "Teacher Performance Assessment Advisory Committee",
+   "date": "2027-03-04",
+   "time": "3:30 PM",
+   "end": "5:00 PM",
+   "kind": "group",
+   "group": "Teacher Performance Assessment Advisory Committee",
+   "online": false,
+   "location": "",
+   "agenda": "",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx",
+   "tags": [
+    "Assessment & accountability"
+   ],
+   "posted": "2026-12-31",
+   "first_seen": "2026-12-31"
+  },
+  {
    "id": "mtg-7598",
    "title": "Illinois Pupil Transportation Advisory Committee",
    "date": "2027-03-09",
@@ -1226,6 +1331,27 @@
    "first_seen": "2026-07-28"
   },
   {
+   "id": "mtg-7717",
+   "title": "Teacher Performance Assessment Advisory Committee",
+   "date": "2027-03-11",
+   "time": "3:30 PM",
+   "end": "5:00 PM",
+   "kind": "group",
+   "group": "Teacher Performance Assessment Advisory Committee",
+   "online": false,
+   "location": "",
+   "agenda": "",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx",
+   "tags": [
+    "Assessment & accountability"
+   ],
+   "posted": "2026-12-31",
+   "first_seen": "2026-12-31"
+  },
+  {
    "id": "mtg-7584",
    "title": "Chronic Absence Task Force",
    "date": "2027-03-24",
@@ -1245,6 +1371,27 @@
    "first_seen": "2026-08-12"
   },
   {
+   "id": "mtg-7706",
+   "title": "Teacher Performance Assessment Advisory Committee",
+   "date": "2027-04-01",
+   "time": "3:30 PM",
+   "end": "5:00 PM",
+   "kind": "group",
+   "group": "Teacher Performance Assessment Advisory Committee",
+   "online": false,
+   "location": "",
+   "agenda": "",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx",
+   "tags": [
+    "Assessment & accountability"
+   ],
+   "posted": "2026-12-31",
+   "first_seen": "2026-12-31"
+  },
+  {
    "id": "mtg-7515",
    "title": "Illinois Purchased Care Review Board",
    "date": "2027-04-06",
@@ -1262,6 +1409,27 @@
    "tags": [],
    "posted": "2026-06-30",
    "first_seen": "2026-06-30"
+  },
+  {
+   "id": "mtg-7718",
+   "title": "Teacher Performance Assessment Advisory Committee",
+   "date": "2027-04-08",
+   "time": "3:30 PM",
+   "end": "5:00 PM",
+   "kind": "group",
+   "group": "Teacher Performance Assessment Advisory Committee",
+   "online": false,
+   "location": "",
+   "agenda": "",
+   "packet": "",
+   "packet_label": "",
+   "minutes": "",
+   "page": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx",
+   "tags": [
+    "Assessment & accountability"
+   ],
+   "posted": "2026-12-31",
+   "first_seen": "2026-12-31"
   },
   {
    "id": "mtg-7670",
