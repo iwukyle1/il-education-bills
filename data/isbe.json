@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T23:41+00:00",
+ "updated": "2027-01-01T14:51+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -136,67 +136,6 @@
   }
  ],
  "meetings": [
-  {
-   "id": "mtg-7659",
-   "title": "Balanced Accountability Measure Committee",
-   "date": "2026-11-16",
-   "time": "1:00 PM",
-   "end": "3:00 PM",
-   "kind": "group",
-   "group": "Balanced Accountability Measure Committee",
-   "online": false,
-   "location": "Join the meeting from your computer, tablet, or smartphone . You can also dial using your phone. United States: +1 (872) 240-3212 Access Code: 496-662-709",
-   "agenda": "https://www.isbe.net/Documents_BAMC/111626-Agenda.pdf",
-   "packet": "https://attendee.gotowebinar.com/recording/2698083246792131072",
-   "packet_label": "Webinar",
-   "minutes": "https://www.isbe.net/Documents_BAMC/20261116-Minutes.pdf",
-   "page": "https://www.isbe.net/Pages/Balanced-Accountability-Measure-Committee.aspx",
-   "tags": [
-    "Assessment & accountability"
-   ],
-   "posted": "2026-11-10",
-   "first_seen": "2026-11-10"
-  },
-  {
-   "id": "mtg-7662",
-   "title": "North Chicago Independent Authority - Special Meeting",
-   "date": "2026-11-16",
-   "time": "6:00 PM",
-   "end": "7:30 PM",
-   "kind": "group",
-   "group": "North Chicago Independent Authority",
-   "online": false,
-   "location": "​North Chicago Community High School #187 South School 2301 Kemble Avenue North Chicago, IL 60064",
-   "agenda": "https://www.isbe.net/Documents_Finance_NCIA/111626-Agenda.pdf",
-   "packet": "",
-   "packet_label": "",
-   "minutes": "",
-   "page": "https://www.isbe.net/Pages/North-Chicago-Independent-Authority.aspx",
-   "tags": [],
-   "posted": "2026-11-13",
-   "first_seen": "2026-11-13"
-  },
-  {
-   "id": "mtg-7661",
-   "title": "North Chicago School Financial Oversight Panel - Special Meeting",
-   "date": "2026-11-16",
-   "time": "6:00 PM",
-   "end": "7:30 PM",
-   "kind": "oversight",
-   "group": "North Chicago School Financial Oversight Panel",
-   "online": false,
-   "location": "​North Chicago Community High School #187 South School 2301 Kemble Avenue North Chicago, IL 60064 ​",
-   "agenda": "https://www.isbe.net/Documents_Finance_NCFOP/111626-Agenda.pdf",
-   "packet": "",
-   "packet_label": "",
-   "minutes": "",
-   "page": "https://www.isbe.net/Pages/North-Chicago-Financial-Oversight-Panel.aspx",
-   "tags": [
-    "School funding"
-   ],
-   "posted": "2026-11-13",
-   "first_seen": "2026-11-13"
-  },
   {
    "id": "mtg-7664",
    "title": "North Chicago Independent Authority",
@@ -1769,21 +1708,7 @@
    "url": "https://www.isbe.net/Pages/Teacher-Performance-Assessment-Advisory-Committee.aspx"
   }
  ],
- "applications": [
-  {
-   "id": "wm-999",
-   "title": "Apply to Participate in the English Learner Exit Criteria Setting Meeting",
-   "date": "2026-12-08",
-   "deadline": "2026-12-31",
-   "url": "https://forms.cloud.microsoft/r/EUpsFxQwt7",
-   "short": "ISBE is seeking about 60 educators, administrators, parents, and community partners from across Illinois to participate in a working group to recommend exit criteria on both ACCESS and Alternate ACCESS.",
-   "source": "ISBE weekly message",
-   "tags": [
-    "English learners"
-   ],
-   "first_seen": "2026-12-24"
-  }
- ],
+ "applications": [],
  "comments": [
   {
    "id": "wm-998",
