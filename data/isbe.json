@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T23:47+00:00",
+ "updated": "2027-01-02T13:29+00:00",
  "news": [
   {
    "id": "news-1611",
@@ -136,25 +136,6 @@
   }
  ],
  "meetings": [
-  {
-   "id": "mtg-7664",
-   "title": "North Chicago Independent Authority",
-   "date": "2026-11-17",
-   "time": "6:00 PM",
-   "end": "7:30 PM",
-   "kind": "group",
-   "group": "North Chicago Independent Authority",
-   "online": false,
-   "location": "SOUTH SCHOOL 2301 KEMBLE AVENUE NORTH CHICAGO, IL 60064​",
-   "agenda": "https://www.isbe.net/Documents_Finance_NCIA/20261117-Agenda.pdf",
-   "packet": "",
-   "packet_label": "",
-   "minutes": "",
-   "page": "https://www.isbe.net/Pages/North-Chicago-Independent-Authority.aspx",
-   "tags": [],
-   "posted": "2026-11-16",
-   "first_seen": "2026-11-16"
-  },
   {
    "id": "mtg-7657",
    "title": "Illinois Advisory Council on Bilingual Education",

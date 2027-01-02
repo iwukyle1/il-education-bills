@@ -1,7 +1,48 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "days": 7,
  "congress": 119,
  "meetings": [],
- "house_floor": []
+ "house_floor": [
+  {
+   "week": "2026-12-28",
+   "number": "H.R. 10",
+   "id": "US-119-HR10",
+   "text": "Richard L. Trumka Protecting the Right to Organize Act of 2027",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-28"
+  },
+  {
+   "week": "2026-12-28",
+   "number": "H.R. 7",
+   "id": "US-119-HR7",
+   "text": "American Family Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-28"
+  },
+  {
+   "week": "2026-12-28",
+   "number": "H.R. 2",
+   "id": "US-119-HR2",
+   "text": "Women's Health Protection Act of 2027",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-28"
+  },
+  {
+   "week": "2026-12-28",
+   "number": "H.R. 6",
+   "id": "US-119-HR6",
+   "text": "American Dream and Promise Act of 2027",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-28"
+  },
+  {
+   "week": "2026-12-28",
+   "number": "H.R. 8",
+   "id": "US-119-HR8",
+   "text": "Universal Background Checks Act",
+   "tracked": false,
+   "url": "https://docs.house.gov/floor/Default.aspx?date=2026-12-28"
+  }
+ ]
 }
